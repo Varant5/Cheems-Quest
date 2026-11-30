@@ -44,7 +44,9 @@ class EncounterController {
     @PostMapping("/action")
     @Operation(summary = "Use a skill or an item",
             description = "Plays one round: your skill or consumable, then every living enemy counterattacks. "
-                    + "The `log` describes what happened. On defeat the character wakes up at home with full HP.")
+                    + "The `log` describes what happened. `events` holds the same fight lines as data for animations: "
+                    + "`actor` and `target` are enemy positions, or -1 for the player, and the first `events.length` "
+                    + "lines of the `log` are their texts. On defeat the character wakes up at home with full HP.")
     @ApiResponse(responseCode = "200", description = "Round played")
     @ApiResponse(responseCode = "400", description = "Unknown skill, invalid target, or not exactly one of skill and item",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))

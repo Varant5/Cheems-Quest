@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 class BattleNarratorTest {
 
@@ -75,6 +76,45 @@ class BattleNarratorTest {
         assertThat(BattleNarrator.narrate(new SkillResult("Lucky Dice", cheems,
                 List.of(new Hit(cheems, 0, HitOutcome.LUCK)))))
                 .containsExactly("Cheems uses Lucky Dice!", "Cheems feels lucky. The next attack will crit!");
+    }
+
+    @Test
+    void beatsDescribeWhoDidWhatToWhomInLogOrder() {
+        Combatant karen = enemy("Wild Karen Doge", 0);
+        RoundResult round = new RoundResult(List.of(
+                new SkillResult("Toxic Drool", karen, List.of(
+                        new Hit(cheems, 5, HitOutcome.HIT, new StatusEffect(StatusType.POISON, 3, 2)))),
+                new SkillResult("Bonk", cheems, List.of(new Hit(karen, 20, HitOutcome.CRITICAL))),
+                new StatusTick(cheems, StatusType.POISON, 2),
+                new PhaseShift(karen, "It is ENRAGED!")),
+                BattleStatus.VICTORY);
+
+        List<Beat> beats = BattleNarrator.beats(round);
+
+        assertThat(beats).extracting(Beat::type).containsExactly(
+                BeatType.SKILL, BeatType.HIT, BeatType.STATUS, BeatType.SKILL, BeatType.CRITICAL, BeatType.DOWN,
+                BeatType.POISON, BeatType.PHASE_SHIFT);
+        assertThat(beats).extracting(Beat::actor).containsExactly(karen, karen, karen, cheems, cheems, cheems,
+                cheems, karen);
+        assertThat(beats).extracting(Beat::target).containsExactly(null, cheems, cheems, null, karen, karen,
+                cheems, null);
+        assertThat(beats).extracting(Beat::amount).containsExactly(0, 5, 0, 0, 20, 0, 2, 0);
+        assertThat(beats.get(2).status()).isEqualTo(new StatusEffect(StatusType.POISON, 3, 2));
+        assertThat(beats).extracting(Beat::text).isEqualTo(BattleNarrator.narrate(round));
+    }
+
+    @Test
+    void stunAndLethalPoisonBecomeBeatsOnTheAfflictedCombatant() {
+        Combatant karen = enemy("Wild Karen Doge", 0);
+
+        assertThat(BattleNarrator.beats(new StatusTick(karen, StatusType.POISON, 3)))
+                .extracting(Beat::type, Beat::actor, Beat::target)
+                .containsExactly(
+                        tuple(BeatType.POISON, karen, karen),
+                        tuple(BeatType.DOWN, karen, karen));
+        assertThat(BattleNarrator.beats(new StatusTick(cheems, StatusType.STUN, 0)))
+                .extracting(Beat::type)
+                .containsExactly(BeatType.STUNNED);
     }
 
     @Test

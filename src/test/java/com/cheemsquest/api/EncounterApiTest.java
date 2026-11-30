@@ -109,7 +109,13 @@ class EncounterApiTest {
                         "Wild Karen Doge uses Bonk!",
                         "Cheems loses 6 HP.")))
                 .andExpect(jsonPath("$.hp").value(59))
-                .andExpect(jsonPath("$.encounter.enemies[0].hp").value(21));
+                .andExpect(jsonPath("$.encounter.enemies[0].hp").value(21))
+                .andExpect(jsonPath("$.events[*].type", contains("SKILL", "HIT", "SKILL", "HIT")))
+                .andExpect(jsonPath("$.events[*].actor", contains(-1, -1, 0, 0)))
+                .andExpect(jsonPath("$.events[1].target").value(0))
+                .andExpect(jsonPath("$.events[1].amount").value(14))
+                .andExpect(jsonPath("$.events[3].target").value(-1))
+                .andExpect(jsonPath("$.events[3].text").value("Cheems loses 6 HP."));
 
         act("BONK")
                 .andExpect(jsonPath("$.hp").value(53))
@@ -119,6 +125,7 @@ class EncounterApiTest {
         act("BITE")
                 .andExpect(jsonPath("$.status").value("VICTORY"))
                 .andExpect(jsonPath("$.log", hasItem("Wild Karen Doge is down!")))
+                .andExpect(jsonPath("$.events[*].type", contains("SKILL", "HIT", "DOWN")))
                 .andExpect(jsonPath("$.log", hasItem(containsString("VICTORY!"))))
                 .andExpect(jsonPath("$.log[-2]").value("Cheems gains 20 EXP."))
                 .andExpect(jsonPath("$.log[-1]").value("Cheems finds 8 gold."))

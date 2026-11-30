@@ -2,6 +2,7 @@ package com.cheemsquest.engine.narration;
 
 import com.cheemsquest.engine.combat.RoundResult;
 import com.cheemsquest.engine.model.BattleEvent;
+import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.PhaseShift;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusTick;
@@ -17,40 +18,57 @@ public final class BattleNarrator {
     }
 
     public static List<String> narrate(RoundResult round) {
-        return round.actions().stream()
-                .flatMap(action -> narrate(action).stream())
-                .toList();
+        return texts(beats(round));
     }
 
     public static List<String> narrate(BattleEvent event) {
+        return texts(beats(event));
+    }
+
+    public static List<Beat> beats(RoundResult round) {
+        return round.actions().stream()
+                .flatMap(action -> beats(action).stream())
+                .toList();
+    }
+
+    public static List<Beat> beats(BattleEvent event) {
         return switch (event) {
-            case SkillResult result -> narrateSkill(result);
-            case StatusTick tick -> narrateTick(tick);
-            case PhaseShift shift -> List.of(shift.announcement());
+            case SkillResult result -> skillBeats(result);
+            case StatusTick tick -> tickBeats(tick);
+            case PhaseShift shift -> List.of(Beat.of(BeatType.PHASE_SHIFT, shift.actor(), shift.announcement()));
             default -> throw new IllegalArgumentException("Unknown battle event " + event);
         };
     }
 
-    private static List<String> narrateSkill(SkillResult result) {
-        List<String> lines = new ArrayList<>();
-        lines.add(result.user().getName() + " uses " + result.skillName() + "!");
+    private static List<String> texts(List<Beat> beats) {
+        return beats.stream().map(Beat::text).toList();
+    }
+
+    private static List<Beat> skillBeats(SkillResult result) {
+        Combatant user = result.user();
+        List<Beat> beats = new ArrayList<>();
+        beats.add(Beat.of(BeatType.SKILL, user, user.getName() + " uses " + result.skillName() + "!"));
         for (Hit hit : result.hits()) {
-            String target = hit.target().getName();
-            lines.add(switch (hit.outcome()) {
-                case MISS -> target + " dodges. Such dodge.";
-                case CRITICAL -> "CRITICAL! " + target + " loses " + hit.damage() + " HP.";
-                case HIT -> target + " loses " + hit.damage() + " HP.";
-                case HEAL -> target + " heals " + hit.damage() + " HP. Much yum.";
-                case LUCK -> target + " feels lucky. The next attack will crit!";
+            Combatant target = hit.target();
+            String name = target.getName();
+            beats.add(switch (hit.outcome()) {
+                case MISS -> Beat.on(BeatType.MISS, user, target, 0, name + " dodges. Such dodge.");
+                case CRITICAL -> Beat.on(BeatType.CRITICAL, user, target, hit.damage(),
+                        "CRITICAL! " + name + " loses " + hit.damage() + " HP.");
+                case HIT -> Beat.on(BeatType.HIT, user, target, hit.damage(), name + " loses " + hit.damage() + " HP.");
+                case HEAL -> Beat.on(BeatType.HEAL, user, target, hit.damage(),
+                        name + " heals " + hit.damage() + " HP. Much yum.");
+                case LUCK -> Beat.on(BeatType.LUCK, user, target, 0,
+                        name + " feels lucky. The next attack will crit!");
             });
             if (hit.inflicted() != null) {
-                lines.add(inflicted(target, hit.inflicted()));
+                beats.add(new Beat(BeatType.STATUS, user, target, 0, hit.inflicted(), inflicted(name, hit.inflicted())));
             }
-            if (hit.outcome().dealsDamage() && hit.damage() > 0 && !hit.target().isAlive()) {
-                lines.add(target + " is down!");
+            if (hit.outcome().dealsDamage() && hit.damage() > 0 && !target.isAlive()) {
+                beats.add(Beat.on(BeatType.DOWN, user, target, 0, name + " is down!"));
             }
         }
-        return lines;
+        return beats;
     }
 
     private static String inflicted(String target, StatusEffect effect) {
@@ -60,13 +78,18 @@ public final class BattleNarrator {
         };
     }
 
-    private static List<String> narrateTick(StatusTick tick) {
-        String name = tick.actor().getName();
+    private static List<Beat> tickBeats(StatusTick tick) {
+        Combatant self = tick.actor();
+        String name = self.getName();
         return switch (tick.type()) {
-            case POISON -> tick.actor().isAlive()
-                    ? List.of(name + " takes " + tick.damage() + " poison damage.")
-                    : List.of(name + " takes " + tick.damage() + " poison damage.", name + " is down!");
-            case STUN -> List.of(name + " is stunned and can't move.");
+            case POISON -> {
+                Beat poison = Beat.on(BeatType.POISON, self, self, tick.damage(),
+                        name + " takes " + tick.damage() + " poison damage.");
+                yield self.isAlive()
+                        ? List.of(poison)
+                        : List.of(poison, Beat.on(BeatType.DOWN, self, self, 0, name + " is down!"));
+            }
+            case STUN -> List.of(Beat.on(BeatType.STUNNED, self, self, 0, name + " is stunned and can't move."));
         };
     }
 }

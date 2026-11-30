@@ -9,6 +9,7 @@ import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.engine.narration.BattleNarrator;
+import com.cheemsquest.engine.narration.Beat;
 import com.cheemsquest.engine.random.WeightedTable;
 import com.cheemsquest.engine.skill.Skill;
 import com.cheemsquest.engine.skill.SkillType;
@@ -97,9 +98,10 @@ public class EncounterService {
             player.bless();
         }
         encounter.statusesOf(Encounter.PLAYER).forEach(player::afflict);
+        List<String> labels = EncounterView.enemyLabels(encounter);
         List<Combatant> foes = IntStream.range(0, encounter.getEnemies().size())
                 .mapToObj(i -> {
-                    Combatant foe = toCombatant(encounter.getEnemies().get(i));
+                    Combatant foe = toCombatant(encounter.getEnemies().get(i), labels.get(i));
                     encounter.statusesOf(i).forEach(foe::afflict);
                     return foe;
                 })
@@ -118,7 +120,8 @@ public class EncounterService {
         }
         encounter.updateStatus(round.status());
 
-        List<String> log = new ArrayList<>(BattleNarrator.narrate(round));
+        List<Beat> beats = BattleNarrator.beats(round);
+        List<String> log = new ArrayList<>(beats.stream().map(Beat::text).toList());
         switch (round.status()) {
             case VICTORY -> log.add("VICTORY! " + character.getName() + " earns much respect.");
             case DEFEAT -> {
@@ -136,12 +139,12 @@ public class EncounterService {
             if (hpBefore.get(i) > 0 && !foes.get(i).isAlive()) {
                 Enemy defeated = encounter.getEnemies().get(i).getEnemy();
                 events.publishEvent(new EnemyDefeatedEvent(
-                        characterId, defeated.getCode(), defeated.getName(), defeated.getExpReward(), rewards));
+                        characterId, defeated.getCode(), labels.get(i), defeated.getExpReward(), rewards));
             }
         }
         log.addAll(rewards.lines());
 
-        return new ActionView(log, round.status(), character.getCurrentHp(), character.stats().maxHp(),
+        return new ActionView(CombatEventView.of(beats, player, foes), log, round.status(), character.getCurrentHp(), character.stats().maxHp(),
                 EncounterView.from(encounter));
     }
 
@@ -192,9 +195,9 @@ public class EncounterService {
         }
     }
 
-    private static Combatant toCombatant(EncounterEnemy encounterEnemy) {
+    private static Combatant toCombatant(EncounterEnemy encounterEnemy, String label) {
         Enemy enemy = encounterEnemy.getEnemy();
-        return new Combatant(enemy.getName(), enemy.stats(), encounterEnemy.getCurrentHp());
+        return new Combatant(label, enemy.stats(), encounterEnemy.getCurrentHp());
     }
 
     private static EnemyAi aiFor(Encounter encounter, List<Combatant> foes) {

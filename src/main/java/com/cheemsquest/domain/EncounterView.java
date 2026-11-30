@@ -6,8 +6,11 @@ import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.persistence.Encounter;
 import com.cheemsquest.persistence.EncounterEnemy;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -25,12 +28,27 @@ public record EncounterView(UUID id, BattleStatus status, List<EnemyView> enemie
         }
     }
 
+    static List<String> enemyLabels(Encounter encounter) {
+        return labels(encounter.getEnemies().stream().map(e -> e.getEnemy().getName()).toList());
+    }
+
+    static List<String> labels(List<String> names) {
+        Map<String, Long> counts = names.stream().collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+        Map<String, Integer> seen = new HashMap<>();
+        return names.stream()
+                .map(name -> counts.get(name) == 1
+                        ? name
+                        : name + " " + (char) ('A' + seen.merge(name, 1, Integer::sum) - 1))
+                .toList();
+    }
+
     static EncounterView from(Encounter encounter) {
         List<EncounterEnemy> enemies = encounter.getEnemies();
+        List<String> labels = enemyLabels(encounter);
         List<EnemyView> views = IntStream.range(0, enemies.size())
                 .mapToObj(i -> {
                     EncounterEnemy e = enemies.get(i);
-                    return new EnemyView(i, e.getEnemy().getCode(), e.getEnemy().getName(),
+                    return new EnemyView(i, e.getEnemy().getCode(), labels.get(i),
                             e.getCurrentHp(), e.getEnemy().getMaxHp(), e.getEnemy().phaseAt(e.getCurrentHp()),
                             StatusView.of(encounter.statusesOf(i)));
                 })
