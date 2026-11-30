@@ -14,6 +14,7 @@ const STATUS_ICONS = {POISON: {icon: "☠️", label: "Poisoned"}, STUN: {icon: 
 const OBJECTIVE_VERBS = {DEFEAT_ENEMY: "Defeat", VISIT_LOCATION: "Visit", COLLECT_ITEM: "Find"};
 const MAP_CELL = {width: 96, height: 50, gapX: 26, gapY: 22, padding: 4, stub: 12};
 const SVG_NS = "http://www.w3.org/2000/svg";
+const HERO_AVATARS = {regular: "assets/img/hero/cheems.webp", legendary: "assets/img/hero/hero_baseball.webp"};
 
 const state = {
     token: null,
@@ -269,6 +270,44 @@ function renderCharacter() {
     $("#atk").textContent = c.attack;
     $("#def").textContent = c.defense;
     $("#gold").textContent = c.gold;
+    renderHeroAvatar();
+}
+
+function legendaryWeapon() {
+    const items = state.inventory ? state.inventory.items : [];
+    return items.find((item) => item.equipped && item.slot === "WEAPON" && item.rarity === "LEGENDARY");
+}
+
+function renderHeroAvatar() {
+    const weapon = legendaryWeapon();
+    const avatar = $("#hero-avatar");
+    const src = weapon ? HERO_AVATARS.legendary : HERO_AVATARS.regular;
+    if (avatar.getAttribute("src") !== src) {
+        avatar.src = src;
+    }
+    avatar.alt = state.character.name;
+    avatar.title = weapon ? `${state.character.name} wields ${weapon.name}` : state.character.name;
+    avatar.classList.toggle("legendary", Boolean(weapon));
+}
+
+function initials(name) {
+    return name.split(/\s+/).filter((word) => /^[A-Z]/.test(word)).map((word) => word[0]).join("").slice(0, 2) || "?";
+}
+
+function enemyAvatar(enemy) {
+    const base = `assets/img/enemies/${enemy.code.toLowerCase()}`;
+    const sources = enemy.phase > 1 ? [`${base}_phase${enemy.phase}.webp`, `${base}.webp`] : [`${base}.webp`];
+    const fallback = el("span", {className: "avatar enemy-avatar placeholder", textContent: initials(enemy.name)});
+    const image = el("img", {className: "avatar enemy-avatar", src: sources[0], alt: ""});
+    image.onerror = () => {
+        sources.shift();
+        if (sources.length) {
+            image.src = sources[0];
+        } else {
+            image.replaceWith(fallback);
+        }
+    };
+    return image;
 }
 
 function renderLocation() {
@@ -472,7 +511,7 @@ function renderEnemies() {
         bar.firstChild.style.width = `${(enemy.hp / enemy.maxHp) * 100}%`;
         const button = el("button", {
                 type: "button",
-                className: `enemy${enemy.position === state.target ? " selected" : ""}${down ? " down" : ""}`,
+                className: `enemy${enemy.position === state.target ? " selected" : ""}${down ? " down" : ""}${enemy.phase > 1 ? " enraged" : ""}`,
                 disabled: down,
                 title: down ? "Already bonked" : "Click to target",
                 onclick: () => {
@@ -480,10 +519,12 @@ function renderEnemies() {
                     renderEnemies();
                 }
             },
-            el("div", {className: "row"},
-                el("strong", {textContent: enemy.name}, ...(down ? [] : statusBadges(enemy.statuses))),
-                el("span", {className: "muted", textContent: down ? "down" : `${enemy.hp} / ${enemy.maxHp} HP`})),
-            bar);
+            enemyAvatar(enemy),
+            el("div", {className: "enemy-body"},
+                el("div", {className: "row"},
+                    el("strong", {textContent: enemy.name}, ...(down ? [] : statusBadges(enemy.statuses))),
+                    el("span", {className: "muted", textContent: down ? "down" : `${enemy.hp} / ${enemy.maxHp} HP`})),
+                bar));
         return el("li", {}, button);
     }));
 }

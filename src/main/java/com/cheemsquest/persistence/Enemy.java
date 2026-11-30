@@ -58,6 +58,9 @@ public class Enemy {
     @Column(name = "gold_max", nullable = false)
     private int goldMax;
 
+    @Column(nullable = false)
+    private boolean solo;
+
     @ElementCollection
     @CollectionTable(name = "enemy_skill", joinColumns = @JoinColumn(name = "enemy_code"))
     @OrderBy("weight DESC")
@@ -91,6 +94,16 @@ public class Enemy {
                         phaseAi(phase.getPhase())))
                 .toList();
         return new PhasedEnemyAi(opening, laterPhases);
+    }
+
+    public int phaseAt(int hp) {
+        int current = 1;
+        for (EnemyPhase phase : phases) {
+            if (hp <= phase.getHpThreshold() * maxHp) {
+                current = phase.getPhase();
+            }
+        }
+        return current;
     }
 
     private EnemyAi phaseAi(int phase) {

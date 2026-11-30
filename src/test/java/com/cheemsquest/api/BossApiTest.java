@@ -83,14 +83,16 @@ class BossApiTest {
     @Test
     void snowDogeFightsCalmlyAboveHalfHp() throws Exception {
         bonk().andExpect(jsonPath("$.log", not(hasItem(ENRAGED))))
-                .andExpect(jsonPath("$.log", hasItem("Abominable Snow Doge uses Bonk!")));
+                .andExpect(jsonPath("$.log", hasItem("Abominable Snow Doge uses Bonk!")))
+                .andExpect(jsonPath("$.encounter.enemies[0].phase").value(1));
     }
 
     @Test
     void snowDogeEnragesWhenPushedBelowHalfAndBreathesFrost() throws Exception {
         setBossHp(76);
 
-        bonk().andExpect(jsonPath("$.log", hasItems(ENRAGED, "Abominable Snow Doge uses Frost Breath!")));
+        bonk().andExpect(jsonPath("$.log", hasItems(ENRAGED, "Abominable Snow Doge uses Frost Breath!")))
+                .andExpect(jsonPath("$.encounter.enemies[0].phase").value(2));
 
         bonk().andExpect(jsonPath("$.log", not(hasItem(ENRAGED))));
     }

@@ -14,7 +14,8 @@ import java.util.stream.IntStream;
 public record EncounterView(UUID id, BattleStatus status, List<EnemyView> enemies, boolean lucky,
                             List<StatusView> playerStatuses) {
 
-    public record EnemyView(int position, String code, String name, int hp, int maxHp, List<StatusView> statuses) {
+    public record EnemyView(int position, String code, String name, int hp, int maxHp, int phase,
+                            List<StatusView> statuses) {
     }
 
     public record StatusView(StatusType type, int turns) {
@@ -30,7 +31,8 @@ public record EncounterView(UUID id, BattleStatus status, List<EnemyView> enemie
                 .mapToObj(i -> {
                     EncounterEnemy e = enemies.get(i);
                     return new EnemyView(i, e.getEnemy().getCode(), e.getEnemy().getName(),
-                            e.getCurrentHp(), e.getEnemy().getMaxHp(), StatusView.of(encounter.statusesOf(i)));
+                            e.getCurrentHp(), e.getEnemy().getMaxHp(), e.getEnemy().phaseAt(e.getCurrentHp()),
+                            StatusView.of(encounter.statusesOf(i)));
                 })
                 .toList();
         return new EncounterView(encounter.getId(), encounter.getStatus(), views, encounter.isPlayerLucky(),

@@ -512,6 +512,14 @@ label {
     border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--panel-2);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.enemy-body {
+    flex: 1;
+    min-width: 0;
 }
 
 .enemy.selected {
@@ -521,6 +529,65 @@ label {
 
 .enemy.down {
     text-decoration: line-through;
+}
+
+.enemy.down .avatar {
+    filter: grayscale(1);
+    opacity: 0.45;
+    transform: rotate(90deg);
+}
+
+.avatar {
+    flex: none;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    image-rendering: pixelated;
+    object-fit: contain;
+}
+
+.enemy-avatar {
+    width: 64px;
+    height: 64px;
+    transition: transform 0.2s, filter 0.2s;
+}
+
+.enemy-avatar.placeholder {
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 20px;
+    color: var(--muted);
+}
+
+.enemy.enraged .avatar {
+    border-color: var(--loot);
+    box-shadow: 0 0 10px var(--loot);
+}
+
+.hero {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.hero h2 {
+    margin-bottom: 2px;
+}
+
+.hero p {
+    margin: 0;
+}
+
+.hero-avatar {
+    width: 72px;
+    height: 72px;
+}
+
+.hero-avatar.legendary {
+    border-color: var(--legendary);
+    box-shadow: 0 0 10px var(--legendary);
 }
 
 .enemy .row {

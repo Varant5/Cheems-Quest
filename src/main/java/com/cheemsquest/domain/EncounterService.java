@@ -12,6 +12,7 @@ import com.cheemsquest.engine.narration.BattleNarrator;
 import com.cheemsquest.engine.random.WeightedTable;
 import com.cheemsquest.engine.skill.Skill;
 import com.cheemsquest.engine.skill.SkillType;
+import com.cheemsquest.engine.world.EncounterGroup;
 import com.cheemsquest.persistence.Encounter;
 import com.cheemsquest.persistence.EncounterEnemy;
 import com.cheemsquest.persistence.EncounterRepository;
@@ -166,9 +167,9 @@ public class EncounterService {
         for (SpawnEntry spawn : location.getSpawns()) {
             spawnTable.add(spawn.getEnemy(), spawn.getWeight());
         }
-        Enemy enemy = spawnTable.build().pick(rng);
+        List<Enemy> group = EncounterGroup.roll(spawnTable.build(), Enemy::isSolo, rng);
 
-        Encounter encounter = encounters.save(new Encounter(character, List.of(enemy)));
+        Encounter encounter = encounters.save(new Encounter(character, group));
         return Optional.of(EncounterView.from(encounter));
     }
 
