@@ -14,7 +14,7 @@ class GameCharacterTest {
 
     private static final Item STICK = new Item("VERY_STICK", "Very Stick", "", EquipmentSlot.WEAPON, Rarity.COMMON,
             new StatBonus(0, 2, 0), 2);
-    private static final Item BONE = new Item("LEGENDARY_BONE", "Legendary Bone", "", EquipmentSlot.WEAPON,
+    private static final Item BONK = new Item("LEGENDARY_BONK", "Legendary Bonk", "", EquipmentSlot.WEAPON,
             Rarity.LEGENDARY, new StatBonus(0, 8, 0), 150);
     private static final Item HELMET = new Item("STONKS_HELMET", "Stonks Helmet", "", EquipmentSlot.HEAD, Rarity.EPIC,
             new StatBonus(10, 0, 3), 40);
@@ -79,7 +79,7 @@ class GameCharacterTest {
     @Test
     void equippingReplacesItemInTheSameSlot() {
         InventorySlot stick = cheems.addItem(STICK);
-        InventorySlot bone = cheems.addItem(BONE);
+        InventorySlot bone = cheems.addItem(BONK);
         cheems.equip(stick);
 
         cheems.equip(bone);
@@ -143,7 +143,7 @@ class GameCharacterTest {
 
         assertThatThrownBy(() -> cheems.sell("VERY_STICK", 2)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> cheems.sell("VERY_STICK", 0)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> cheems.sell("LEGENDARY_BONE", 1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> cheems.sell("LEGENDARY_BONK", 1)).isInstanceOf(IllegalArgumentException.class);
         assertThat(cheems.getInventory()).hasSize(2);
         assertThat(cheems.getGold()).isZero();
     }

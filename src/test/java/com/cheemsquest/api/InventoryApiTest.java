@@ -184,7 +184,7 @@ class InventoryApiTest {
 
     @Test
     void sellingUnknownItemIs404() throws Exception {
-        sell("LEGENDARY_BONE", 1).andExpect(status().isNotFound());
+        sell("LEGENDARY_BONK", 1).andExpect(status().isNotFound());
     }
 
     @Test

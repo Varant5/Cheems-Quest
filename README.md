@@ -191,7 +191,7 @@ The way back is always open.
 | Neighbor's Lil Doge | 20 | Wow Forest, Karen's Basement, Much Swamp | Very Stick, Spiky Collar |
 | Wild Karen Doge | 35 | Karen's Basement, Wow Forest | Karen's Wig, Spiky Collar |
 | Soggy Shibe | 28 | Much Swamp, Bonk Pass | Soggy Raincoat, Spiky Collar |
-| Buff Doge | 120 | Buff Doge Tower | Buff Harness, Stonks Helmet, Legendary Bone |
+| Buff Doge | 120 | Buff Doge Tower | Buff Harness, Stonks Helmet, Legendary Bonk |
 | Mountain Goat Doge | 55 | Bonk Pass, Echo Cave | Headlamp Hat, Spiky Collar |
 | Cave Bat Shibe | 42 | Echo Cave | Bat Fang Necklace, Headlamp Hat |
 | Abominable Snow Doge (boss) | 150 | Bonk Peak | Yeti Fur Coat, Frost Bone |

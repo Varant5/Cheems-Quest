@@ -132,7 +132,7 @@ class ShopApiTest {
     void cannotBuyWhatTheShopDoesNotSell() throws Exception {
         update(cheems -> cheems.addGold(1000));
 
-        buy("LEGENDARY_BONE", 1).andExpect(status().isNotFound());
+        buy("LEGENDARY_BONK", 1).andExpect(status().isNotFound());
         buy("CHEEMSBURGER", 100).andExpect(status().isBadRequest());
     }
 

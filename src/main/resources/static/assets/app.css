@@ -989,3 +989,43 @@ kbd {
         transition: none;
     }
 }
+
+.item-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.item-icon {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    border: 1px solid var(--common);
+    background: var(--bg);
+    image-rendering: pixelated;
+    object-fit: contain;
+}
+
+.item-icon.small {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    align-self: center;
+}
+
+.item-icon.placeholder {
+    display: inline-grid;
+    place-items: center;
+    font-size: 18px;
+}
+
+.item-icon.small.placeholder {
+    font-size: 12px;
+}
+
+.rarity-border-COMMON { border-color: var(--common); }
+.rarity-border-RARE { border-color: var(--rare); }
+.rarity-border-EPIC { border-color: var(--epic); box-shadow: 0 0 6px color-mix(in srgb, var(--epic) 45%, transparent); }
+.rarity-border-LEGENDARY { border-color: var(--legendary); box-shadow: 0 0 8px color-mix(in srgb, var(--legendary) 60%, transparent); }

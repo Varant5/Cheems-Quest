@@ -17,6 +17,10 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const PLAYER = -1;
 const BEAT_DELAYS = {DEFAULT: 420, SKILL: 300, DOWN: 650, PHASE_SHIFT: 1000};
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
+const ITEM_FALLBACK_ICONS = {
+    WEAPON: "🗡️", HEAD: "🎩", NECK: "📿", BODY: "🧥",
+    HEAL: "🍔", GUARANTEED_CRIT: "🎲", PERMANENT_ATTACK: "🪙"
+};
 const HERO_AVATARS ={regular: "assets/img/hero/cheems.webp", legendary: "assets/img/hero/hero_baseball.webp"};
 
 const state = {
@@ -291,6 +295,22 @@ function renderHeroAvatar() {
     avatar.alt = state.character.name;
     avatar.title = weapon ? `${state.character.name} wields ${weapon.name}` : state.character.name;
     avatar.classList.toggle("legendary", Boolean(weapon));
+}
+
+function itemIcon(item, size = "") {
+    const fallback = el("span", {
+        className: `item-icon placeholder rarity-border-${item.rarity} ${size}`,
+        textContent: ITEM_FALLBACK_ICONS[item.slot || item.effect] || "❔",
+        ariaHidden: "true"
+    });
+    const image = el("img", {
+        className: `item-icon rarity-border-${item.rarity} ${size}`,
+        src: `assets/img/items/${item.code.toLowerCase()}.webp`,
+        alt: "",
+        loading: "lazy"
+    });
+    image.onerror = () => image.replaceWith(fallback);
+    return image;
 }
 
 function initials(name) {
@@ -768,6 +788,7 @@ function renderCombatItems() {
                 onclick: () => actWithItem(item)
             },
             index < 6 ? el("kbd", {textContent: String(index + 4)}) : null,
+            itemIcon(item, "small"),
             ` ${item.name} `,
             el("span", {className: "quantity", textContent: `×${item.quantity}`}),
             el("small", {textContent: effectText(item)}));
@@ -796,8 +817,10 @@ function renderInventory(inventory) {
         el("button", {type: "button", className, textContent, disabled: fighting, onclick});
     $("#inventory").replaceChildren(...items.map((item) => el("li", {className: `item${item.equipped ? " equipped" : ""}`},
         el("div", {className: "row"},
-            el("span", {className: `name rarity-${item.rarity}`, textContent: item.name},
-                item.quantity > 1 ? el("span", {className: "quantity", textContent: ` ×${item.quantity}`}) : null),
+            el("span", {className: "item-title"},
+                itemIcon(item),
+                el("span", {className: `name rarity-${item.rarity}`, textContent: item.name},
+                    item.quantity > 1 ? el("span", {className: "quantity", textContent: ` ×${item.quantity}`}) : null)),
             el("span", {className: "actions"},
                 item.effect
                     ? button("primary", "Use", () => useItem(item))
@@ -900,7 +923,9 @@ function renderShop(shop) {
         el("li", {className: "shop-header muted small", textContent: `${shop.location} merchant. Such deals. You have ${gold} gold.`}),
         ...shop.offers.map((offer) => el("li", {className: "item"},
             el("div", {className: "row"},
-                el("span", {className: `name rarity-${offer.rarity}`, textContent: offer.name}),
+                el("span", {className: "item-title"},
+                    itemIcon(offer),
+                    el("span", {className: `name rarity-${offer.rarity}`, textContent: offer.name})),
                 el("span", {className: "actions"},
                     el("span", {className: "price", textContent: `${offer.price} gold`}),
                     el("button", {
