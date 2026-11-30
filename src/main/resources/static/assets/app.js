@@ -14,7 +14,10 @@ const STATUS_ICONS = {POISON: {icon: "☠️", label: "Poisoned"}, STUN: {icon: 
 const OBJECTIVE_VERBS = {DEFEAT_ENEMY: "Defeat", VISIT_LOCATION: "Visit", COLLECT_ITEM: "Find"};
 const MAP_CELL = {width: 96, height: 50, gapX: 26, gapY: 22, padding: 4, stub: 12};
 const SVG_NS = "http://www.w3.org/2000/svg";
-const HERO_AVATARS = {regular: "assets/img/hero/cheems.webp", legendary: "assets/img/hero/hero_baseball.webp"};
+const PLAYER = -1;
+const BEAT_DELAYS = {DEFAULT: 420, SKILL: 300, DOWN: 650, PHASE_SHIFT: 1000};
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
+const HERO_AVATARS ={regular: "assets/img/hero/cheems.webp", legendary: "assets/img/hero/hero_baseball.webp"};
 
 const state = {
     token: null,
@@ -523,9 +526,11 @@ function renderEnemies() {
             el("div", {className: "enemy-body"},
                 el("div", {className: "row"},
                     el("strong", {textContent: enemy.name}, ...(down ? [] : statusBadges(enemy.statuses))),
-                    el("span", {className: "muted", textContent: down ? "down" : `${enemy.hp} / ${enemy.maxHp} HP`})),
+                    el("span", {className: "muted enemy-hp", textContent: down ? "down" : `${enemy.hp} / ${enemy.maxHp} HP`})),
                 bar));
-        return el("li", {}, button);
+        const item = el("li", {}, button);
+        item.dataset.position = enemy.position;
+        return item;
     }));
 }
 
@@ -597,9 +602,138 @@ async function actWithItem(item) {
     });
 }
 
+function pause(ms) {
+    const scale = REDUCED_MOTION.matches ? 0.3 : 1;
+    return new Promise((resolve) => setTimeout(resolve, ms * scale));
+}
+
+function fighter(position) {
+    return position === PLAYER
+        ? $(".hero")
+        : document.querySelector(`#enemies li[data-position="${position}"] .enemy`);
+}
+
+function replay(element, className) {
+    if (!element) {
+        return;
+    }
+    element.classList.remove(className);
+    void element.offsetWidth;
+    element.classList.add(className);
+    element.addEventListener("animationend", () => element.classList.remove(className), {once: true});
+}
+
+function animateAvatar(position, className) {
+    const host = fighter(position);
+    replay(host && host.querySelector(".avatar"), className);
+}
+
+function floatText(position, text, kind) {
+    const host = fighter(position);
+    if (!host) {
+        return;
+    }
+    const node = el("span", {className: `float ${kind}`, textContent: text, ariaHidden: "true"});
+    host.append(node);
+    setTimeout(() => node.remove(), 1200);
+}
+
+function showHp(position, hp) {
+    if (position === PLAYER) {
+        state.character.hp = hp;
+        renderCharacter();
+        return;
+    }
+    const card = fighter(position);
+    const enemy = state.encounter.enemies[position];
+    if (!card || !enemy) {
+        return;
+    }
+    card.querySelector(".fill").style.width = `${Math.max(0, hp / enemy.maxHp) * 100}%`;
+    card.querySelector(".enemy-hp").textContent = hp > 0 ? `${hp} / ${enemy.maxHp} HP` : "down";
+}
+
+function changeHp(hp, position, delta) {
+    const value = Math.max(0, hp.get(position) + delta);
+    hp.set(position, value);
+    showHp(position, value);
+}
+
+function playBeat(event, hp, result) {
+    const {type, actor, target, amount} = event;
+    switch (type) {
+        case "SKILL":
+            animateAvatar(actor, "lunge");
+            break;
+        case "HIT":
+        case "CRITICAL":
+            animateAvatar(target, type === "CRITICAL" ? "smash" : "shake");
+            floatText(target, type === "CRITICAL" ? `-${amount}!` : `-${amount}`, type === "CRITICAL" ? "crit" : "damage");
+            changeHp(hp, target, -amount);
+            break;
+        case "MISS":
+            animateAvatar(target, "dodge");
+            floatText(target, "miss", "miss");
+            break;
+        case "HEAL":
+            floatText(target, `+${amount}`, "heal");
+            changeHp(hp, target, amount);
+            break;
+        case "LUCK":
+            floatText(target, "🍀", "info");
+            break;
+        case "STATUS":
+            floatText(target, STATUS_ICONS[event.status].icon, "info");
+            break;
+        case "POISON":
+            animateAvatar(target, "shake");
+            floatText(target, `-${amount}`, "poison");
+            changeHp(hp, target, -amount);
+            break;
+        case "STUNNED":
+            animateAvatar(actor, "wobble");
+            floatText(actor, STATUS_ICONS.STUN.icon, "info");
+            break;
+        case "DOWN":
+            if (target === PLAYER) {
+                $("#hero-avatar").classList.add("fainted");
+            } else {
+                fighter(target)?.classList.add("down");
+            }
+            break;
+        case "PHASE_SHIFT": {
+            const card = fighter(actor);
+            const enemy = result.encounter.enemies[actor];
+            if (card && enemy) {
+                card.querySelector(".avatar").replaceWith(enemyAvatar(enemy));
+                card.classList.add("enraged");
+                replay(card, "phase-flash");
+            }
+            break;
+        }
+    }
+}
+
+async function animateRound(result) {
+    const hp = new Map([[PLAYER, state.character.hp], ...state.encounter.enemies.map((enemy) => [enemy.position, enemy.hp])]);
+    $("#combat").classList.add("animating");
+    try {
+        for (const [index, event] of result.events.entries()) {
+            log(event.text, index === 0 ? `${lineTone(event.text)} turn` : lineTone(event.text));
+            playBeat(event, hp, result);
+            await pause(BEAT_DELAYS[event.type] ?? BEAT_DELAYS.DEFAULT);
+        }
+    } finally {
+        $("#combat").classList.remove("animating");
+    }
+}
+
 async function playAction(body) {
     const result = await api("POST", `/characters/${state.character.id}/encounter/action`, body);
-    result.log.forEach((line, index) => log(line, index === 0 ? `${lineTone(line)} turn` : lineTone(line)));
+    await animateRound(result);
+    result.log.slice(result.events.length).forEach((line, index) =>
+        log(line, index === 0 && result.events.length === 0 ? `${lineTone(line)} turn` : lineTone(line)));
+    $("#hero-avatar").classList.remove("fainted");
     state.character.hp = result.hp;
     state.character.maxHp = result.maxHp;
     renderCharacter();

@@ -875,3 +875,117 @@ kbd {
 .status.STUN {
     color: var(--accent);
 }
+
+.hero,
+.enemy {
+    position: relative;
+}
+
+.combat.animating {
+    pointer-events: none;
+}
+
+.combat.animating .skill,
+.combat.animating .combat-item {
+    opacity: 0.6;
+}
+
+.float {
+    position: absolute;
+    top: 6px;
+    left: 18px;
+    z-index: 2;
+    pointer-events: none;
+    white-space: nowrap;
+    font-size: 18px;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    animation: float-up 1s ease-out forwards;
+}
+
+.float.damage { color: var(--bad); }
+.float.crit { color: var(--legendary); font-size: 26px; }
+.float.heal { color: var(--good); }
+.float.poison { color: #a875e0; }
+.float.miss { color: var(--muted); font-style: italic; }
+.float.info { font-size: 22px; }
+
+@keyframes float-up {
+    0% { opacity: 0; transform: translateY(8px) scale(0.8); }
+    15% { opacity: 1; transform: translateY(0) scale(1.15); }
+    100% { opacity: 0; transform: translateY(-36px) scale(1); }
+}
+
+@keyframes float-fade {
+    0% { opacity: 0; }
+    20% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+.avatar.lunge { animation: lunge 0.3s ease-out; }
+.avatar.shake { animation: shake 0.35s ease-in-out; }
+.avatar.smash { animation: smash 0.45s ease-in-out; }
+.avatar.dodge { animation: dodge 0.35s ease-out; }
+.avatar.wobble { animation: wobble 0.6s ease-in-out; }
+
+@keyframes lunge {
+    50% { transform: translateY(-8px) scale(1.1); }
+}
+
+@keyframes shake {
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+}
+
+@keyframes smash {
+    0% { filter: brightness(2.2); }
+    15% { transform: translateX(-7px) scale(0.92); }
+    35% { transform: translateX(7px) scale(0.95); }
+    55% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+    100% { filter: none; }
+}
+
+@keyframes dodge {
+    40% { transform: translateX(10px) skewX(-8deg); opacity: 0.6; }
+}
+
+@keyframes wobble {
+    25% { transform: rotate(-10deg); }
+    75% { transform: rotate(10deg); }
+}
+
+.enemy.phase-flash { animation: phase-flash 1s ease-in-out; }
+
+@keyframes phase-flash {
+    30% { box-shadow: 0 0 0 2px var(--loot), 0 0 28px var(--loot); }
+}
+
+.hero-avatar.fainted {
+    filter: grayscale(1);
+    opacity: 0.5;
+    transform: rotate(90deg);
+    transition: transform 0.3s, filter 0.3s, opacity 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .avatar.lunge,
+    .avatar.shake,
+    .avatar.smash,
+    .avatar.dodge,
+    .avatar.wobble,
+    .enemy.phase-flash {
+        animation: none;
+    }
+
+    .float {
+        animation-name: float-fade;
+    }
+
+    .enemy-avatar,
+    .hero-avatar.fainted {
+        transition: none;
+    }
+}
