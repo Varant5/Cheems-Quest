@@ -16,6 +16,7 @@ public record CharacterView(
         int attack,
         int defense,
         int gold,
+        int skillPoints,
         LocationView location) {
 
     static CharacterView from(GameCharacter character) {
@@ -31,6 +32,7 @@ public record CharacterView(
                 stats.attack(),
                 stats.defense(),
                 character.getGold(),
+                character.skillPoints(),
                 LocationView.from(character.getLocation()));
     }
 }

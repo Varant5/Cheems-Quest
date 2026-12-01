@@ -1,0 +1,188 @@
+package com.cheemsquest.api;
+
+import com.cheemsquest.TestRandomConfiguration;
+import com.cheemsquest.TestRandomConfiguration.SettableRandom;
+import com.cheemsquest.TestcontainersConfiguration;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.web.context.WebApplicationContext;
+
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@Import({TestcontainersConfiguration.class, TestRandomConfiguration.class})
+class SkillTreeApiTest {
+
+    @Autowired
+    private WebApplicationContext context;
+
+    @Autowired
+    private SettableRandom rng;
+
+    private MockMvc mvc;
+
+    private String id;
+
+    @BeforeEach
+    void createCharacter() throws Exception {
+        rng.reset();
+        mvc = TestPlayers.newPlayer(context);
+        id = TestPlayers.createCharacter(mvc);
+    }
+
+    private ResultActions learn(String talent) throws Exception {
+        return mvc.perform(post("/api/characters/{id}/skill-tree/learn", id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"talent\": \"" + talent + "\"}"));
+    }
+
+    private ResultActions act(String skill) throws Exception {
+        return mvc.perform(post("/api/characters/{id}/encounter/action", id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"skill\": \"" + skill + "\"}"));
+    }
+
+    private void enterBasement() throws Exception {
+        rng.set(0.5);
+        mvc.perform(post("/api/characters/{id}/move", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"direction\": \"EAST\"}"))
+                .andExpect(jsonPath("$.encounter.status").value("PLAYER_TURN"));
+    }
+
+    @Test
+    void freshCharacterKnowsOnlyBonk() throws Exception {
+        mvc.perform(get("/api/characters/{id}/skill-tree", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.level").value(1))
+                .andExpect(jsonPath("$.skillPoints").value(0))
+                .andExpect(jsonPath("$.talents", hasSize(11)))
+                .andExpect(jsonPath("$.talents[?(@.state == 'LEARNED')].code", containsInAnyOrder("BONK")))
+                .andExpect(jsonPath("$.talents[?(@.state == 'AVAILABLE')].code",
+                        containsInAnyOrder("BUFF_PAWS", "EXTRA_CHONK", "SUCH_WEALTH")))
+                .andExpect(jsonPath("$.talents[?(@.code == 'BONK')].links[*]",
+                        containsInAnyOrder("BUFF_PAWS", "EXTRA_CHONK", "SUCH_WEALTH")))
+                .andExpect(jsonPath("$.talents[?(@.code == 'BUFF_PAWS')].effect", containsInAnyOrder("ATTACK")))
+                .andExpect(jsonPath("$.talents[?(@.code == 'BUFF_PAWS')].amount", containsInAnyOrder(2)))
+                .andExpect(jsonPath("$.talents[?(@.code == 'BONK')].active", containsInAnyOrder(true)));
+        mvc.perform(get("/api/characters/{id}", id))
+                .andExpect(jsonPath("$.skillPoints").value(0));
+    }
+
+    @Test
+    void levelUpGivesAPointThatBuysAPassive() throws Exception {
+        TestPlayers.gainExperience(context, id, 50);
+        mvc.perform(get("/api/characters/{id}", id))
+                .andExpect(jsonPath("$.skillPoints").value(1))
+                .andExpect(jsonPath("$.attack").value(18));
+
+        learn("BUFF_PAWS")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.skillPoints").value(0))
+                .andExpect(jsonPath("$.talents[?(@.code == 'BUFF_PAWS')].state", containsInAnyOrder("LEARNED")))
+                .andExpect(jsonPath("$.talents[?(@.code == 'BITE')].state", containsInAnyOrder("AVAILABLE")));
+        mvc.perform(get("/api/characters/{id}", id))
+                .andExpect(jsonPath("$.skillPoints").value(0))
+                .andExpect(jsonPath("$.attack").value(20));
+    }
+
+    @Test
+    void extraChonkRaisesMaxHp() throws Exception {
+        TestPlayers.gainExperience(context, id, 50);
+
+        learn("EXTRA_CHONK").andExpect(status().isOk());
+
+        mvc.perform(get("/api/characters/{id}", id))
+                .andExpect(jsonPath("$.maxHp").value(83))
+                .andExpect(jsonPath("$.hp").value(73));
+    }
+
+    @Test
+    void cannotLearnWithoutPoints() throws Exception {
+        learn("BUFF_PAWS")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("No skill points left. Bonk more, level up."));
+    }
+
+    @Test
+    void cannotLearnTwice() throws Exception {
+        TestPlayers.gainExperience(context, id, 150);
+        learn("BUFF_PAWS");
+
+        learn("BUFF_PAWS")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Cheems already knows Buff Paws. Much smart."));
+        learn("BONK")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Cheems already knows Bonk. Much smart."));
+    }
+
+    @Test
+    void cannotSkipAheadInTheTree() throws Exception {
+        TestPlayers.gainExperience(context, id, 500);
+
+        learn("BONKING_SPIN")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Bonking Spin is too far away. Learn a talent next to it first."));
+    }
+
+    @Test
+    void cannotStudyMidFight() throws Exception {
+        TestPlayers.gainExperience(context, id, 50);
+        enterBasement();
+
+        learn("BUFF_PAWS")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("No time to study mid-fight. Such danger!"));
+    }
+
+    @Test
+    void unknownTalentIs400() throws Exception {
+        learn("MUCH_WOW").andExpect(status().isBadRequest());
+        mvc.perform(post("/api/characters/{id}/skill-tree/learn", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void cannotPeekAtSomeoneElsesTree() throws Exception {
+        MockMvc stranger = TestPlayers.newPlayer(context);
+
+        stranger.perform(get("/api/characters/{id}/skill-tree", id)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void unlearnedSkillCannotBeUsedInAFight() throws Exception {
+        enterBasement();
+
+        act("BITE")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Cheems hasn't learned Bite yet. Check the skill tree."));
+        act("BONKING_SPIN").andExpect(status().isConflict());
+        act("BONK").andExpect(status().isOk());
+    }
+
+    @Test
+    void learnedSkillWorksInAFight() throws Exception {
+        TestPlayers.gainExperience(context, id, 150);
+        learn("BUFF_PAWS");
+        learn("BITE").andExpect(status().isOk());
+        enterBasement();
+
+        act("BITE")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.log[0]").value("Cheems uses Bite!"));
+    }
+}

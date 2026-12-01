@@ -4,11 +4,16 @@ import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.model.StatBonus;
 import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.engine.progression.Progression;
+import com.cheemsquest.engine.skill.SkillType;
+import com.cheemsquest.engine.skilltree.SkillTree;
+import com.cheemsquest.engine.skilltree.Talent;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -24,6 +29,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -87,6 +93,13 @@ public class GameCharacter {
     private Set<String> visitedLocations = new HashSet<>();
 
     @Getter(AccessLevel.NONE)
+    @ElementCollection
+    @CollectionTable(name = "learned_talent", joinColumns = @JoinColumn(name = "character_id"))
+    @Column(name = "talent_code")
+    @Enumerated(EnumType.STRING)
+    private Set<Talent> learnedTalents = new HashSet<>();
+
+    @Getter(AccessLevel.NONE)
     @OneToMany(mappedBy = "character", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("acquiredAt")
     private List<InventorySlot> inventory = new ArrayList<>();
@@ -123,7 +136,30 @@ public class GameCharacter {
     }
 
     public Stats stats() {
-        return baseStats().plus(equipmentBonus());
+        return baseStats().plus(equipmentBonus()).plus(SkillTree.CHEEMS.statBonus(learnedTalents()));
+    }
+
+    public Set<Talent> learnedTalents() {
+        return learnedTalents.isEmpty() ? EnumSet.noneOf(Talent.class) : EnumSet.copyOf(learnedTalents);
+    }
+
+    public int skillPoints() {
+        return SkillTree.CHEEMS.availablePoints(level, learnedTalents());
+    }
+
+    public boolean knows(Talent talent) {
+        return SkillTree.CHEEMS.learnedWithRoot(learnedTalents()).contains(talent);
+    }
+
+    public boolean knows(SkillType skill) {
+        return skill.isPlayerSkill() && Talent.forSkill(skill).map(this::knows).orElse(false);
+    }
+
+    public void learn(Talent talent) {
+        if (!SkillTree.CHEEMS.canLearn(talent, level, learnedTalents())) {
+            throw new IllegalArgumentException(name + " cannot learn " + talent + " now");
+        }
+        learnedTalents.add(talent);
     }
 
     public List<InventorySlot> getInventory() {

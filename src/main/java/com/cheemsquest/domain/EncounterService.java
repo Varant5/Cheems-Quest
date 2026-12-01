@@ -62,6 +62,10 @@ public class EncounterService {
             throw new GameRuleException(character.getName() + " doesn't know " + skillType.skill().name()
                     + ". Much confuse.");
         }
+        if (!character.knows(skillType)) {
+            throw new GameRuleException(character.getName() + " hasn't learned " + skillType.skill().name()
+                    + " yet. Check the skill tree.");
+        }
         return playRound(character, encounter, skillType.skill(), targetPosition);
     }
 

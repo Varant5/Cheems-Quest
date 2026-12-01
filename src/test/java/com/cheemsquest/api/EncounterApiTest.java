@@ -3,6 +3,7 @@ package com.cheemsquest.api;
 import com.cheemsquest.TestRandomConfiguration;
 import com.cheemsquest.TestRandomConfiguration.SettableRandom;
 import com.cheemsquest.TestcontainersConfiguration;
+import com.cheemsquest.engine.skilltree.Talent;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -96,6 +97,7 @@ class EncounterApiTest {
 
     @Test
     void fightAgainstKarenEndsInVictoryAndStateIsPersistedBetweenRequests() throws Exception {
+        TestPlayers.grantTalents(context, id, Talent.BITE);
         rng.set(0.5);
         move("EAST");
 
@@ -153,6 +155,7 @@ class EncounterApiTest {
 
     @Test
     void napInTheDoghouseRestoresHp() throws Exception {
+        TestPlayers.grantTalents(context, id, Talent.BITE);
         rng.set(0.5);
         move("EAST");
         act("BONK");

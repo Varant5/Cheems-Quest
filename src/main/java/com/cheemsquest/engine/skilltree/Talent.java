@@ -1,5 +1,8 @@
 package com.cheemsquest.engine.skilltree;
 
+import com.cheemsquest.engine.skill.SkillType;
+
+import java.util.Arrays;
 import java.util.Optional;
 
 public enum Talent {
@@ -26,6 +29,12 @@ public enum Talent {
     Talent(String displayName, PassiveEffect effect, int amount) {
         this.displayName = displayName;
         this.passive = new Passive(effect, amount);
+    }
+
+    public static Optional<Talent> forSkill(SkillType skill) {
+        return Arrays.stream(values())
+                .filter(talent -> talent.isActive() && talent.name().equals(skill.name()))
+                .findFirst();
     }
 
     public String displayName() {

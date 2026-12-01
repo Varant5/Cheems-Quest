@@ -5,6 +5,8 @@ import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.item.Rarity;
 import com.cheemsquest.engine.model.StatBonus;
 import com.cheemsquest.engine.model.Stats;
+import com.cheemsquest.engine.skill.SkillType;
+import com.cheemsquest.engine.skilltree.Talent;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -200,5 +202,38 @@ class GameCharacterTest {
         assertThatThrownBy(() -> cheems.use(stick)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> cheems.use(dice)).isInstanceOf(IllegalArgumentException.class);
         assertThat(cheems.getInventory()).hasSize(3);
+    }
+
+    @Test
+    void freshCharacterKnowsOnlyBonk() {
+        assertThat(cheems.learnedTalents()).isEmpty();
+        assertThat(cheems.skillPoints()).isZero();
+        assertThat(cheems.knows(Talent.BONK)).isTrue();
+        assertThat(cheems.knows(SkillType.BONK)).isTrue();
+        assertThat(cheems.knows(SkillType.BITE)).isFalse();
+        assertThat(cheems.knows(SkillType.TOXIC_DROOL)).isFalse();
+    }
+
+    @Test
+    void learningSpendsPointsAndAddsPassiveStats() {
+        cheems.gainExperience(150);
+
+        cheems.learn(Talent.BUFF_PAWS);
+        cheems.learn(Talent.BITE);
+
+        assertThat(cheems.skillPoints()).isZero();
+        assertThat(cheems.learnedTalents()).containsExactlyInAnyOrder(Talent.BUFF_PAWS, Talent.BITE);
+        assertThat(cheems.knows(SkillType.BITE)).isTrue();
+        assertThat(cheems.stats()).isEqualTo(new Stats(81, 20, 5));
+    }
+
+    @Test
+    void cannotLearnWithoutPointsOrOutOfReach() {
+        assertThatThrownBy(() -> cheems.learn(Talent.BUFF_PAWS)).isInstanceOf(IllegalArgumentException.class);
+
+        cheems.gainExperience(50);
+
+        assertThatThrownBy(() -> cheems.learn(Talent.BITE)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(cheems.learnedTalents()).isEmpty();
     }
 }

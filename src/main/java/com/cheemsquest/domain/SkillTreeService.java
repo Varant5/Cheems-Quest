@@ -1,0 +1,50 @@
+package com.cheemsquest.domain;
+
+import com.cheemsquest.engine.skilltree.SkillTree;
+import com.cheemsquest.engine.skilltree.Talent;
+import com.cheemsquest.persistence.GameCharacter;
+import com.cheemsquest.persistence.GameCharacterRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class SkillTreeService {
+
+    private final GameCharacterRepository characters;
+    private final EncounterService encounterService;
+
+    @Transactional(readOnly = true)
+    public SkillTreeView get(UUID characterId) {
+        return SkillTreeView.from(load(characterId));
+    }
+
+    @Transactional
+    public SkillTreeView learn(UUID characterId, Talent talent) {
+        GameCharacter character = load(characterId);
+        if (encounterService.findActive(characterId).isPresent()) {
+            throw new GameRuleException("No time to study mid-fight. Such danger!");
+        }
+        switch (SkillTree.CHEEMS.state(talent, character.learnedTalents())) {
+            case LEARNED -> throw new GameRuleException(character.getName() + " already knows "
+                    + talent.displayName() + ". Much smart.");
+            case LOCKED -> throw new GameRuleException(talent.displayName()
+                    + " is too far away. Learn a talent next to it first.");
+            case AVAILABLE -> {
+            }
+        }
+        if (character.skillPoints() < 1) {
+            throw new GameRuleException("No skill points left. Bonk more, level up.");
+        }
+        character.learn(talent);
+        return SkillTreeView.from(character);
+    }
+
+    private GameCharacter load(UUID characterId) {
+        return characters.findById(characterId)
+                .orElseThrow(() -> new NotFoundException("Character " + characterId + " not found"));
+    }
+}

@@ -7,8 +7,10 @@ import com.cheemsquest.persistence.Quest;
 import com.cheemsquest.persistence.QuestProgress;
 import com.cheemsquest.persistence.QuestProgressRepository;
 import com.cheemsquest.persistence.QuestRepository;
+import com.cheemsquest.engine.skilltree.Talent;
 import com.jayway.jsonpath.JsonPath;
 import org.springframework.http.HttpHeaders;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -86,6 +88,14 @@ final class TestPlayers {
             IntStream.range(0, quest.getRequiredAmount()).forEach(i -> progress.advance());
             progresses.save(progress);
         });
+    }
+
+    static void grantTalents(WebApplicationContext context, String characterId, Talent... talents) {
+        JdbcTemplate jdbc = context.getBean(JdbcTemplate.class);
+        for (Talent talent : talents) {
+            jdbc.update("insert into learned_talent (character_id, talent_code) values (?, ?)",
+                    UUID.fromString(characterId), talent.name());
+        }
     }
 
     static void update(WebApplicationContext context, String characterId, Consumer<GameCharacter> change) {
