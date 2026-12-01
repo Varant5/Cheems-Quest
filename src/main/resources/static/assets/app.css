@@ -1029,3 +1029,172 @@ kbd {
 .rarity-border-RARE { border-color: var(--rare); }
 .rarity-border-EPIC { border-color: var(--epic); box-shadow: 0 0 6px color-mix(in srgb, var(--epic) 45%, transparent); }
 .rarity-border-LEGENDARY { border-color: var(--legendary); box-shadow: 0 0 8px color-mix(in srgb, var(--legendary) 60%, transparent); }
+
+.skills {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.skill-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tree-button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 12px 0 0;
+}
+
+.tree-button.has-points {
+    border-color: var(--accent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.points-badge {
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.tree-dialog {
+    width: min(94vw, 720px);
+}
+
+.tree-points {
+    margin-left: 12px;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.tree-dialog .map-dialog-header .map-button {
+    margin-left: auto;
+}
+
+.tree {
+    position: relative;
+    height: 560px;
+    margin-top: 8px;
+}
+
+.tree-links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.tree-link {
+    stroke: var(--border);
+    stroke-width: 2;
+    stroke-dasharray: 4 4;
+}
+
+.tree-link.open {
+    stroke: var(--muted);
+    stroke-dasharray: none;
+}
+
+.tree-link.learned {
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-dasharray: none;
+}
+
+.talent {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    width: 124px;
+    padding: 6px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    text-align: center;
+}
+
+.talent .item-icon {
+    width: 48px;
+    height: 48px;
+}
+
+.talent.active-skill .item-icon {
+    border-radius: 50%;
+}
+
+.talent .talent-name {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.talent small {
+    font-size: 11px;
+    line-height: 1.2;
+    color: var(--muted);
+}
+
+.talent:disabled {
+    cursor: default;
+}
+
+.talent.LEARNED {
+    border-color: var(--accent);
+    background: var(--panel-2);
+}
+
+.talent.LEARNED .item-icon {
+    border-color: var(--accent);
+}
+
+.talent.LOCKED {
+    opacity: 0.45;
+}
+
+.talent.LOCKED .item-icon {
+    filter: grayscale(1);
+}
+
+.talent.AVAILABLE {
+    border-style: dashed;
+    border-color: var(--muted);
+}
+
+.talent.learnable {
+    border-style: solid;
+    border-color: var(--good);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--good) 45%, transparent);
+    cursor: pointer;
+}
+
+.talent.learnable:hover {
+    background: var(--panel-2);
+}
+
+@media (max-width: 600px) {
+    .tree {
+        height: 640px;
+    }
+
+    .talent {
+        width: 76px;
+    }
+
+    .talent small {
+        display: none;
+    }
+
+    .talent .item-icon {
+        width: 36px;
+        height: 36px;
+    }
+}

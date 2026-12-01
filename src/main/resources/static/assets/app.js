@@ -9,7 +9,29 @@ const KEY_DIRECTIONS = {
     ArrowLeft: "WEST", a: "WEST",
     ArrowRight: "EAST", d: "EAST"
 };
-const KEY_SKILLS = {1: "BONK", 2: "BITE", 3: "BONKING_SPIN"};
+const SKILL_ORDER = ["BONK", "BITE", "BONKING_SPIN", "STUNNING_RESPECT", "STONKS"];
+const TALENTS = {
+    BONK: {icon: "🔨", col: 2, row: 0, hint: "reliable, may crit", detail: "Reliable hit, 10% crit"},
+    BUFF_PAWS: {icon: "💪", col: 0, row: 1},
+    EXTRA_CHONK: {icon: "🍖", col: 2, row: 1},
+    SUCH_WEALTH: {icon: "💰", col: 4, row: 1},
+    BITE: {icon: "🦷", col: 0, row: 2, hint: "strong, may miss", detail: "1.6x damage, 30% miss"},
+    THICC_FUR: {icon: "🛡️", col: 2, row: 2},
+    STONKS: {icon: "📈", col: 4, row: 2, hint: "+10 gold on a kill", detail: "0.8x damage, +10 gold on a kill"},
+    CRITICAL_BORK: {icon: "🎯", col: 0, row: 3},
+    BIG_BRAIN: {icon: "🧠", col: 4, row: 3},
+    BONKING_SPIN: {icon: "🌀", col: 1, row: 4, hint: "hits everyone", detail: "0.6x damage to every enemy"},
+    STUNNING_RESPECT: {icon: "🫡", col: 3, row: 4, hint: "weak, may stun", detail: "0.5x damage, 60% stun"}
+};
+const PASSIVE_TEXT = {
+    ATTACK: (amount) => `+${amount} ATK`,
+    DEFENSE: (amount) => `+${amount} DEF`,
+    MAX_HP: (amount) => `+${amount} max HP`,
+    GOLD_PERCENT: (amount) => `+${amount}% gold from fights`,
+    CRIT_PERCENT: (amount) => `+${amount}% crit for Bonk and Stonks`,
+    EXPERIENCE_PERCENT: (amount) => `+${amount}% EXP`
+};
+const FIRST_ITEM_KEY = 6;
 const STATUS_ICONS = {POISON: {icon: "☠️", label: "Poisoned"}, STUN: {icon: "💫", label: "Stunned"}};
 const OBJECTIVE_VERBS = {DEFEAT_ENEMY: "Defeat", VISIT_LOCATION: "Visit", COLLECT_ITEM: "Find"};
 const MAP_CELL = {width: 96, height: 50, gapX: 26, gapY: 22, padding: 4, stub: 12};
@@ -33,6 +55,7 @@ const state = {
     target: null,
     shop: null,
     inventory: null,
+    skillTree: null,
     busy: false
 };
 
@@ -211,7 +234,7 @@ async function createCharacter(event) {
 }
 
 async function enterGame(id) {
-    const [character, inventory, quests, encounter, map] = await Promise.all([
+    const [character, inventory, quests, encounter, map, skillTree] = await Promise.all([
         api("GET", `/characters/${id}`),
         api("GET", `/characters/${id}/inventory`),
         api("GET", `/characters/${id}/quests`),
@@ -221,11 +244,14 @@ async function enterGame(id) {
             }
             throw error;
         }),
-        api("GET", `/characters/${id}/map`)
+        api("GET", `/characters/${id}/map`),
+        api("GET", `/characters/${id}/skill-tree`)
     ]);
     storage.set(CHARACTER_KEY, id);
     state.map = map;
     state.character = character;
+    state.skillTree = skillTree;
+    renderSkills();
     $("#log").replaceChildren();
     show("game");
     renderCharacter();
@@ -242,14 +268,18 @@ async function enterGame(id) {
 
 async function refreshGame() {
     const id = state.character.id;
-    const [character, inventory, quests, map] = await Promise.all([
+    const [character, inventory, quests, map, skillTree] = await Promise.all([
         api("GET", `/characters/${id}`),
         api("GET", `/characters/${id}/inventory`),
         api("GET", `/characters/${id}/quests`),
-        api("GET", `/characters/${id}/map`)
+        api("GET", `/characters/${id}/map`),
+        api("GET", `/characters/${id}/skill-tree`)
     ]);
     state.character = character;
     state.map = map;
+    state.skillTree = skillTree;
+    renderSkills();
+    renderTree();
     renderCharacter();
     renderLocation();
     renderInventory(inventory);
@@ -277,7 +307,143 @@ function renderCharacter() {
     $("#atk").textContent = c.attack;
     $("#def").textContent = c.defense;
     $("#gold").textContent = c.gold;
+    $("#skill-points").textContent = c.skillPoints;
+    $("#skill-points").hidden = !c.skillPoints;
+    $("#tree-button").classList.toggle("has-points", c.skillPoints > 0);
     renderHeroAvatar();
+}
+
+function talentIcon(code, size = "") {
+    const fallback = el("span", {
+        className: `item-icon talent-icon placeholder ${size}`,
+        textContent: TALENTS[code] ? TALENTS[code].icon : "✨",
+        ariaHidden: "true"
+    });
+    const image = el("img", {
+        className: `item-icon talent-icon ${size}`,
+        src: `assets/img/skills/${code.toLowerCase()}.webp`,
+        alt: "",
+        loading: "lazy"
+    });
+    image.onerror = () => image.replaceWith(fallback);
+    return image;
+}
+
+function talentText(talent) {
+    if (talent.active) {
+        return TALENTS[talent.code] ? TALENTS[talent.code].detail : "";
+    }
+    const text = PASSIVE_TEXT[talent.effect];
+    return text ? text(talent.amount) : "";
+}
+
+function learnedSkills() {
+    const talents = state.skillTree ? state.skillTree.talents : [];
+    const learned = talents.filter((talent) => talent.active && talent.state === "LEARNED");
+    return learned.sort((a, b) => SKILL_ORDER.indexOf(a.code) - SKILL_ORDER.indexOf(b.code));
+}
+
+function renderSkills() {
+    $("#skills").replaceChildren(...learnedSkills().map((talent, index) => el("button", {
+            type: "button",
+            className: "skill",
+            title: talentText(talent),
+            onclick: () => act(talent.code)
+        },
+        el("span", {className: "skill-title"},
+            index < FIRST_ITEM_KEY - 1 ? el("kbd", {textContent: String(index + 1)}) : null,
+            talentIcon(talent.code, "small"),
+            el("span", {textContent: talent.name})),
+        el("small", {textContent: TALENTS[talent.code] ? TALENTS[talent.code].hint : ""}))));
+}
+
+function treePosition(code) {
+    const spot = TALENTS[code] || {col: 2, row: 5};
+    return {x: 10 + spot.col * 20, y: 8 + spot.row * 21};
+}
+
+function linkClass(first, second) {
+    const learned = [first, second].filter((talent) => talent.state === "LEARNED").length;
+    return learned === 2 ? "learned" : learned === 1 ? "open" : "";
+}
+
+function renderTree() {
+    const tree = state.skillTree;
+    if (!tree) {
+        return;
+    }
+    const byCode = new Map(tree.talents.map((talent) => [talent.code, talent]));
+    const inFight = Boolean(state.encounter);
+    const points = tree.skillPoints;
+    $("#tree-points").textContent = `${points} skill point${points === 1 ? "" : "s"}`;
+    $("#tree-hint").textContent = inFight
+        ? "No time to study mid-fight. Finish the fight first."
+        : points > 0
+            ? "Pick a glowing talent next to one you already know."
+            : "Level up to earn skill points: one per level.";
+
+    const links = [];
+    for (const talent of tree.talents) {
+        for (const code of talent.links) {
+            const other = byCode.get(code);
+            if (other && talent.code < code) {
+                const from = treePosition(talent.code);
+                const to = treePosition(code);
+                links.push(svg("line", {
+                    x1: from.x, y1: from.y, x2: to.x, y2: to.y,
+                    class: `tree-link ${linkClass(talent, other)}`,
+                    "vector-effect": "non-scaling-stroke"
+                }));
+            }
+        }
+    }
+    $("#tree-links").replaceChildren(...links);
+
+    const nodes = tree.talents.map((talent) => {
+        const learnable = talent.state === "AVAILABLE" && points > 0 && !inFight;
+        const node = el("button", {
+                type: "button",
+                className: `talent ${talent.state}${talent.active ? " active-skill" : " passive"}${learnable ? " learnable" : ""}`,
+                disabled: !learnable,
+                title: `${talent.name}: ${talentText(talent)} (${talent.state.toLowerCase()})`,
+                onclick: () => learnTalent(talent)
+            },
+            talentIcon(talent.code),
+            el("span", {className: "talent-name", textContent: talent.name}),
+            el("small", {textContent: talentText(talent)}));
+        const {x, y} = treePosition(talent.code);
+        node.style.left = `${x}%`;
+        node.style.top = `${y}%`;
+        return node;
+    });
+    $("#tree").replaceChildren($("#tree-links"), ...nodes);
+}
+
+function openTree() {
+    if (!state.skillTree) {
+        return;
+    }
+    renderTree();
+    $("#tree-dialog").showModal();
+}
+
+function toggleTree() {
+    if ($("#tree-dialog").open) {
+        $("#tree-dialog").close();
+    } else {
+        openTree();
+    }
+}
+
+async function learnTalent(talent) {
+    if (!confirm(`Learn ${talent.name}? ${talentText(talent)}. Skill points can't be refunded.`)) {
+        return;
+    }
+    await guarded(async () => {
+        state.skillTree = await api("POST", `/characters/${state.character.id}/skill-tree/learn`, {talent: talent.code});
+        log(`${state.character.name} learns ${talent.name}! Much smart.`, "level");
+        await refreshGame();
+    });
 }
 
 function legendaryWeapon() {
@@ -516,6 +682,9 @@ function setEncounter(encounter) {
     renderLocation();
     for (const button of document.querySelectorAll("#inventory button")) {
         button.disabled = Boolean(state.encounter);
+    }
+    if ($("#tree-dialog").open) {
+        renderTree();
     }
 }
 
@@ -787,7 +956,7 @@ function renderCombatItems() {
                 title: fullHp ? "Already at full HP" : alreadyLucky ? "Already feeling lucky" : "Uses your turn",
                 onclick: () => actWithItem(item)
             },
-            index < 6 ? el("kbd", {textContent: String(index + 4)}) : null,
+            index < 10 - FIRST_ITEM_KEY ? el("kbd", {textContent: String(index + FIRST_ITEM_KEY)}) : null,
             itemIcon(item, "small"),
             ` ${item.name} `,
             el("span", {className: "quantity", textContent: `×${item.quantity}`}),
@@ -969,8 +1138,17 @@ function onKey(event) {
         return;
     }
     const direction = KEY_DIRECTIONS[event.key];
-    const skill = KEY_SKILLS[event.key];
-    if (event.key === "m" || event.key === "M") {
+    const digit = /^[1-9]$/.test(event.key) ? Number(event.key) : null;
+    const skill = digit && digit < FIRST_ITEM_KEY ? learnedSkills()[digit - 1] : null;
+    if (event.key === "k" || event.key === "K") {
+        event.preventDefault();
+        if ($("#map-dialog").open) {
+            $("#map-dialog").close();
+        }
+        toggleTree();
+    } else if ($("#tree-dialog").open) {
+        return;
+    } else if (event.key === "m" || event.key === "M") {
         event.preventDefault();
         if ($("#map-dialog").open) {
             $("#map-dialog").close();
@@ -982,9 +1160,9 @@ function onKey(event) {
         move(direction);
     } else if (skill) {
         event.preventDefault();
-        act(skill);
-    } else if (state.encounter && /^[4-9]$/.test(event.key)) {
-        const button = $("#combat-items").children[Number(event.key) - 4];
+        act(skill.code);
+    } else if (state.encounter && digit && digit >= FIRST_ITEM_KEY) {
+        const button = $("#combat-items").children[digit - FIRST_ITEM_KEY];
         if (button) {
             event.preventDefault();
             if (!button.disabled) {
@@ -1011,9 +1189,13 @@ async function init() {
             event.currentTarget.close();
         }
     });
-    for (const button of document.querySelectorAll(".skill")) {
-        button.addEventListener("click", () => act(button.dataset.skill));
-    }
+    $("#tree-button").addEventListener("click", openTree);
+    $("#tree-dialog-close").addEventListener("click", () => $("#tree-dialog").close());
+    $("#tree-dialog").addEventListener("click", (event) => {
+        if (event.target === event.currentTarget) {
+            event.currentTarget.close();
+        }
+    });
     $("#auth-form").addEventListener("submit", submitAuth);
     $("#create-form").addEventListener("submit", createCharacter);
     $("#logout").addEventListener("click", () => logout());

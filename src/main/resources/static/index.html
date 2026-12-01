@@ -78,6 +78,9 @@
                     <div><dt>DEF</dt><dd id="def"></dd></div>
                     <div><dt>Gold</dt><dd id="gold" class="gold"></dd></div>
                 </dl>
+                <button type="button" id="tree-button" class="map-button tree-button" title="Skill tree (K)">
+                    🌳 Skill tree <span id="skill-points" class="points-badge" hidden></span>
+                </button>
             </div>
             <div class="card">
                 <h2 id="loc-name"></h2>
@@ -103,17 +106,7 @@
             <div class="card combat" id="combat" hidden>
                 <h2>Fight! <span id="lucky" class="lucky" hidden title="Your next attack is a sure crit">🍀 Lucky</span><span id="player-statuses" class="statuses"></span></h2>
                 <ul id="enemies" class="enemies"></ul>
-                <div class="skills">
-                    <button type="button" class="skill" data-skill="BONK">
-                        <kbd>1</kbd> Bonk <small>reliable, may crit</small>
-                    </button>
-                    <button type="button" class="skill" data-skill="BITE">
-                        <kbd>2</kbd> Bite <small>strong, may miss</small>
-                    </button>
-                    <button type="button" class="skill" data-skill="BONKING_SPIN">
-                        <kbd>3</kbd> Bonking Spin <small>hits everyone</small>
-                    </button>
-                </div>
+                <div id="skills" class="skills"></div>
                 <div id="combat-items" class="combat-items"></div>
             </div>
             <div class="card log-card">
@@ -142,6 +135,17 @@
         <button type="button" id="map-dialog-close" class="map-button" title="Close (M / Esc)">✕</button>
     </div>
     <svg id="full-map" class="map" role="img" aria-label="Full world map"></svg>
+</dialog>
+<dialog id="tree-dialog" class="map-dialog tree-dialog" aria-label="Skill tree">
+    <div class="map-dialog-header">
+        <h2>Skill tree</h2>
+        <span id="tree-points" class="tree-points"></span>
+        <button type="button" id="tree-dialog-close" class="map-button" title="Close (K / Esc)">✕</button>
+    </div>
+    <p id="tree-hint" class="muted small"></p>
+    <div id="tree" class="tree">
+        <svg id="tree-links" class="tree-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
 </dialog>
 </body>
 </html>
