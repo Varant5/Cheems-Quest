@@ -19,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -139,6 +140,44 @@ class EncounterApiTest {
                 .andExpect(jsonPath("$.level").value(1))
                 .andExpect(jsonPath("$.experience").value(20))
                 .andExpect(jsonPath("$.experienceForNextLevel").value(50));
+    }
+
+    @Test
+    void stonksPaysGoldForTheFinishingBlow() throws Exception {
+        TestPlayers.grantTalents(context, id, Talent.STONKS);
+        rng.set(0.5);
+        move("EAST");
+        act("BONK");
+
+        act("STONKS")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PLAYER_TURN"))
+                .andExpect(jsonPath("$.log", hasItem("Wild Karen Doge loses 11 HP.")))
+                .andExpect(jsonPath("$.log", not(hasItem(containsString("Much profit")))));
+
+        act("STONKS")
+                .andExpect(jsonPath("$.status").value("VICTORY"))
+                .andExpect(jsonPath("$.log", hasItem("Much profit! Cheems cashes in 10 gold.")))
+                .andExpect(jsonPath("$.log[-1]").value("Cheems finds 8 gold."));
+        mvc.perform(get("/api/characters/{id}", id))
+                .andExpect(jsonPath("$.gold").value(18));
+    }
+
+    @Test
+    void stunningRespectHitsSoftlyAndStuns() throws Exception {
+        TestPlayers.grantTalents(context, id, Talent.STUNNING_RESPECT);
+        rng.set(0.5);
+        move("EAST");
+
+        act("STUNNING_RESPECT")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.log", contains(
+                        "Cheems uses Stunning Respect!",
+                        "Wild Karen Doge loses 6 HP.",
+                        "Wild Karen Doge is stunned! Such dizzy.",
+                        "Wild Karen Doge is stunned and can't move.")))
+                .andExpect(jsonPath("$.hp").value(65))
+                .andExpect(jsonPath("$.encounter.enemies[0].hp").value(29));
     }
 
     @Test

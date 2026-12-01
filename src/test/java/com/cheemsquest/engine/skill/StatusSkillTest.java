@@ -4,12 +4,14 @@ import com.cheemsquest.engine.ConstantRandom;
 import com.cheemsquest.engine.FixedRandom;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusEffect;
+import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.engine.model.Stats;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class StatusSkillTest {
 
@@ -88,8 +90,71 @@ class StatusSkillTest {
     }
 
     @Test
-    void onlyTheOriginalSkillsArePlayerSkills() {
+    void playerSkillsAreTheSkillTreeOnes() {
         assertThat(SkillType.values()).filteredOn(SkillType::isPlayerSkill)
-                .containsExactly(SkillType.BONK, SkillType.BITE, SkillType.BONKING_SPIN);
+                .containsExactly(SkillType.BONK, SkillType.BITE, SkillType.BONKING_SPIN,
+                        SkillType.STUNNING_RESPECT, SkillType.STONKS);
+    }
+
+    @Test
+    void stunningRespectHitsSoftlyAndUsuallyStuns() {
+        Hit hit = new StunningRespect().use(cheems, List.of(shibe), FixedRandom.of(0.5, 0.59)).hits().getFirst();
+
+        assertThat(hit.damage()).isEqualTo(4);
+        assertThat(hit.outcome()).isEqualTo(HitOutcome.HIT);
+        assertThat(hit.inflicted()).isEqualTo(StatusEffect.stun(1));
+        assertThat(shibe.getStatuses()).containsExactly(StatusEffect.stun(1));
+        assertThat(new StunningRespect().inflicts()).contains(StatusType.STUN);
+    }
+
+    @Test
+    void stunningRespectSometimesOnlyHurts() {
+        Hit hit = new StunningRespect().use(cheems, List.of(shibe), FixedRandom.of(0.5, 0.6)).hits().getFirst();
+
+        assertThat(hit.inflicted()).isNull();
+        assertThat(shibe.getStatuses()).isEmpty();
+    }
+
+    @Test
+    void luckyStunningRespectCritsButDoesNotStunAKnockedOutTarget() {
+        Combatant fainting = new Combatant("Soggy Shibe", new Stats(28, 12, 1), 3);
+        cheems.bless();
+
+        Hit hit = new StunningRespect().use(cheems, List.of(fainting), FixedRandom.of(0.5)).hits().getFirst();
+
+        assertThat(hit.outcome()).isEqualTo(HitOutcome.CRITICAL);
+        assertThat(hit.inflicted()).isNull();
+        assertThat(fainting.isAlive()).isFalse();
+    }
+
+    @Test
+    void stonksPaysOnlyForTheFinishingBlow() {
+        SkillResult hurt = new Stonks().use(cheems, List.of(shibe), FixedRandom.of(0.9, 0.5));
+
+        assertThat(hurt.totalDamage()).isEqualTo(7);
+        assertThat(hurt.gold()).isZero();
+
+        Combatant fainting = new Combatant("Soggy Shibe", new Stats(28, 12, 1), 5);
+        SkillResult finisher = new Stonks().use(cheems, List.of(fainting), FixedRandom.of(0.9, 0.5));
+
+        assertThat(finisher.totalDamage()).isEqualTo(5);
+        assertThat(finisher.gold()).isEqualTo(10);
+    }
+
+    @Test
+    void stonksCanCrit() {
+        Hit rolled = new Stonks().use(cheems, List.of(shibe), FixedRandom.of(0.05, 0.5)).hits().getFirst();
+        cheems.bless();
+        Hit lucky = new Stonks().use(cheems, List.of(shibe), FixedRandom.of(0.5)).hits().getFirst();
+
+        assertThat(rolled.outcome()).isEqualTo(HitOutcome.CRITICAL);
+        assertThat(rolled.damage()).isEqualTo(11);
+        assertThat(lucky.outcome()).isEqualTo(HitOutcome.CRITICAL);
+    }
+
+    @Test
+    void skillResultRejectsNegativeGold() {
+        assertThatThrownBy(() -> new SkillResult("Stonks", cheems, List.of(), -1))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

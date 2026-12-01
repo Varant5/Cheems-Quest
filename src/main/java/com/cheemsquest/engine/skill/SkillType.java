@@ -4,6 +4,8 @@ public enum SkillType {
     BONK(new Bonk(), true),
     BITE(new Bite(), true),
     BONKING_SPIN(new BonkingSpin(), true),
+    STUNNING_RESPECT(new StunningRespect(), true),
+    STONKS(new Stonks(), true),
     TOXIC_DROOL(new ToxicDrool(), false),
     FROST_BREATH(new FrostBreath(), false),
     HEADBUTT(new Headbutt(), false);

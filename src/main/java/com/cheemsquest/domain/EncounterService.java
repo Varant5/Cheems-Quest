@@ -139,6 +139,12 @@ public class EncounterService {
         }
 
         GameLog rewards = new GameLog();
+        round.skillResults().stream()
+                .filter(result -> result.user() == player && result.gold() > 0)
+                .forEach(result -> {
+                    character.addGold(result.gold());
+                    rewards.add("Much profit! " + character.getName() + " cashes in " + result.gold() + " gold.");
+                });
         for (int i = 0; i < foes.size(); i++) {
             if (hpBefore.get(i) > 0 && !foes.get(i).isAlive()) {
                 Enemy defeated = encounter.getEnemies().get(i).getEnemy();
