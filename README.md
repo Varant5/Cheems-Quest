@@ -21,10 +21,10 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 
 ## Features
 
-- **Turn-based combat** with three skills, critical hits, misses, multi-enemy fights and status effects (poison, stun).
+- **Turn-based combat** with five skills, critical hits, misses, multi-enemy fights and status effects (poison, stun).
 - **Tactical enemy AI**: weighted skill tables per enemy, adjusted to the fight. Enemies do not re-poison a poisoned Cheems and go for a finishing bite when HP runs low. Bosses switch to a new skill set when their HP drops below a threshold.
 - **World map** of eight locations in two regions, with random encounters (packs of up to three enemies, while bosses always fight alone), exits gated by level, quest or item, fog of war over unexplored places, and a safe home where Cheems naps to full HP.
-- **Progression**: experience, levels and stat growth.
+- **Progression**: experience, levels, stat growth and a branching skill tree. Every level after the first gives a skill point for a new active skill or a passive bonus.
 - **Items and equipment** in four slots, with rarities from COMMON to LEGENDARY.
 - **Weighted loot tables** with a drop chance per enemy, plus gold drops.
 - **Gold economy**: sell loot, buy Cheemsburgers, Lucky Dice and Doge Coins in the doghouse shop.
@@ -42,8 +42,8 @@ docker compose up --build
 ```
 
 Open <http://localhost:8080>, register and play in the browser. Move by clicking the map, with the compass or `WASD` / arrow keys,
-fight with `1` `2` `3`, use a Cheemsburger or Lucky Dice mid-fight with `4`+, click an enemy to target it.
-Buy consumables in the doghouse shop.
+fight with learned skills on `1`-`5`, use a Cheemsburger or Lucky Dice mid-fight with `6`+, click an enemy to target it.
+Open the skill tree with `K` to spend skill points, and buy consumables in the doghouse shop.
 
 Prefer raw HTTP? Swagger UI lives at <http://localhost:8080/swagger-ui.html>: register, click **Authorize**,
 paste the token and call the endpoints directly.
@@ -98,7 +98,9 @@ curl -s -X POST localhost:8080/api/characters/$ID/encounter/action \
 | GET | `/api/characters/{id}/map` | Explored locations on a grid, unexplored neighbours shown as ??? |
 | POST | `/api/characters/{id}/move` | Move `NORTH`, `SOUTH`, `EAST` or `WEST`, may start a fight |
 | GET | `/api/characters/{id}/encounter` | Current fight |
-| POST | `/api/characters/{id}/encounter/action` | Use `BONK`, `BITE` or `BONKING_SPIN` (optionally on a `target`), or a consumable `item` |
+| POST | `/api/characters/{id}/encounter/action` | Use a learned skill such as `BONK` or `STONKS` (optionally on a `target`), or a consumable `item` |
+| GET | `/api/characters/{id}/skill-tree` | Talents with their state, links and free skill points |
+| POST | `/api/characters/{id}/skill-tree/learn` | Spend a skill point on a talent next to a learned one |
 | GET | `/api/characters/{id}/inventory` | Items and stats with equipment |
 | POST | `/api/characters/{id}/inventory/{itemId}/equip` | Equip an item |
 | POST | `/api/characters/{id}/inventory/{itemId}/unequip` | Unequip an item |
@@ -125,7 +127,7 @@ flowchart LR
         domain[domain<br/>services, event listeners] --> persistence
         domain --> engine
         persistence[persistence<br/>JPA entities, repositories]
-        engine[engine<br/>pure Java: combat, skills,<br/>AI, loot, progression]
+        engine[engine<br/>pure Java: combat, skills,<br/>skill tree, AI, loot, progression]
         console[console<br/>terminal client] --> engine
     end
 
@@ -140,8 +142,12 @@ The layers are enforced by [ArchUnit tests](src/test/java/com/cheemsquest/Archit
 - **Framework-free engine.** Combat, skills, AI, loot and leveling are plain Java, unit-tested with an injected
   `RandomGenerator` so every roll is deterministic in tests. The same engine powers a
   [terminal client](src/main/java/com/cheemsquest/console/ConsoleGame.java).
-- **Strategy pattern for skills.** `Bonk`, `Bite` and `BonkingSpin` implement one `Skill` interface:
-  reliable hit with crits, strong but unreliable bite, weaker hit on every enemy.
+- **Strategy pattern for skills.** Player and enemy skills implement one `Skill` interface, from a reliable
+  `Bonk` to `StunningRespect`, which trades damage for a stun, and `Stonks`, which pays gold for the finishing blow.
+- **Skill tree as a graph.** `SkillTree` is an undirected graph rooted at Bonk. A talent can be learned next to
+  any learned one, so loops give several paths to the strongest skills, and the builder rejects talents that cannot
+  be reached. Only learned talents are stored: free points are derived from the level, and passives feed into stats
+  and rewards.
 - **State pattern for battles.** A sealed `BattleState` hierarchy (`PlayerTurn`, `EnemyTurn`, `Victory`, `Defeat`)
   rejects illegal moves such as acting after the fight is over.
 - **Stateless encounters.** The battle is rebuilt from the database on every request and saved with optimistic
@@ -203,6 +209,37 @@ The way back is always open.
 | Much Mystery Smell | Visit Much Swamp | - | 25 EXP, Cheemsburger |
 | Manager Material | Find 2 Karen's Wigs | - | 80 EXP, Spiky Collar |
 | The Abominable Snow Doge | Defeat the boss on Bonk Peak | Never Skip Leg Day | 300 EXP, Snow Crown |
+
+## Skill tree
+
+Cheems starts with Bonk and earns one skill point per level. A talent can be learned when it is linked to one
+that is already learned, so the bottom skills can be reached from two sides.
+
+```text
+                          [Bonk]
+              /             |             \
+       [Buff Paws]    [Extra Chonk]    [Such Wealth]
+            |               |                |
+         [Bite]        [Thicc Fur]       [Stonks]
+            |            /     \             |
+    [Critical Bork]     /       \       [Big Brain]
+             \         /         \        /
+          [Bonking Spin]     [Stunning Respect]
+```
+
+| Talent | Type | Effect |
+|---|---|---|
+| Bonk | skill | Reliable hit, 10% crit. Known from the start |
+| Bite | skill | 1.6x damage, 30% miss |
+| Bonking Spin | skill | 0.6x damage to every enemy |
+| Stunning Respect | skill | 0.5x damage, 60% chance to stun for a turn |
+| Stonks | skill | 0.8x damage, may crit, +10 gold when it lands the finishing blow |
+| Buff Paws | passive | +2 ATK |
+| Thicc Fur | passive | +2 DEF |
+| Extra Chonk | passive | +10 max HP |
+| Such Wealth | passive | +10% gold from fights |
+| Critical Bork | passive | +5% crit chance for Bonk and Stonks |
+| Big Brain | passive | +5% EXP |
 
 ## Tech stack
 
