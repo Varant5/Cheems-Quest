@@ -51,6 +51,16 @@ class SkillTest {
         }
 
         @Test
+        void critBonusWidensTheCritWindow() {
+            SkillResult plain = bonk.use(cheems, List.of(enemy(4)), FixedRandom.of(0.12, NEUTRAL_ROLL));
+            cheems.setCritBonus(0.05);
+            SkillResult sharp = bonk.use(cheems, List.of(enemy(4)), FixedRandom.of(0.12, NEUTRAL_ROLL));
+
+            assertThat(plain.hits().getFirst().outcome()).isEqualTo(HitOutcome.HIT);
+            assertThat(sharp.hits().getFirst().outcome()).isEqualTo(HitOutcome.CRITICAL);
+        }
+
+        @Test
         void luckySkipsTheCritRollAndAlwaysCrits() {
             Combatant karen = enemy(4);
             cheems.bless();

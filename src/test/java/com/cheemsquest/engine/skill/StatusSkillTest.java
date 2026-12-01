@@ -153,6 +153,15 @@ class StatusSkillTest {
     }
 
     @Test
+    void stonksUsesTheCritBonus() {
+        cheems.setCritBonus(0.05);
+
+        Hit hit = new Stonks().use(cheems, List.of(shibe), FixedRandom.of(0.12, 0.5)).hits().getFirst();
+
+        assertThat(hit.outcome()).isEqualTo(HitOutcome.CRITICAL);
+    }
+
+    @Test
     void skillResultRejectsNegativeGold() {
         assertThatThrownBy(() -> new SkillResult("Stonks", cheems, List.of(), -1))
                 .isInstanceOf(IllegalArgumentException.class);

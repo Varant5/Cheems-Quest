@@ -4,6 +4,7 @@ import com.cheemsquest.engine.model.StatBonus;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.Set;
@@ -173,6 +174,18 @@ class SkillTreeTest {
             assertThat(STUNNING_RESPECT.displayName()).isEqualTo("Stunning Respect");
             assertThat(BIG_BRAIN.isActive()).isFalse();
             assertThat(BIG_BRAIN.passive()).contains(new Passive(PassiveEffect.EXPERIENCE_PERCENT, 5));
+        }
+
+        @ParameterizedTest
+        @CsvSource({"8, 10, 1", "20, 5, 1", "100, 10, 10", "35, 10, 4", "0, 10, 0", "50, 0, 0"})
+        void percentBonusRoundsUp(int amount, int percent, int bonus) {
+            assertThat(Passive.percentOf(amount, percent)).isEqualTo(bonus);
+        }
+
+        @Test
+        void percentBonusRejectsNegatives() {
+            assertThatThrownBy(() -> Passive.percentOf(-1, 10)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> Passive.percentOf(10, -1)).isInstanceOf(IllegalArgumentException.class);
         }
 
         @Test

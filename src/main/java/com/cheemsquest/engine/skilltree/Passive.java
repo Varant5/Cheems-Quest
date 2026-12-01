@@ -13,6 +13,13 @@ public record Passive(PassiveEffect effect, int amount) {
         }
     }
 
+    public static int percentOf(int amount, int percent) {
+        if (amount < 0 || percent < 0) {
+            throw new IllegalArgumentException("amount and percent cannot be negative, got " + amount + ", " + percent);
+        }
+        return (amount * percent + 99) / 100;
+    }
+
     public StatBonus statBonus() {
         return switch (effect) {
             case ATTACK -> new StatBonus(0, amount, 0);

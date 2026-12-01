@@ -5,6 +5,7 @@ import com.cheemsquest.engine.model.StatBonus;
 import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.engine.progression.Progression;
 import com.cheemsquest.engine.skill.SkillType;
+import com.cheemsquest.engine.skilltree.PassiveEffect;
 import com.cheemsquest.engine.skilltree.SkillTree;
 import com.cheemsquest.engine.skilltree.Talent;
 import jakarta.persistence.CascadeType;
@@ -145,6 +146,10 @@ public class GameCharacter {
 
     public int skillPoints() {
         return SkillTree.CHEEMS.availablePoints(level, learnedTalents());
+    }
+
+    public int percentBonus(PassiveEffect effect) {
+        return SkillTree.CHEEMS.percentBonus(effect, learnedTalents());
     }
 
     public boolean knows(Talent talent) {

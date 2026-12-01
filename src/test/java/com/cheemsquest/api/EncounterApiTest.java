@@ -143,6 +143,34 @@ class EncounterApiTest {
     }
 
     @Test
+    void bigBrainAndSuchWealthBoostFightRewards() throws Exception {
+        TestPlayers.grantTalents(context, id, Talent.BITE, Talent.SUCH_WEALTH, Talent.BIG_BRAIN);
+        rng.set(0.5);
+        move("EAST");
+        act("BONK");
+        act("BONK");
+
+        act("BITE")
+                .andExpect(jsonPath("$.status").value("VICTORY"))
+                .andExpect(jsonPath("$.log[-2]").value("Cheems gains 21 EXP (+1 talent bonus)."))
+                .andExpect(jsonPath("$.log[-1]").value("Cheems finds 9 gold (+1 talent bonus)."));
+        mvc.perform(get("/api/characters/{id}", id))
+                .andExpect(jsonPath("$.experience").value(21))
+                .andExpect(jsonPath("$.gold").value(9));
+    }
+
+    @Test
+    void criticalBorkMakesBonkCritMoreOften() throws Exception {
+        rng.set(0.12);
+        move("EAST");
+        act("BONK").andExpect(jsonPath("$.events[1].type").value("HIT"));
+
+        TestPlayers.grantTalents(context, id, Talent.CRITICAL_BORK);
+
+        act("BONK").andExpect(jsonPath("$.events[1].type").value("CRITICAL"));
+    }
+
+    @Test
     void stonksPaysGoldForTheFinishingBlow() throws Exception {
         TestPlayers.grantTalents(context, id, Talent.STONKS);
         rng.set(0.5);

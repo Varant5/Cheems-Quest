@@ -81,4 +81,16 @@ class CombatantTest {
         assertThat(cheems.isLucky()).isFalse();
         assertThat(cheems.consumeLuck()).isFalse();
     }
+
+    @Test
+    void critBonusStartsAtZeroAndMustBeAChance() {
+        Combatant cheems = new Combatant("Cheems", STATS);
+        assertThat(cheems.getCritBonus()).isZero();
+
+        cheems.setCritBonus(0.05);
+
+        assertThat(cheems.getCritBonus()).isEqualTo(0.05);
+        assertThatThrownBy(() -> cheems.setCritBonus(-0.1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> cheems.setCritBonus(1.1)).isInstanceOf(IllegalArgumentException.class);
+    }
 }

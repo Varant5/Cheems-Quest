@@ -25,7 +25,7 @@ public class Bonk implements Skill {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
 
-        boolean crit = user.consumeLuck() || rng.nextDouble() < CRIT_CHANCE;
+        boolean crit = user.consumeLuck() || rng.nextDouble() < CRIT_CHANCE + user.getCritBonus();
         double multiplier = crit ? MULTIPLIER * DamageFormula.CRIT_MULTIPLIER : MULTIPLIER;
         int damage = DamageFormula.compute(user.getStats().attack(), multiplier, target.getStats().defense(), rng);
 

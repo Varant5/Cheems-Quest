@@ -13,6 +13,7 @@ import com.cheemsquest.engine.narration.Beat;
 import com.cheemsquest.engine.random.WeightedTable;
 import com.cheemsquest.engine.skill.Skill;
 import com.cheemsquest.engine.skill.SkillType;
+import com.cheemsquest.engine.skilltree.PassiveEffect;
 import com.cheemsquest.engine.world.EncounterGroup;
 import com.cheemsquest.persistence.Encounter;
 import com.cheemsquest.persistence.EncounterEnemy;
@@ -101,6 +102,7 @@ public class EncounterService {
         if (encounter.isPlayerLucky()) {
             player.bless();
         }
+        player.setCritBonus(character.percentBonus(PassiveEffect.CRIT_PERCENT) / 100.0);
         encounter.statusesOf(Encounter.PLAYER).forEach(player::afflict);
         List<String> labels = EncounterView.enemyLabels(encounter);
         List<Combatant> foes = IntStream.range(0, encounter.getEnemies().size())
