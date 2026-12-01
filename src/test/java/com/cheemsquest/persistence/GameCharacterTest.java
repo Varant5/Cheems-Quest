@@ -228,6 +228,31 @@ class GameCharacterTest {
     }
 
     @Test
+    void forgettingTalentsRefundsPointsAndCapsHp() {
+        cheems.gainExperience(150);
+        cheems.learn(Talent.EXTRA_CHONK);
+        cheems.learn(Talent.THICC_FUR);
+        cheems.updateHp(91);
+
+        assertThat(cheems.forgetTalents()).isEqualTo(2);
+
+        assertThat(cheems.learnedTalents()).isEmpty();
+        assertThat(cheems.skillPoints()).isEqualTo(2);
+        assertThat(cheems.getCurrentHp()).isEqualTo(81);
+    }
+
+    @Test
+    void spendingGoldNeedsEnoughGold() {
+        cheems.addGold(30);
+
+        cheems.spendGold(25);
+
+        assertThat(cheems.getGold()).isEqualTo(5);
+        assertThatThrownBy(() -> cheems.spendGold(6)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> cheems.spendGold(-1)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void cannotLearnWithoutPointsOrOutOfReach() {
         assertThatThrownBy(() -> cheems.learn(Talent.BUFF_PAWS)).isInstanceOf(IllegalArgumentException.class);
 

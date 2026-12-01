@@ -163,6 +163,78 @@ class SkillTreeApiTest {
         stranger.perform(get("/api/characters/{id}/skill-tree", id)).andExpect(status().isForbidden());
     }
 
+    private ResultActions reset() throws Exception {
+        return mvc.perform(post("/api/characters/{id}/skill-tree/reset", id));
+    }
+
+    private void learnChonkAndPaws(int gold) throws Exception {
+        TestPlayers.gainExperience(context, id, 150);
+        learn("BUFF_PAWS");
+        learn("EXTRA_CHONK");
+        TestPlayers.update(context, id, cheems -> {
+            cheems.addGold(gold);
+            cheems.updateHp(91);
+        });
+    }
+
+    @Test
+    void resetInTheDoghouseRefundsPointsForGold() throws Exception {
+        learnChonkAndPaws(60);
+        mvc.perform(get("/api/characters/{id}/skill-tree", id))
+                .andExpect(jsonPath("$.resetCost").value(50))
+                .andExpect(jsonPath("$.resetHere").value(true));
+
+        reset()
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.skillPoints").value(2))
+                .andExpect(jsonPath("$.resetCost").value(0))
+                .andExpect(jsonPath("$.talents[?(@.state == 'LEARNED')].code", containsInAnyOrder("BONK")));
+        mvc.perform(get("/api/characters/{id}", id))
+                .andExpect(jsonPath("$.gold").value(10))
+                .andExpect(jsonPath("$.attack").value(20))
+                .andExpect(jsonPath("$.maxHp").value(81))
+                .andExpect(jsonPath("$.hp").value(81));
+    }
+
+    @Test
+    void resetOnlyWorksAtHome() throws Exception {
+        learnChonkAndPaws(60);
+        rng.set(0.99);
+        mvc.perform(post("/api/characters/{id}/move", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"direction\": \"NORTH\"}"))
+                .andExpect(jsonPath("$.encounter").doesNotExist());
+        mvc.perform(get("/api/characters/{id}/skill-tree", id))
+                .andExpect(jsonPath("$.resetHere").value(false));
+
+        reset()
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Only the Doghouse is cozy enough to forget things. Go home first."));
+    }
+
+    @Test
+    void resetNeedsSomethingToForgetAndEnoughGold() throws Exception {
+        reset()
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Nothing to forget. Such empty head."));
+
+        learnChonkAndPaws(49);
+
+        reset()
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Forgetting costs 50 gold. Much poor."));
+    }
+
+    @Test
+    void cannotResetMidFight() throws Exception {
+        learnChonkAndPaws(60);
+        enterBasement();
+
+        reset()
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("No time to forget things mid-fight. Such danger!"));
+    }
+
     @Test
     void unlearnedSkillCannotBeUsedInAFight() throws Exception {
         enterBasement();

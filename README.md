@@ -101,6 +101,7 @@ curl -s -X POST localhost:8080/api/characters/$ID/encounter/action \
 | POST | `/api/characters/{id}/encounter/action` | Use a learned skill such as `BONK` or `STONKS` (optionally on a `target`), or a consumable `item` |
 | GET | `/api/characters/{id}/skill-tree` | Talents with their state, links and free skill points |
 | POST | `/api/characters/{id}/skill-tree/learn` | Spend a skill point on a talent next to a learned one |
+| POST | `/api/characters/{id}/skill-tree/reset` | Forget all talents in the doghouse for 25 gold per spent point |
 | GET | `/api/characters/{id}/inventory` | Items and stats with equipment |
 | POST | `/api/characters/{id}/inventory/{itemId}/equip` | Equip an item |
 | POST | `/api/characters/{id}/inventory/{itemId}/unequip` | Unequip an item |
@@ -213,7 +214,8 @@ The way back is always open.
 ## Skill tree
 
 Cheems starts with Bonk and earns one skill point per level. A talent can be learned when it is linked to one
-that is already learned, so the bottom skills can be reached from two sides.
+that is already learned, so the bottom skills can be reached from two sides. A long nap in the doghouse
+resets the tree for 25 gold per spent point.
 
 ```text
                           [Bonk]

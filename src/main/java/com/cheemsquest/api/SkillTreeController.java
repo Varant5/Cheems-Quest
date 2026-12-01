@@ -52,4 +52,15 @@ class SkillTreeController {
     SkillTreeView learn(@PathVariable UUID id, @Valid @RequestBody LearnTalentRequest request) {
         return skillTreeService.learn(id, request.talent());
     }
+
+    @PostMapping("/reset")
+    @Operation(summary = "Reset the skill tree",
+            description = "Forgets every learned talent and refunds the skill points. Only in Cheems' Doghouse, "
+                    + "costs `resetCost` gold (25 per spent point). Current HP is capped if max HP drops.")
+    @ApiResponse(responseCode = "200", description = "Reset, updated skill tree")
+    @ApiResponse(responseCode = "409", description = "In a fight, not at home, nothing learned or not enough gold",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    SkillTreeView reset(@PathVariable UUID id) {
+        return skillTreeService.reset(id);
+    }
 }

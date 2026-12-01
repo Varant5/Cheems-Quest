@@ -160,6 +160,24 @@ public class GameCharacter {
         return skill.isPlayerSkill() && Talent.forSkill(skill).map(this::knows).orElse(false);
     }
 
+    public int spentSkillPoints() {
+        return SkillTree.CHEEMS.spentPoints(learnedTalents());
+    }
+
+    public int forgetTalents() {
+        int forgotten = spentSkillPoints();
+        learnedTalents.clear();
+        clampHp();
+        return forgotten;
+    }
+
+    public void spendGold(int amount) {
+        if (amount < 0 || amount > gold) {
+            throw new IllegalArgumentException("cannot spend " + amount + " gold with " + gold);
+        }
+        gold -= amount;
+    }
+
     public void learn(Talent talent) {
         if (!SkillTree.CHEEMS.canLearn(talent, level, learnedTalents())) {
             throw new IllegalArgumentException(name + " cannot learn " + talent + " now");

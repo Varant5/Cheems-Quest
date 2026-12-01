@@ -1198,3 +1198,12 @@ kbd {
         height: 36px;
     }
 }
+
+.tree-dialog .map-dialog-header .tree-reset:not([hidden]) + .map-button {
+    margin-left: 8px;
+}
+
+.tree-reset:disabled {
+    opacity: 0.5;
+    cursor: default;
+}

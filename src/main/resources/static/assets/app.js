@@ -399,6 +399,18 @@ function renderTree() {
     }
     $("#tree-links").replaceChildren(...links);
 
+    const reset = $("#tree-reset");
+    const cost = tree.resetCost;
+    const affordable = state.character.gold >= cost;
+    reset.hidden = cost === 0;
+    reset.textContent = `🌀 Forget all (${cost} gold)`;
+    reset.disabled = !tree.resetHere || inFight || !affordable;
+    reset.title = !tree.resetHere
+        ? "Only Cheems' Doghouse is cozy enough to forget things"
+        : inFight
+            ? "Not mid-fight"
+            : affordable ? "Refunds every skill point" : "Much poor";
+
     const nodes = tree.talents.map((talent) => {
         const learnable = talent.state === "AVAILABLE" && points > 0 && !inFight;
         const node = el("button", {
@@ -433,6 +445,18 @@ function toggleTree() {
     } else {
         openTree();
     }
+}
+
+async function resetTree() {
+    const cost = state.skillTree.resetCost;
+    if (!confirm(`Forget every talent for ${cost} gold? All skill points come back.`)) {
+        return;
+    }
+    await guarded(async () => {
+        state.skillTree = await api("POST", `/characters/${state.character.id}/skill-tree/reset`);
+        log(`${state.character.name} naps very hard and forgets everything but Bonk. ${cost} gold well spent.`, "level");
+        await refreshGame();
+    });
 }
 
 async function learnTalent(talent) {
@@ -1190,6 +1214,7 @@ async function init() {
         }
     });
     $("#tree-button").addEventListener("click", openTree);
+    $("#tree-reset").addEventListener("click", resetTree);
     $("#tree-dialog-close").addEventListener("click", () => $("#tree-dialog").close());
     $("#tree-dialog").addEventListener("click", (event) => {
         if (event.target === event.currentTarget) {

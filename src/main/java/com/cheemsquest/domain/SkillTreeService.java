@@ -43,6 +43,27 @@ public class SkillTreeService {
         return SkillTreeView.from(character);
     }
 
+    @Transactional
+    public SkillTreeView reset(UUID characterId) {
+        GameCharacter character = load(characterId);
+        if (encounterService.findActive(characterId).isPresent()) {
+            throw new GameRuleException("No time to forget things mid-fight. Such danger!");
+        }
+        if (!GameRules.HOME_LOCATION.equals(character.getLocation().getCode())) {
+            throw new GameRuleException("Only the Doghouse is cozy enough to forget things. Go home first.");
+        }
+        if (character.spentSkillPoints() == 0) {
+            throw new GameRuleException("Nothing to forget. Such empty head.");
+        }
+        int cost = SkillTreeView.resetCost(character);
+        if (character.getGold() < cost) {
+            throw new GameRuleException("Forgetting costs " + cost + " gold. Much poor.");
+        }
+        character.spendGold(cost);
+        character.forgetTalents();
+        return SkillTreeView.from(character);
+    }
+
     private GameCharacter load(UUID characterId) {
         return characters.findById(characterId)
                 .orElseThrow(() -> new NotFoundException("Character " + characterId + " not found"));

@@ -10,7 +10,7 @@ import com.cheemsquest.persistence.GameCharacter;
 import java.util.List;
 import java.util.Set;
 
-public record SkillTreeView(int level, int skillPoints, List<TalentView> talents) {
+public record SkillTreeView(int level, int skillPoints, int resetCost, boolean resetHere, List<TalentView> talents) {
 
     public record TalentView(
             Talent code,
@@ -31,12 +31,17 @@ public record SkillTreeView(int level, int skillPoints, List<TalentView> talents
         }
     }
 
+    static int resetCost(GameCharacter character) {
+        return character.spentSkillPoints() * GameRules.RESPEC_COST_PER_POINT;
+    }
+
     static SkillTreeView from(GameCharacter character) {
         SkillTree tree = SkillTree.CHEEMS;
         Set<Talent> learned = character.learnedTalents();
         List<TalentView> talents = tree.talents().stream()
                 .map(talent -> TalentView.of(tree, talent, learned))
                 .toList();
-        return new SkillTreeView(character.getLevel(), character.skillPoints(), talents);
+        boolean atHome = GameRules.HOME_LOCATION.equals(character.getLocation().getCode());
+        return new SkillTreeView(character.getLevel(), character.skillPoints(), resetCost(character), atHome, talents);
     }
 }
