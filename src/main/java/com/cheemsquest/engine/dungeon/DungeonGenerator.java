@@ -1,5 +1,6 @@
 package com.cheemsquest.engine.dungeon;
 
+import com.cheemsquest.engine.random.Seeds;
 import com.cheemsquest.engine.random.WeightedTable;
 import com.cheemsquest.engine.world.EncounterGroup;
 
@@ -10,13 +11,13 @@ import java.util.stream.IntStream;
 
 public final class DungeonGenerator {
 
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
 
     private DungeonGenerator() {
     }
 
     public static DungeonLayout generate(DungeonBlueprint blueprint, long seed) {
-        Random rng = new Random(seed);
+        Random rng = Seeds.random(seed);
         List<List<Draft>> layers = new ArrayList<>();
         for (int layer = 0; layer < blueprint.layers(); layer++) {
             int index = layer;

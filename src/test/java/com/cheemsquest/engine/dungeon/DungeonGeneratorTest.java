@@ -51,20 +51,18 @@ class DungeonGeneratorTest {
     @Test
     void seedFortyTwoAlwaysBuildsTheSameMines() {
         assertThat(render(DungeonGenerator.generate(BONK_MINES, 42L))).isEqualTo("""
-                0-0 FIGHT [KAREN_DOGE] -> [0]
-                0-1 FIGHT [LIL_DOGE] -> [1, 2]
-                0-2 FIGHT [LIL_DOGE] -> [2]
-                1-0 FIGHT [LIL_DOGE] -> [0]
-                1-1 ELITE [KAREN_DOGE, KAREN_DOGE] -> [0, 1]
-                1-2 TREASURE [] -> [2]
-                2-0 FIGHT [LIL_DOGE, LIL_DOGE] -> [0, 1]
-                2-1 TREASURE [] -> [1]
-                2-2 FIGHT [SWOLE_DOGE, LIL_DOGE] -> [1]
-                3-0 FIGHT [LIL_DOGE] -> [0]
-                3-1 TREASURE [] -> [0, 1, 2]
+                0-0 FIGHT [SWOLE_DOGE, LIL_DOGE, LIL_DOGE] -> [0]
+                0-1 FIGHT [LIL_DOGE, LIL_DOGE, KAREN_DOGE] -> [0, 1, 2]
+                1-0 REST [] -> [0]
+                1-1 TREASURE [] -> [1]
+                1-2 FIGHT [LIL_DOGE] -> [1]
+                2-0 FIGHT [LIL_DOGE] -> [0, 1, 2]
+                2-1 ELITE [KAREN_DOGE] -> [2]
+                3-0 TREASURE [] -> [0]
+                3-1 TREASURE [] -> [1]
+                3-2 FIGHT [LIL_DOGE] -> [1]
                 4-0 REST [] -> [0]
                 4-1 REST [] -> [0]
-                4-2 REST [] -> [0]
                 5-0 BOSS [MINE_BOSS] -> []""");
     }
 
