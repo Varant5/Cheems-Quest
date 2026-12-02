@@ -96,10 +96,10 @@ public class Enemy {
         return new PhasedEnemyAi(opening, laterPhases);
     }
 
-    public int phaseAt(int hp) {
+    public int phaseAt(int hp, int scaledMaxHp) {
         int current = 1;
         for (EnemyPhase phase : phases) {
-            if (hp <= phase.getHpThreshold() * maxHp) {
+            if (hp <= phase.getHpThreshold() * scaledMaxHp) {
                 current = phase.getPhase();
             }
         }

@@ -92,6 +92,17 @@ public class DungeonRun {
         return DungeonGenerator.generate(dungeon.blueprint(), seed);
     }
 
+    public void enter(String roomId) {
+        this.currentRoom = roomId;
+    }
+
+    public void clearCurrentRoom() {
+        if (currentRoom == null) {
+            throw new IllegalStateException("run " + id + " has not entered a room yet");
+        }
+        clearedRooms.add(currentRoom);
+    }
+
     public void end(RunStatus newStatus) {
         if (!newStatus.isOver()) {
             throw new IllegalArgumentException("a run can only end as CLEARED, FAILED or ABANDONED");

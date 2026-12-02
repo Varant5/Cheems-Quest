@@ -21,9 +21,9 @@ public class EncounterEnemy {
     @Column(name = "current_hp", nullable = false)
     private int currentHp;
 
-    EncounterEnemy(Enemy enemy) {
+    EncounterEnemy(Enemy enemy, int maxHp) {
         this.enemy = enemy;
-        this.currentHp = enemy.getMaxHp();
+        this.currentHp = maxHp;
     }
 
     void setCurrentHp(int currentHp) {

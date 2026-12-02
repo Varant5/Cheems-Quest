@@ -48,8 +48,9 @@ public record EncounterView(UUID id, BattleStatus status, List<EnemyView> enemie
         List<EnemyView> views = IntStream.range(0, enemies.size())
                 .mapToObj(i -> {
                     EncounterEnemy e = enemies.get(i);
+                    int maxHp = encounter.enemyStats(i).maxHp();
                     return new EnemyView(i, e.getEnemy().getCode(), labels.get(i),
-                            e.getCurrentHp(), e.getEnemy().getMaxHp(), e.getEnemy().phaseAt(e.getCurrentHp()),
+                            e.getCurrentHp(), maxHp, e.getEnemy().phaseAt(e.getCurrentHp(), maxHp),
                             StatusView.of(encounter.statusesOf(i)));
                 })
                 .toList();

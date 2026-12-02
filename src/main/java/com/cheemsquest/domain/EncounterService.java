@@ -15,6 +15,7 @@ import com.cheemsquest.engine.skill.Skill;
 import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.engine.skilltree.PassiveEffect;
 import com.cheemsquest.engine.world.EncounterGroup;
+import com.cheemsquest.persistence.DungeonRun;
 import com.cheemsquest.persistence.Encounter;
 import com.cheemsquest.persistence.EncounterEnemy;
 import com.cheemsquest.persistence.EncounterRepository;
@@ -107,7 +108,8 @@ public class EncounterService {
         List<String> labels = EncounterView.enemyLabels(encounter);
         List<Combatant> foes = IntStream.range(0, encounter.getEnemies().size())
                 .mapToObj(i -> {
-                    Combatant foe = toCombatant(encounter.getEnemies().get(i), labels.get(i));
+                    Combatant foe = new Combatant(labels.get(i), encounter.enemyStats(i),
+                            encounter.getEnemies().get(i).getCurrentHp());
                     encounter.statusesOf(i).forEach(foe::afflict);
                     return foe;
                 })
@@ -151,8 +153,12 @@ public class EncounterService {
             if (hpBefore.get(i) > 0 && !foes.get(i).isAlive()) {
                 Enemy defeated = encounter.getEnemies().get(i).getEnemy();
                 events.publishEvent(new EnemyDefeatedEvent(
-                        characterId, defeated.getCode(), labels.get(i), defeated.getExpReward(), rewards));
+                        characterId, defeated.getCode(), labels.get(i), encounter.enemyExpReward(i), rewards));
             }
+        }
+        if (encounter.getDungeonRun() != null && round.status().isOver()) {
+            events.publishEvent(new DungeonFightEndedEvent(characterId, encounter.getDungeonRun().getId(),
+                    round.status(), rewards));
         }
         log.addAll(rewards.lines());
 
@@ -188,6 +194,10 @@ public class EncounterService {
         return Optional.of(EncounterView.from(encounter));
     }
 
+    EncounterView startDungeonFight(GameCharacter character, List<Enemy> enemies, DungeonRun run, int powerPercent) {
+        return EncounterView.from(encounters.save(new Encounter(character, enemies, run, powerPercent)));
+    }
+
     Location homeLocation() {
         return locations.findById(GameRules.HOME_LOCATION)
                 .orElseThrow(() -> new IllegalStateException("Home location " + GameRules.HOME_LOCATION + " is missing"));
@@ -205,11 +215,6 @@ public class EncounterService {
         } catch (IllegalArgumentException e) {
             throw new GameRuleException(e.getMessage());
         }
-    }
-
-    private static Combatant toCombatant(EncounterEnemy encounterEnemy, String label) {
-        Enemy enemy = encounterEnemy.getEnemy();
-        return new Combatant(label, enemy.stats(), encounterEnemy.getCurrentHp());
     }
 
     private static EnemyAi aiFor(Encounter encounter, List<Combatant> foes) {

@@ -1,6 +1,8 @@
 package com.cheemsquest.persistence;
 
 import com.cheemsquest.engine.combat.BattleStatus;
+import com.cheemsquest.engine.dungeon.Room;
+import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.engine.model.StatusEffect;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -68,14 +70,35 @@ public class Encounter {
     @Column(name = "ended_at")
     private Instant endedAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "dungeon_run_id")
+    private DungeonRun dungeonRun;
+
+    @Column(name = "power_percent", nullable = false)
+    private int powerPercent;
+
     public Encounter(GameCharacter character, List<Enemy> enemies) {
+        this(character, enemies, null, Room.BASE_POWER);
+    }
+
+    public Encounter(GameCharacter character, List<Enemy> enemies, DungeonRun dungeonRun, int powerPercent) {
         if (enemies.isEmpty()) {
             throw new IllegalArgumentException("encounter needs at least one enemy");
         }
         this.character = character;
         this.status = BattleStatus.PLAYER_TURN;
-        enemies.forEach(enemy -> this.enemies.add(new EncounterEnemy(enemy)));
+        this.dungeonRun = dungeonRun;
+        this.powerPercent = powerPercent;
+        enemies.forEach(enemy -> this.enemies.add(new EncounterEnemy(enemy, enemy.stats().scaled(powerPercent).maxHp())));
         this.startedAt = Instant.now();
+    }
+
+    public Stats enemyStats(int position) {
+        return enemies.get(position).getEnemy().stats().scaled(powerPercent);
+    }
+
+    public int enemyExpReward(int position) {
+        return Stats.scale(enemies.get(position).getEnemy().getExpReward(), powerPercent);
     }
 
     public void updateEnemyHp(int position, int hp) {
