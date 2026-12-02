@@ -29,6 +29,7 @@ public class CharacterService {
     private final GameCharacterRepository characters;
     private final ItemRepository items;
     private final EncounterService encounterService;
+    private final DungeonService dungeonService;
     private final ApplicationEventPublisher events;
     private final QuestProgressRepository quests;
 
@@ -62,6 +63,10 @@ public class CharacterService {
         GameCharacter character = load(characterId);
         encounterService.findActive(characterId).ifPresent(active -> {
             throw new GameRuleException("You can't run from " + EncounterView.from(active).enemyNames() + ". Fight!");
+        });
+        dungeonService.findActive(characterId).ifPresent(run -> {
+            throw new GameRuleException(character.getName() + " is deep in " + run.getDungeon().getName()
+                    + ". Pick a room or leave the dungeon first.");
         });
 
         Location current = character.getLocation();

@@ -1,7 +1,10 @@
 package com.cheemsquest.persistence;
 
 import com.cheemsquest.TestcontainersConfiguration;
+import com.cheemsquest.engine.dungeon.DungeonBlueprint;
+import com.cheemsquest.engine.dungeon.RoomType;
 import com.cheemsquest.engine.model.Stats;
+import com.cheemsquest.engine.random.WeightedTable;
 import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.engine.world.Direction;
 import org.junit.jupiter.api.Test;
@@ -28,6 +31,9 @@ class PersistenceTest {
     private EnemyRepository enemies;
 
     @Autowired
+    private DungeonRepository dungeons;
+
+    @Autowired
     private PlayerRepository players;
 
     @Autowired
@@ -39,7 +45,22 @@ class PersistenceTest {
     @Test
     void seedsTheWorld() {
         assertThat(locations.count()).isEqualTo(8);
-        assertThat(enemies.count()).isEqualTo(7);
+        assertThat(enemies.count()).isEqualTo(8);
+    }
+
+    @Test
+    void dungeonTemplateBecomesAnEngineBlueprint() {
+        DungeonBlueprint blueprint = dungeons.findById("BONK_MINES").orElseThrow().blueprint();
+
+        assertThat(blueprint.layers()).isEqualTo(6);
+        assertThat(blueprint.boss()).isEqualTo("GOLD_DIGGER_DOGE");
+        assertThat(blueprint.roomTypes().entries())
+                .extracting(WeightedTable.Entry::value, WeightedTable.Entry::weight)
+                .containsExactly(tuple(RoomType.FIGHT, 5), tuple(RoomType.ELITE, 2),
+                        tuple(RoomType.TREASURE, 2), tuple(RoomType.REST, 1));
+        assertThat(blueprint.enemies().entries())
+                .extracting(WeightedTable.Entry::value, WeightedTable.Entry::weight)
+                .containsExactly(tuple("CAVE_BAT_SHIBE", 3), tuple("MOUNTAIN_GOAT_DOGE", 2));
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.cheemsquest.api;
 import com.cheemsquest.persistence.GameCharacter;
 import com.cheemsquest.persistence.GameCharacterRepository;
 import com.cheemsquest.persistence.ItemRepository;
+import com.cheemsquest.persistence.LocationRepository;
 import com.cheemsquest.persistence.Quest;
 import com.cheemsquest.persistence.QuestProgress;
 import com.cheemsquest.persistence.QuestProgressRepository;
@@ -96,6 +97,11 @@ final class TestPlayers {
             jdbc.update("insert into learned_talent (character_id, talent_code) values (?, ?)",
                     UUID.fromString(characterId), talent.name());
         }
+    }
+
+    static void teleport(WebApplicationContext context, String characterId, String locationCode) {
+        LocationRepository locations = context.getBean(LocationRepository.class);
+        update(context, characterId, character -> character.moveTo(locations.findById(locationCode).orElseThrow()));
     }
 
     static void update(WebApplicationContext context, String characterId, Consumer<GameCharacter> change) {
