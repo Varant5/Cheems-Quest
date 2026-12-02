@@ -31,15 +31,7 @@ public record DungeonBlueprint(
         if (roomTypes.entries().stream().anyMatch(entry -> entry.value() == RoomType.BOSS)) {
             throw new IllegalArgumentException("BOSS rooms are placed by the generator, not rolled");
         }
-        roomTypes = sorted(roomTypes, Comparator.naturalOrder());
-        enemies = sorted(enemies, Comparator.naturalOrder());
-    }
-
-    private static <T> WeightedTable<T> sorted(WeightedTable<T> table, Comparator<? super T> order) {
-        WeightedTable.Builder<T> builder = WeightedTable.builder();
-        table.entries().stream()
-                .sorted(Comparator.comparing(WeightedTable.Entry::value, order))
-                .forEach(entry -> builder.add(entry.value(), entry.weight()));
-        return builder.build();
+        roomTypes = roomTypes.sorted(Comparator.naturalOrder());
+        enemies = enemies.sorted(Comparator.naturalOrder());
     }
 }

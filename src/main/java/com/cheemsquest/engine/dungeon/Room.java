@@ -5,6 +5,10 @@ import java.util.Objects;
 
 public record Room(int layer, int column, RoomType type, List<String> enemies, long seed, List<Integer> next) {
 
+    public static final int BASE_POWER = 100;
+    public static final int POWER_PER_LAYER = 10;
+    public static final int ELITE_POWER = 50;
+
     public Room {
         Objects.requireNonNull(type, "type");
         enemies = List.copyOf(enemies);
@@ -13,5 +17,13 @@ public record Room(int layer, int column, RoomType type, List<String> enemies, l
 
     public String id() {
         return layer + "-" + column;
+    }
+
+    public int powerPercent() {
+        return switch (type) {
+            case BOSS -> BASE_POWER;
+            case ELITE -> BASE_POWER + layer * POWER_PER_LAYER + ELITE_POWER;
+            case FIGHT, TREASURE, REST -> BASE_POWER + layer * POWER_PER_LAYER;
+        };
     }
 }

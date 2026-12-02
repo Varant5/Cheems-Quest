@@ -1,6 +1,7 @@
 package com.cheemsquest.engine.random;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.random.RandomGenerator;
@@ -49,6 +50,14 @@ public final class WeightedTable<T> {
         }
         // Floating-point rounding can push roll to exactly totalWeight.
         return entries.getLast().value();
+    }
+
+    public WeightedTable<T> sorted(Comparator<? super T> order) {
+        Builder<T> builder = builder();
+        entries.stream()
+                .sorted(Comparator.comparing(Entry::value, order))
+                .forEach(entry -> builder.add(entry.value(), entry.weight()));
+        return builder.build();
     }
 
     public List<Entry<T>> entries() {
