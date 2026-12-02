@@ -2,6 +2,8 @@ package com.cheemsquest.persistence;
 
 import com.cheemsquest.engine.dungeon.DungeonBlueprint;
 import com.cheemsquest.engine.dungeon.RoomType;
+import com.cheemsquest.engine.dungeon.Treasure;
+import com.cheemsquest.engine.loot.GoldDrop;
 import com.cheemsquest.engine.random.WeightedTable;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -71,6 +73,30 @@ public class Dungeon {
     @ElementCollection
     @CollectionTable(name = "dungeon_enemy", joinColumns = @JoinColumn(name = "dungeon_code"))
     private List<SpawnEntry> enemies = new ArrayList<>();
+
+    @Column(name = "treasure_gold_min", nullable = false)
+    private int treasureGoldMin;
+
+    @Column(name = "treasure_gold_max", nullable = false)
+    private int treasureGoldMax;
+
+    @ElementCollection
+    @CollectionTable(name = "dungeon_treasure", joinColumns = @JoinColumn(name = "dungeon_code"))
+    private List<LootEntry> treasure = new ArrayList<>();
+
+    public Treasure rollTreasure(long seed) {
+        WeightedTable.Builder<String> items = WeightedTable.builder();
+        treasure.forEach(entry -> items.add(entry.getItem().getCode(), entry.getWeight()));
+        return Treasure.roll(items.build(), new GoldDrop(treasureGoldMin, treasureGoldMax), seed);
+    }
+
+    public Item treasureItem(String itemCode) {
+        return treasure.stream()
+                .map(LootEntry::getItem)
+                .filter(item -> item.getCode().equals(itemCode))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(itemCode + " is not in the treasure of " + code));
+    }
 
     public DungeonBlueprint blueprint() {
         WeightedTable.Builder<RoomType> rooms = WeightedTable.builder();

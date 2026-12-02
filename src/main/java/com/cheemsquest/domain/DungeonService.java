@@ -1,12 +1,19 @@
 package com.cheemsquest.domain;
 
+import com.cheemsquest.engine.dungeon.DungeonLayout;
+import com.cheemsquest.engine.dungeon.Room;
 import com.cheemsquest.engine.dungeon.RunStatus;
+import com.cheemsquest.engine.dungeon.Treasure;
+import com.cheemsquest.engine.skilltree.Passive;
 import com.cheemsquest.persistence.Dungeon;
 import com.cheemsquest.persistence.DungeonRepository;
 import com.cheemsquest.persistence.DungeonRun;
 import com.cheemsquest.persistence.DungeonRunRepository;
+import com.cheemsquest.persistence.Enemy;
+import com.cheemsquest.persistence.EnemyRepository;
 import com.cheemsquest.persistence.GameCharacter;
 import com.cheemsquest.persistence.GameCharacterRepository;
+import com.cheemsquest.persistence.Item;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,10 +29,14 @@ public class DungeonService {
 
     public static final long MAX_SEED = 999_999_999L;
 
+    private static final String COLLAPSED = "These tunnels have collapsed since your last visit. Abandon the run.";
+
     private final DungeonRepository dungeons;
     private final DungeonRunRepository runs;
     private final GameCharacterRepository characters;
+    private final EnemyRepository enemies;
     private final EncounterService encounterService;
+    private final ItemRewards itemRewards;
     private final RandomGenerator rng;
 
     @Transactional(readOnly = true)
@@ -37,7 +48,7 @@ public class DungeonService {
     public DungeonRunView current(UUID characterId) {
         DungeonRun run = loadActive(characterId);
         if (run.isLayoutOutdated()) {
-            throw new GameRuleException("These tunnels have collapsed since your last visit. Abandon the run.");
+            throw new GameRuleException(COLLAPSED);
         }
         return DungeonRunView.from(run);
     }
@@ -65,6 +76,77 @@ public class DungeonService {
         }
         long runSeed = seed != null ? seed : (long) (rng.nextDouble() * (MAX_SEED + 1));
         return DungeonRunView.from(runs.saveAndFlush(new DungeonRun(character, dungeon, runSeed)));
+    }
+
+    @Transactional
+    public DungeonRoomView enterRoom(UUID characterId, String roomId) {
+        DungeonRun run = loadActive(characterId);
+        GameCharacter character = run.getCharacter();
+        if (run.isLayoutOutdated()) {
+            throw new GameRuleException(COLLAPSED);
+        }
+        if (encounterService.findActive(characterId).isPresent()) {
+            throw new GameRuleException("Finish the fight first. Much bonk, then much explore.");
+        }
+        DungeonLayout layout = run.layout();
+        Room room = layout.room(roomId)
+                .orElseThrow(() -> new NotFoundException("No room " + roomId + " in " + run.getDungeon().getName()));
+        if (!layout.choices(run.getCurrentRoom(), run.getClearedRooms()).contains(room)) {
+            throw new GameRuleException("Room " + roomId + " is out of reach. Clear your room and follow its tunnels.");
+        }
+        run.enter(room.id());
+
+        GameLog log = new GameLog();
+        EncounterView encounter = switch (room.type()) {
+            case FIGHT, ELITE, BOSS -> startFight(character, run, room, log);
+            case TREASURE -> {
+                openTreasure(character, run, room, log);
+                yield null;
+            }
+            case REST -> {
+                rest(character, run, log);
+                yield null;
+            }
+        };
+        return new DungeonRoomView(room.id(), room.type(), log.lines(), character.getCurrentHp(),
+                character.stats().maxHp(), encounter, DungeonRunView.from(run));
+    }
+
+    private EncounterView startFight(GameCharacter character, DungeonRun run, Room room, GameLog log) {
+        List<Enemy> foes = room.enemies().stream()
+                .map(code -> enemies.findById(code)
+                        .orElseThrow(() -> new IllegalStateException("Enemy " + code + " is missing")))
+                .toList();
+        EncounterView encounter = encounterService.startDungeonFight(character, foes, run, room.powerPercent());
+        log.add(switch (room.type()) {
+            case ELITE -> "Much glow! An elite pack: " + encounter.introduction();
+            case BOSS -> "The ground shakes. " + encounter.introduction() + " Such hoard, very guard.";
+            default -> "A dark tunnel. " + encounter.introduction();
+        });
+        return encounter;
+    }
+
+    private void openTreasure(GameCharacter character, DungeonRun run, Room room, GameLog log) {
+        Treasure treasure = run.getDungeon().rollTreasure(room.seed());
+        log.add(character.getName() + " opens a dusty mine cart. Much shiny!");
+        if (treasure.gold() > 0) {
+            character.addGold(treasure.gold());
+            log.add(character.getName() + " finds " + treasure.gold() + " gold.");
+        }
+        Item item = run.getDungeon().treasureItem(treasure.itemCode());
+        itemRewards.grant(character, item, "Treasure! " + item.getName() + " (" + item.getRarity() + ").", log);
+        run.clearCurrentRoom();
+    }
+
+    private void rest(GameCharacter character, DungeonRun run, GameLog log) {
+        int maxHp = character.stats().maxHp();
+        int healed = Math.min(Passive.percentOf(maxHp, GameRules.DUNGEON_REST_HEAL_PERCENT),
+                maxHp - character.getCurrentHp());
+        character.updateHp(character.getCurrentHp() + healed);
+        log.add(healed > 0
+                ? character.getName() + " naps next to a warm lantern. +" + healed + " HP."
+                : character.getName() + " sits by a warm lantern. Already full of energy.");
+        run.clearCurrentRoom();
     }
 
     @Transactional

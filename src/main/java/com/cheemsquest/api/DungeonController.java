@@ -1,5 +1,6 @@
 package com.cheemsquest.api;
 
+import com.cheemsquest.domain.DungeonRoomView;
 import com.cheemsquest.domain.DungeonRunView;
 import com.cheemsquest.domain.DungeonService;
 import com.cheemsquest.domain.DungeonView;
@@ -69,6 +70,23 @@ class DungeonController {
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     DungeonRunView start(@PathVariable UUID id, @Valid @RequestBody StartDungeonRequest request) {
         return dungeonService.start(id, request.dungeon(), request.seed());
+    }
+
+    @PostMapping("/api/characters/{id}/dungeon/rooms/{roomId}")
+    @PreAuthorize(SecurityConfig.OWNS_CHARACTER)
+    @Operation(summary = "Enter a room",
+            description = "Only rooms marked AVAILABLE can be entered. Fight rooms start an encounter "
+                    + "(enemies get stronger deeper down, elites even more), treasure and rest rooms are cleared at once. "
+                    + "Winning a fight clears the room, beating the boss clears the dungeon, fainting ends the run.")
+    @ApiResponse(responseCode = "200", description = "Entered the room")
+    @ApiResponse(responseCode = "403", description = "The character belongs to another player",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "No such character, no active run or no such room",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "Room out of reach, the character is in a fight or the run is outdated",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    DungeonRoomView enterRoom(@PathVariable UUID id, @PathVariable String roomId) {
+        return dungeonService.enterRoom(id, roomId);
     }
 
     @PostMapping("/api/characters/{id}/dungeon/abandon")
