@@ -24,11 +24,12 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 - **Turn-based combat** with five skills, critical hits, misses, multi-enemy fights and status effects (poison, stun).
 - **Tactical enemy AI**: weighted skill tables per enemy, adjusted to the fight. Enemies do not re-poison a poisoned Cheems and go for a finishing bite when HP runs low. Bosses switch to a new skill set when their HP drops below a threshold.
 - **World map** of eight locations in two regions, with random encounters (packs of up to three enemies, while bosses always fight alone), exits gated by level, quest or item, fog of war over unexplored places, and a safe home where Cheems naps to full HP.
+- **Seeded dungeons**: Bonk Mines are dug anew for every run from a shareable seed (same seed, same tunnels). Pick a path through layers of fights, elite packs, treasure and rest rooms down to a boss, with loot that is only yours if you get out alive.
 - **Progression**: experience, levels, stat growth and a branching skill tree. Every level after the first gives a skill point for a new active skill or a passive bonus.
 - **Items and equipment** in four slots, with rarities from COMMON to LEGENDARY.
 - **Weighted loot tables** with a drop chance per enemy, plus gold drops.
 - **Gold economy**: sell loot, buy Cheemsburgers, Lucky Dice and Doge Coins in the doghouse shop.
-- **Quests** to defeat enemies, visit places or find items, with EXP or item rewards and follow-up quests that unlock in a chain.
+- **Quests** to defeat enemies, visit places, find items or clear a dungeon, with EXP or item rewards and follow-up quests that unlock in a chain.
 - **Accounts** with JWT authentication. Players can only touch their own characters.
 - **Browser client**: a single static page in plain HTML, CSS and JavaScript, served by Spring Boot itself.
 - **OpenAPI docs** with Swagger UI.
@@ -111,6 +112,11 @@ curl -s -X POST localhost:8080/api/characters/$ID/encounter/action \
 | POST | `/api/characters/{id}/shop/buy` | Buy items for gold |
 | GET | `/api/characters/{id}/quests` | Quest log |
 | POST | `/api/characters/{id}/quests/{code}/accept` | Accept a quest |
+| GET | `/api/dungeons` | Dungeons with their entrance and required level |
+| POST | `/api/characters/{id}/dungeon` | Enter a dungeon at its entrance, with an optional `seed` (0 to 999 999 999) |
+| GET | `/api/characters/{id}/dungeon` | Active run: rooms per layer (hidden ones beyond the next layer), bag and seed |
+| POST | `/api/characters/{id}/dungeon/rooms/{roomId}` | Enter an available room: fight, treasure or rest |
+| POST | `/api/characters/{id}/dungeon/abandon` | Leave the dungeon, keeping the bag only from a rest room |
 
 Errors use [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457):
 `400` validation, `401` missing or invalid token, `403` someone else's character,
@@ -157,7 +163,12 @@ The layers are enforced by [ArchUnit tests](src/test/java/com/cheemsquest/Archit
   grant EXP, roll loot and count quest kills, so adding a new reward type does not touch combat code.
   Moving and receiving items publish `LocationEnteredEvent` and `ItemAcquiredEvent`, and one quest listener
   turns all three into progress for typed objectives.
-- **Reusable weighted tables.** One `WeightedTable` drives enemy AI, encounter spawns and loot drops.
+- **Dungeons are derived, not stored.** A run saves only its seed, the generator version and the rooms cleared so far.
+  `DungeonGenerator` rebuilds the layout from the seed on every request. Its output is pinned by a golden test and checked
+  against the dungeon rules for 1000 seeds, and bumping `DungeonGenerator.VERSION` makes older runs refuse to load
+  instead of silently turning into different tunnels. Seeds pass through a SplitMix64 mixer first, because
+  `java.util.Random` gives nearly the same first roll for neighbouring seeds.
+- **Reusable weighted tables.** One `WeightedTable` drives enemy AI, encounter spawns, loot drops, dungeon rooms and treasure.
 - **Data-driven world.** Locations, exits, enemies, items, loot and quests are seeded by Flyway migrations.
   The map has no stored coordinates: `WorldLayout` walks the exits from home and places every location on a grid,
   rejecting worlds whose exits overlap or do not fit.
@@ -186,11 +197,11 @@ sequenceDiagram
     [lvl 5]                                          [lvl 3]
         |                                                |
    Echo Cave --[Headlamp Hat]-- Bonk Pass --[Leg Day]-- Much Swamp ---- Wow Forest
-                                                                             |
-                                                                   Cheems' Doghouse ---- Karen's Basement
+       :                                                                     |
+  {Bonk Mines}                                                     Cheems' Doghouse ---- Karen's Basement
 ```
 
-Gated exits only open when Cheems reaches a level, finishes a quest or carries an item.
+Gated exits only open when Cheems reaches a level, finishes a quest or carries an item. {Bonk Mines} is the dungeon entered from Echo Cave.
 The way back is always open.
 
 | Enemy | HP | Found in | Drops |
@@ -199,9 +210,10 @@ The way back is always open.
 | Wild Karen Doge | 35 | Karen's Basement, Wow Forest | Karen's Wig, Spiky Collar |
 | Soggy Shibe | 28 | Much Swamp, Bonk Pass | Soggy Raincoat, Spiky Collar |
 | Buff Doge | 120 | Buff Doge Tower | Buff Harness, Stonks Helmet, Legendary Bonk |
-| Mountain Goat Doge | 55 | Bonk Pass, Echo Cave | Headlamp Hat, Spiky Collar |
-| Cave Bat Shibe | 42 | Echo Cave | Bat Fang Necklace, Headlamp Hat |
+| Mountain Goat Doge | 55 | Bonk Pass, Echo Cave, Bonk Mines | Headlamp Hat, Spiky Collar |
+| Cave Bat Shibe | 42 | Echo Cave, Bonk Mines | Bat Fang Necklace, Headlamp Hat |
 | Abominable Snow Doge (boss) | 150 | Bonk Peak | Yeti Fur Coat, Frost Bone |
+| Gold Digger Doge (boss) | 130 | bottom of Bonk Mines | 70 to 110 gold |
 
 | Quest | Objective | Requires | Reward |
 |---|---|---|---|
@@ -210,6 +222,39 @@ The way back is always open.
 | Much Mystery Smell | Visit Much Swamp | - | 25 EXP, Cheemsburger |
 | Manager Material | Find 2 Karen's Wigs | - | 80 EXP, Spiky Collar |
 | The Abominable Snow Doge | Defeat the boss on Bonk Peak | Never Skip Leg Day | 300 EXP, Snow Crown |
+| Much Deep, Very Dig | Clear Bonk Mines | Never Skip Leg Day | 200 EXP, Lucky Dice |
+
+## Dungeons
+
+Under Echo Cave lie the **Bonk Mines** (level 4+). Every run digs them anew from a seed: six layers of two or three
+rooms, linked by tunnels that never cross. The first layer is always a fight, the fifth always a rest, the last
+is the Gold Digger Doge. In between, rooms are rolled from weighted tables, never two elite packs or two rests in a row.
+Only the next layer and the boss are visible. Everything else stays dark until Cheems gets closer.
+
+| Room | What happens |
+|---|---|
+| ⚔️ Fight | A pack from the mine's spawn table. Enemies get +10% HP, ATK and EXP per layer |
+| 💀 Elite | Same, plus another +50% |
+| 💰 Treasure | Gold and an item, rolled from the room's own seed |
+| 🔥 Rest | Heals 30% of max HP. The only place to leave the mines safely |
+| 👑 Boss | Gold Digger Doge. Beating him clears the mines: 150 EXP and a Golden Pickaxe |
+
+Gold and items found inside go into a **bag**. EXP counts at once, but the bag pays out only when Cheems beats
+the boss or walks out from a rest room. Fainting, or fleeing from anywhere else, leaves the bag in the tunnels.
+Give a friend your seed and they get the very same mines.
+
+```mermaid
+stateDiagram-v2
+    [*] --> ACTIVE: enter at Echo Cave (seed)
+    ACTIVE --> ACTIVE: clear a room, pick the next tunnel
+    ACTIVE --> CLEARED: beat the boss (bag + clear reward)
+    ACTIVE --> ABANDONED: leave from a rest room (bag kept)
+    ACTIVE --> ABANDONED: flee from any other room (bag lost)
+    ACTIVE --> FAILED: faint (bag lost)
+    CLEARED --> [*]
+    ABANDONED --> [*]
+    FAILED --> [*]
+```
 
 ## Skill tree
 
@@ -287,7 +332,7 @@ src/main/java/com/cheemsquest
 ├── api          REST controllers, request DTOs, security and OpenAPI config
 ├── domain       services, Spring event listeners, views
 ├── persistence  JPA entities and repositories
-├── engine       pure Java game logic (combat, skill, loot, progression, ...)
+├── engine       pure Java game logic (combat, dungeon, skill, loot, progression, ...)
 └── console      terminal client built on the engine
 src/main/resources/db/migration   Flyway schema and world data
 src/main/resources/static         browser client (index.html, assets/app.js, assets/app.css)
