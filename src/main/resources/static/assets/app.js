@@ -44,6 +44,15 @@ const ITEM_FALLBACK_ICONS = {
     HEAL: "🍔", GUARANTEED_CRIT: "🎲", PERMANENT_ATTACK: "🪙"
 };
 const HERO_AVATARS ={regular: "assets/img/hero/cheems.webp", legendary: "assets/img/hero/hero_baseball.webp"};
+const ROOMS = {
+    FIGHT: {icon: "⚔️", name: "Fight"},
+    ELITE: {icon: "💀", name: "Elite pack"},
+    TREASURE: {icon: "💰", name: "Treasure"},
+    REST: {icon: "🔥", name: "Rest"},
+    BOSS: {icon: "👑", name: "Boss"}
+};
+const ROOM_STATES = {CURRENT: "you are here", CLEARED: "cleared", AVAILABLE: "click to enter", LOCKED: "out of reach"};
+const DUNGEON_CELL = {width: 300, row: 62, radius: 19, padding: 26};
 
 const state = {
     token: null,
@@ -56,6 +65,8 @@ const state = {
     shop: null,
     inventory: null,
     skillTree: null,
+    dungeons: [],
+    run: null,
     busy: false
 };
 
@@ -233,8 +244,24 @@ async function createCharacter(event) {
     }, showCharactersError);
 }
 
+async function fetchRun(id) {
+    try {
+        return await api("GET", `/characters/${id}/dungeon`);
+    } catch (error) {
+        if (error.status === 404) {
+            return null;
+        }
+        if (error.status === 409) {
+            log(error.message, "bad");
+            return {name: "Collapsed tunnels", seed: "?", status: "ACTIVE", currentRoom: null, outdated: true,
+                bag: {gold: 0, items: []}, layers: []};
+        }
+        throw error;
+    }
+}
+
 async function enterGame(id) {
-    const [character, inventory, quests, encounter, map, skillTree] = await Promise.all([
+    const [character, inventory, quests, encounter, map, skillTree, dungeons, run] = await Promise.all([
         api("GET", `/characters/${id}`),
         api("GET", `/characters/${id}/inventory`),
         api("GET", `/characters/${id}/quests`),
@@ -245,12 +272,16 @@ async function enterGame(id) {
             throw error;
         }),
         api("GET", `/characters/${id}/map`),
-        api("GET", `/characters/${id}/skill-tree`)
+        api("GET", `/characters/${id}/skill-tree`),
+        api("GET", "/dungeons"),
+        fetchRun(id)
     ]);
     storage.set(CHARACTER_KEY, id);
     state.map = map;
     state.character = character;
     state.skillTree = skillTree;
+    state.dungeons = dungeons;
+    state.run = run;
     renderSkills();
     $("#log").replaceChildren();
     show("game");
@@ -258,6 +289,9 @@ async function enterGame(id) {
     renderLocation();
     log(`${character.name} is in ${character.location.name}.`, "system turn");
     log(character.location.description, "muted");
+    if (run) {
+        log(`${character.name} is deep in ${run.name} (seed ${run.seed}).`, "system");
+    }
     setEncounter(encounter);
     if (encounter) {
         log(`The fight is still on! ${enemyNames(encounter)} won't let you go.`, "bad");
@@ -268,20 +302,23 @@ async function enterGame(id) {
 
 async function refreshGame() {
     const id = state.character.id;
-    const [character, inventory, quests, map, skillTree] = await Promise.all([
+    const [character, inventory, quests, map, skillTree, run] = await Promise.all([
         api("GET", `/characters/${id}`),
         api("GET", `/characters/${id}/inventory`),
         api("GET", `/characters/${id}/quests`),
         api("GET", `/characters/${id}/map`),
-        api("GET", `/characters/${id}/skill-tree`)
+        api("GET", `/characters/${id}/skill-tree`),
+        fetchRun(id)
     ]);
     state.character = character;
     state.map = map;
     state.skillTree = skillTree;
+    state.run = run;
     renderSkills();
     renderTree();
     renderCharacter();
     renderLocation();
+    renderDungeon();
     renderInventory(inventory);
     renderQuests(quests);
 }
@@ -528,13 +565,181 @@ function renderLocation() {
     $("#loc-name").textContent = location.name;
     $("#loc-desc").textContent = location.description;
     for (const button of document.querySelectorAll("#compass button")) {
-        button.disabled = Boolean(state.encounter) || !location.exits.includes(button.dataset.dir);
+        button.disabled = Boolean(state.encounter || state.run) || !location.exits.includes(button.dataset.dir);
     }
+    renderEntrance();
     $("#shop-tab").hidden = !location.shop;
     if (!location.shop && !$("#shop").hidden) {
         showPanel("inventory");
     }
     renderMap();
+}
+
+function dungeonHere() {
+    return state.dungeons.find((dungeon) => dungeon.entranceCode === state.character.location.code);
+}
+
+function renderEntrance() {
+    const dungeon = dungeonHere();
+    const entrance = $("#dungeon-entrance");
+    entrance.hidden = !dungeon || Boolean(state.run);
+    if (entrance.hidden) {
+        return;
+    }
+    const tooLow = state.character.level < dungeon.requiredLevel;
+    $("#entrance-name").textContent = `⛏ ${dungeon.name}`;
+    $("#entrance-name").title = dungeon.description;
+    $("#entrance-level").textContent = tooLow ? `needs level ${dungeon.requiredLevel}` : `${dungeon.layers} layers, level ${dungeon.requiredLevel}+`;
+    $("#entrance-submit").disabled = tooLow || Boolean(state.encounter);
+}
+
+function currentRoom(run) {
+    return run.layers.flat().find((room) => room.id === run.currentRoom);
+}
+
+function canLeaveWithBag(run) {
+    const room = run.currentRoom ? currentRoom(run) : null;
+    return run.outdated || !room || room.type === "REST";
+}
+
+function renderDungeon() {
+    const run = state.run;
+    $("#dungeon").hidden = !run;
+    if (!run) {
+        return;
+    }
+    $("#dungeon-name").textContent = `⛏ ${run.name}`;
+    $("#seed-text").textContent = run.seed;
+    const items = run.bag.items.map((item) => {
+        const icon = itemIcon(item, "small");
+        icon.title = `${item.name} (${item.rarity})`;
+        return icon;
+    });
+    $("#bag").replaceChildren(
+        el("span", {className: "bag-label muted", textContent: "Bag"}),
+        el("span", {className: "bag-gold", textContent: `${run.bag.gold} gold`}),
+        ...(items.length ? items : [el("span", {className: "muted small", textContent: "no items yet"})]));
+    const safe = canLeaveWithBag(run);
+    const leave = $("#dungeon-leave");
+    leave.textContent = safe ? "🏮 Leave with the bag" : "🏃 Flee (the bag stays behind)";
+    leave.classList.toggle("danger", !safe);
+    leave.title = safe ? "Walk back to the entrance and keep everything in the bag"
+        : "Only rest rooms have a safe way out. Fleeing from here loses the bag.";
+    leave.disabled = Boolean(state.encounter);
+    drawDungeon($("#dungeon-map"), run);
+}
+
+function drawDungeon(element, run) {
+    const {width, row, radius, padding} = DUNGEON_CELL;
+    const layers = run.layers;
+    const center = (room) => ({x: ((room.column + 0.5) * width) / layers[room.layer].length, y: padding + room.layer * row});
+    const done = (room) => room.state === "CLEARED" || room.state === "CURRENT";
+
+    const edges = layers.slice(0, -1).flatMap((layer, index) => layer.flatMap((room) => room.next.map((column) => {
+        const target = layers[index + 1][column];
+        const from = center(room);
+        const to = center(target);
+        const classes = ["edge"];
+        if (room.state === "CURRENT" && target.state === "AVAILABLE") classes.push("open");
+        else if (done(room) && done(target)) classes.push("walked");
+        return svg("line", {x1: from.x, y1: from.y, x2: to.x, y2: to.y, class: classes.join(" ")});
+    })));
+
+    const nodes = layers.flat().map((room) => {
+        const {x, y} = center(room);
+        const info = ROOMS[room.type];
+        const enterable = room.state === "AVAILABLE" && !state.encounter;
+        const classes = ["room", room.state.toLowerCase()];
+        if (!info) classes.push("unknown");
+        if (room.type === "BOSS") classes.push("boss");
+        if (enterable) classes.push("enterable");
+        const node = svg("g", {class: classes.join(" ")},
+            svg("title", {}, `${info ? info.name : "Unknown room"}: ${ROOM_STATES[room.state]}`),
+            svg("circle", {cx: x, cy: y, r: radius}),
+            svg("text", {x, y}, info ? info.icon : "?"));
+        if (enterable) {
+            node.setAttribute("tabindex", "0");
+            node.setAttribute("role", "button");
+            node.addEventListener("click", () => enterRoom(room.id));
+            node.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    enterRoom(room.id);
+                }
+            });
+        }
+        return node;
+    });
+
+    element.setAttribute("viewBox", `0 0 ${width} ${padding * 2 + Math.max(0, layers.length - 1) * row}`);
+    element.replaceChildren(...edges, ...nodes);
+}
+
+async function startDungeon(event) {
+    event.preventDefault();
+    const dungeon = dungeonHere();
+    if (!dungeon || state.run || state.encounter) {
+        return;
+    }
+    const seedText = $("#entrance-seed").value.trim();
+    const body = seedText ? {dungeon: dungeon.code, seed: Number(seedText)} : {dungeon: dungeon.code};
+    await guarded(async () => {
+        state.run = await api("POST", `/characters/${state.character.id}/dungeon`, body);
+        $("#entrance-seed").value = "";
+        log(`${state.character.name} climbs down into ${state.run.name}. Seed ${state.run.seed}. Same seed, same tunnels.`, "system turn");
+        renderLocation();
+        renderDungeon();
+    });
+}
+
+async function enterRoom(roomId) {
+    if (!state.run || state.encounter) {
+        return;
+    }
+    await guarded(async () => {
+        const result = await api("POST", `/characters/${state.character.id}/dungeon/rooms/${roomId}`);
+        result.log.forEach((line, index) => log(line, index === 0 ? `${lineTone(line)} turn` : lineTone(line)));
+        state.run = result.run;
+        Object.assign(state.character, {hp: result.hp, maxHp: result.maxHp});
+        renderCharacter();
+        setEncounter(result.encounter);
+    });
+}
+
+async function leaveDungeon() {
+    const run = state.run;
+    if (!run || state.encounter) {
+        return;
+    }
+    const losing = !canLeaveWithBag(run) && (run.bag.gold > 0 || run.bag.items.length > 0);
+    const count = run.bag.items.length;
+    if (losing && !window.confirm(`Flee now and leave ${run.bag.gold} gold and ${count} ${count === 1 ? "item" : "items"} behind?`)) {
+        return;
+    }
+    await guarded(async () => {
+        const result = await api("POST", `/characters/${state.character.id}/dungeon/abandon`);
+        result.log.forEach((line, index) => log(line, index === 0 ? `${lineTone(line)} turn` : lineTone(line)));
+        state.run = null;
+        await refreshGame();
+    });
+}
+
+async function copySeed() {
+    if (!state.run) {
+        return;
+    }
+    const seed = String(state.run.seed);
+    try {
+        await navigator.clipboard.writeText(seed);
+        $("#seed-text").textContent = "copied!";
+        setTimeout(() => {
+            if (state.run) {
+                $("#seed-text").textContent = state.run.seed;
+            }
+        }, 1200);
+    } catch {
+        log(`Seed of this dungeon: ${seed}`, "system");
+    }
 }
 
 function svg(tag, attributes = {}, ...children) {
@@ -710,6 +915,7 @@ function setEncounter(encounter) {
     if ($("#tree-dialog").open) {
         renderTree();
     }
+    renderDungeon();
 }
 
 function statusBadges(statuses) {
@@ -749,7 +955,10 @@ function renderEnemies() {
 
 function lineTone(line) {
     const name = state.character ? state.character.name : "";
-    if (/VICTORY|QUEST COMPLETE/.test(line)) return "good";
+    if (/VICTORY|QUEST COMPLETE| cleared! |Hoard prize|empties the bag/.test(line)) return "good";
+    if (/stays in the tunnels|This run is over| flees /.test(line)) return "bad";
+    if (/into the bag|Into the bag|^\+\d+ gold\.$|^\+.+\(\w+\)\.$/.test(line)) return "loot";
+    if (/^Room cleared/.test(line)) return "system";
     if (/LEVEL UP| feels lucky/.test(line)) return "level";
     if (/ heals \d+ HP/.test(line)) return "good";
     if (/^Loot!| receives | finds \d+ gold/.test(line)) return "loot";
@@ -772,7 +981,7 @@ function log(text, tone = lineTone(text)) {
 }
 
 async function move(direction) {
-    if (!state.character || state.encounter) {
+    if (!state.character || state.encounter || state.run) {
         return;
     }
     await guarded(async () => {
@@ -1207,6 +1416,9 @@ async function init() {
         button.addEventListener("click", () => move(button.dataset.dir));
     }
     $("#full-map-button").addEventListener("click", openFullMap);
+    $("#entrance-form").addEventListener("submit", startDungeon);
+    $("#dungeon-leave").addEventListener("click", leaveDungeon);
+    $("#dungeon-seed").addEventListener("click", copySeed);
     $("#map-dialog-close").addEventListener("click", () => $("#map-dialog").close());
     $("#map-dialog").addEventListener("click", (event) => {
         if (event.target === event.currentTarget) {

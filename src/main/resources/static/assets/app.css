@@ -1207,3 +1207,159 @@ kbd {
     opacity: 0.5;
     cursor: default;
 }
+
+.dungeon-entrance {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+}
+
+.dungeon-entrance p {
+    margin: 0 0 8px;
+}
+
+.dungeon-entrance strong {
+    cursor: help;
+}
+
+.dungeon-entrance input {
+    flex: 1;
+    min-width: 0;
+}
+
+.dungeon-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dungeon-header h2 {
+    margin: 0;
+}
+
+.bag {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+.bag-label {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 11px;
+}
+
+.bag-gold {
+    color: var(--accent);
+    font-weight: 700;
+    margin-right: 4px;
+}
+
+.dungeon-map {
+    max-width: 340px;
+    margin: 12px auto 0;
+}
+
+.dungeon-map .edge.walked {
+    stroke: var(--muted);
+}
+
+.dungeon-map .room circle {
+    fill: var(--panel-2);
+    stroke: var(--border);
+    stroke-width: 1.5;
+    transition: stroke-width 0.15s ease;
+}
+
+.dungeon-map .room text {
+    font-size: 17px;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+}
+
+.dungeon-map .room.locked {
+    opacity: 0.5;
+}
+
+.dungeon-map .room.unknown circle {
+    fill: transparent;
+    stroke-dasharray: 3 4;
+}
+
+.dungeon-map .room.unknown text {
+    fill: var(--muted);
+    font: 700 15px var(--font);
+}
+
+.dungeon-map .room.boss circle {
+    stroke: var(--legendary);
+}
+
+.dungeon-map .room.cleared circle {
+    stroke: var(--good);
+}
+
+.dungeon-map .room.cleared text {
+    opacity: 0.45;
+}
+
+.dungeon-map .room.current circle {
+    stroke: var(--accent);
+    stroke-width: 3.5;
+}
+
+.dungeon-map .room.available circle {
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 5 3;
+}
+
+.dungeon-map .room.enterable {
+    cursor: pointer;
+}
+
+.dungeon-map .room.enterable circle {
+    animation: room-pulse 1.4s ease-in-out infinite;
+}
+
+.dungeon-map .room.enterable:hover circle,
+.dungeon-map .room.enterable:focus-visible circle {
+    stroke-width: 3.5;
+    stroke-dasharray: none;
+}
+
+.dungeon-map .room:focus {
+    outline: none;
+}
+
+.dungeon-legend {
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.dungeon-leave {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.dungeon-leave.danger {
+    color: var(--bad);
+    border-color: var(--bad);
+}
+
+@keyframes room-pulse {
+    50% {
+        stroke-opacity: 0.35;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dungeon-map .room.enterable circle {
+        animation: none;
+    }
+}
