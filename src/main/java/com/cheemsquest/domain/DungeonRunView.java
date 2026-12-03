@@ -4,6 +4,7 @@ import com.cheemsquest.engine.dungeon.DungeonLayout;
 import com.cheemsquest.engine.dungeon.Room;
 import com.cheemsquest.engine.dungeon.RoomType;
 import com.cheemsquest.engine.dungeon.RunStatus;
+import com.cheemsquest.engine.item.Rarity;
 import com.cheemsquest.persistence.DungeonRun;
 
 import java.util.List;
@@ -12,7 +13,13 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 public record DungeonRunView(UUID id, String dungeon, String name, long seed, RunStatus status, String currentRoom,
-                             List<List<RoomView>> layers) {
+                             BagView bag, List<List<RoomView>> layers) {
+
+    public record BagView(int gold, List<BagItemView> items) {
+    }
+
+    public record BagItemView(String code, String name, Rarity rarity) {
+    }
 
     public enum RoomState {
         CURRENT,
@@ -26,8 +33,11 @@ public record DungeonRunView(UUID id, String dungeon, String name, long seed, Ru
 
     static DungeonRunView from(DungeonRun run) {
         List<List<RoomView>> layers = run.isLayoutOutdated() ? List.of() : rooms(run, run.layout());
+        BagView bag = new BagView(run.getBagGold(), run.getBag().stream()
+                .map(item -> new BagItemView(item.getCode(), item.getName(), item.getRarity()))
+                .toList());
         return new DungeonRunView(run.getId(), run.getDungeon().getCode(), run.getDungeon().getName(), run.getSeed(),
-                run.getStatus(), run.getCurrentRoom(), layers);
+                run.getStatus(), run.getCurrentRoom(), bag, layers);
     }
 
     private static List<List<RoomView>> rooms(DungeonRun run, DungeonLayout layout) {

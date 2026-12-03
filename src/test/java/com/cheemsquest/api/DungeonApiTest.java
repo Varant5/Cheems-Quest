@@ -71,6 +71,8 @@ class DungeonApiTest {
                 .andExpect(jsonPath("$.seed").value(42))
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.currentRoom").value(nullValue()))
+                .andExpect(jsonPath("$.bag.gold").value(0))
+                .andExpect(jsonPath("$.bag.items", hasSize(0)))
                 .andExpect(jsonPath("$.layers", hasSize(6)))
                 .andExpect(jsonPath("$.layers[0][*].type", everyItem(is("FIGHT"))))
                 .andExpect(jsonPath("$.layers[0][*].state", everyItem(is("AVAILABLE"))))
@@ -171,8 +173,8 @@ class DungeonApiTest {
 
         mvc.perform(post("/api/characters/{id}/dungeon/abandon", id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("ABANDONED"))
-                .andExpect(jsonPath("$.layers[0][*].state", everyItem(is("LOCKED"))));
+                .andExpect(jsonPath("$.run.status").value("ABANDONED"))
+                .andExpect(jsonPath("$.run.layers[0][*].state", everyItem(is("LOCKED"))));
 
         mvc.perform(get("/api/characters/{id}/dungeon", id)).andExpect(status().isNotFound());
         move("EAST").andExpect(status().isOk());
@@ -192,7 +194,7 @@ class DungeonApiTest {
 
         mvc.perform(post("/api/characters/{id}/dungeon/abandon", id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.layers", hasSize(0)));
+                .andExpect(jsonPath("$.run.layers", hasSize(0)));
     }
 
     @Test

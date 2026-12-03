@@ -35,6 +35,7 @@ import java.util.stream.LongStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -165,7 +166,7 @@ class DungeonRoomApiTest {
     }
 
     @Test
-    void treasureFromTheRoomSeedGoesStraightToCheems() throws Exception {
+    void treasureFromTheRoomSeedGoesIntoTheBag() throws Exception {
         long seed = seedWhere(layout -> singleFoeEntranceLeadsTo(layout, RoomType.TREASURE));
         Room room = firstNext(layout(seed), RoomType.TREASURE);
         Treasure treasure = transaction.execute(status ->
@@ -173,17 +174,75 @@ class DungeonRoomApiTest {
         startRun(seed);
         clearEntrance();
         int goldBefore = gold();
+        int bagBefore = bagGold();
 
         enterRoom(room.id())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.type").value("TREASURE"))
                 .andExpect(jsonPath("$.encounter").doesNotExist())
                 .andExpect(jsonPath("$.log[0]").value("Cheems opens a dusty mine cart. Much shiny!"))
-                .andExpect(jsonPath("$.run.layers[1][" + room.column() + "].state").value("CURRENT"));
+                .andExpect(jsonPath("$.run.layers[1][" + room.column() + "].state").value("CURRENT"))
+                .andExpect(jsonPath("$.run.bag.gold").value(bagBefore + treasure.gold()))
+                .andExpect(jsonPath("$.run.bag.items[*].code", hasItem(treasure.itemCode())));
 
-        assertThat(gold()).isEqualTo(goldBefore + treasure.gold());
+        assertThat(gold()).isEqualTo(goldBefore);
         mvc.perform(get("/api/characters/{id}/inventory", id))
-                .andExpect(jsonPath("$.items[*].code", hasItem(treasure.itemCode())));
+                .andExpect(jsonPath("$.items[*].code", not(hasItem(treasure.itemCode()))));
+    }
+
+    @Test
+    void fightGoldWaitsInTheBag() throws Exception {
+        startRun(seedWhere(layout -> layout.entrances().getFirst().enemies().size() == 1));
+        int goldBefore = gold();
+
+        clearEntrance();
+
+        assertThat(gold()).isEqualTo(goldBefore);
+        assertThat(bagGold()).isPositive();
+    }
+
+    @Test
+    void leavingFromARestRoomKeepsTheBag() throws Exception {
+        long seed = seedWhere(layout -> singleFoeEntranceLeadsTo(layout, RoomType.REST));
+        startRun(seed);
+        clearEntrance();
+        enterRoom(firstNext(layout(seed), RoomType.REST).id());
+        int goldBefore = gold();
+        int bag = bagGold();
+
+        abandon()
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.log[0]").value("Cheems follows the lantern light back to Echo Cave."))
+                .andExpect(jsonPath("$.log", hasItem("Cheems empties the bag.")))
+                .andExpect(jsonPath("$.log", hasItem("+" + bag + " gold.")))
+                .andExpect(jsonPath("$.run.status").value("ABANDONED"));
+
+        assertThat(gold()).isEqualTo(goldBefore + bag);
+    }
+
+    @Test
+    void fleeingFromAnyOtherRoomLosesTheBag() throws Exception {
+        startRun(seedWhere(layout -> layout.entrances().getFirst().enemies().size() == 1));
+        clearEntrance();
+        int goldBefore = gold();
+        int bag = bagGold();
+
+        abandon()
+                .andExpect(jsonPath("$.log[0]").value(
+                        "Cheems flees Bonk Mines in a hurry. Only rest rooms have a safe way out."))
+                .andExpect(jsonPath("$.log[1]").value(
+                        "The bag (" + bag + " gold, 0 items) stays in the tunnels. Much sad."));
+
+        assertThat(gold()).isEqualTo(goldBefore);
+    }
+
+    @Test
+    void leavingBeforeTheFirstRoomHasNothingToLose() throws Exception {
+        startRun(seedWhere(layout -> true));
+
+        abandon()
+                .andExpect(jsonPath("$.log.length()").value(1))
+                .andExpect(jsonPath("$.run.status").value("ABANDONED"));
     }
 
     @Test
@@ -206,25 +265,32 @@ class DungeonRoomApiTest {
     }
 
     @Test
-    void faintingEndsTheRun() throws Exception {
+    void faintingEndsTheRunAndLosesTheBag() throws Exception {
         startRun(seedWhere(layout -> true));
         enterRoom("0-0");
+        jdbc.update("update dungeon_run set bag_gold = 50 where character_id = ?", UUID.fromString(id));
         TestPlayers.update(context, id, character -> character.updateHp(1));
+        int goldBefore = gold();
 
         bonk()
                 .andExpect(jsonPath("$.status").value("DEFEAT"))
-                .andExpect(jsonPath("$.log", hasItem("The tunnels of Bonk Mines shift behind Cheems. This run is over.")));
+                .andExpect(jsonPath("$.log", hasItem("The tunnels of Bonk Mines shift behind Cheems. This run is over.")))
+                .andExpect(jsonPath("$.log", hasItem("The bag (50 gold, 0 items) stays in the tunnels. Much sad.")));
+
+        assertThat(gold()).isEqualTo(goldBefore);
 
         mvc.perform(get("/api/characters/{id}/dungeon", id)).andExpect(status().isNotFound());
         mvc.perform(get("/api/characters/{id}", id)).andExpect(jsonPath("$.location.code").value("CHEEMS_DOGHOUSE"));
     }
 
     @Test
-    void beatingTheBossClearsTheMines() throws Exception {
+    void beatingTheBossClearsTheMinesAndPaysOut() throws Exception {
+        TestPlayers.completeQuest(context, id, "LEG_DAY");
+        mvc.perform(post("/api/characters/{id}/quests/{code}/accept", id, "DEEP_DIG")).andExpect(status().isOk());
         startRun(seedWhere(layout -> true));
         UUID runId = jdbc.queryForObject("select id from dungeon_run where character_id = ? and status = 'ACTIVE'",
                 UUID.class, UUID.fromString(id));
-        jdbc.update("update dungeon_run set current_room = '4-0' where id = ?", runId);
+        jdbc.update("update dungeon_run set current_room = '4-0', bag_gold = 40 where id = ?", runId);
         jdbc.update("insert into dungeon_run_room (run_id, room_id) values (?, '4-0')", runId);
 
         enterRoom("5-0")
@@ -235,13 +301,26 @@ class DungeonRoomApiTest {
                         "The ground shakes. Gold Digger Doge blocks the path! Such hoard, very guard."));
         setEnemyHp(1);
 
+        int goldBefore = gold();
+
         bonk()
                 .andExpect(jsonPath("$.status").value("VICTORY"))
-                .andExpect(jsonPath("$.log", hasItem("Bonk Mines cleared! Cheems climbs out into the sunlight. Much hero.")));
+                .andExpect(jsonPath("$.log", hasItem("Bonk Mines cleared! Cheems climbs out into the sunlight. Much hero.")))
+                .andExpect(jsonPath("$.log", hasItem("Cheems empties the bag.")))
+                .andExpect(jsonPath("$.log", hasItem("Cheems gains 150 EXP.")))
+                .andExpect(jsonPath("$.log", hasItem("Hoard prize: Golden Pickaxe (EPIC)!")))
+                .andExpect(jsonPath("$.log", hasItem("Quest progress: Much Deep, Very Dig 1/1.")))
+                .andExpect(jsonPath("$.log", hasItem("QUEST COMPLETE! Much Deep, Very Dig. Much hero. Very reward.")));
 
+        int bossGold = jdbc.queryForObject("select bag_gold from dungeon_run where id = ?", Integer.class, runId) - 40;
+        assertThat(bossGold).isBetween(70, 110);
+        assertThat(gold()).isEqualTo(goldBefore + 40 + bossGold);
         assertThat(jdbc.queryForObject("select status from dungeon_run where id = ?", String.class, runId))
                 .isEqualTo("CLEARED");
         mvc.perform(get("/api/characters/{id}/dungeon", id)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/characters/{id}/inventory", id))
+                .andExpect(jsonPath("$.items[*].code", hasItem("GOLDEN_PICKAXE")))
+                .andExpect(jsonPath("$.items[*].code", hasItem("LUCKY_DICE")));
     }
 
     private void clearEntrance() throws Exception {
@@ -284,6 +363,15 @@ class DungeonRoomApiTest {
 
     private int gold() {
         return characters.findById(UUID.fromString(id)).orElseThrow().getGold();
+    }
+
+    private int bagGold() throws Exception {
+        String run = mvc.perform(get("/api/characters/{id}/dungeon", id)).andReturn().getResponse().getContentAsString();
+        return JsonPath.read(run, "$.bag.gold");
+    }
+
+    private ResultActions abandon() throws Exception {
+        return mvc.perform(post("/api/characters/{id}/dungeon/abandon", id));
     }
 
     private void setEnemyHp(int hp) {

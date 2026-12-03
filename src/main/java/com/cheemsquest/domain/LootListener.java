@@ -1,5 +1,7 @@
 package com.cheemsquest.domain;
 
+import com.cheemsquest.persistence.DungeonRun;
+import com.cheemsquest.persistence.DungeonRunRepository;
 import com.cheemsquest.persistence.Enemy;
 import com.cheemsquest.persistence.EnemyRepository;
 import com.cheemsquest.persistence.GameCharacter;
@@ -17,6 +19,7 @@ class LootListener {
 
     private final EnemyRepository enemies;
     private final GameCharacterRepository characters;
+    private final DungeonRunRepository runs;
     private final RandomGenerator rng;
     private final ItemRewards itemRewards;
 
@@ -28,6 +31,17 @@ class LootListener {
         GameCharacter character = characters.findById(event.characterId())
                 .orElseThrow(() -> new NotFoundException("Character " + event.characterId() + " not found"));
 
+        if (event.dungeonRunId() != null) {
+            DungeonRun run = runs.findById(event.dungeonRunId())
+                    .orElseThrow(() -> new IllegalStateException("Dungeon run " + event.dungeonRunId() + " is missing"));
+            Rewards.stashGold(character, run, enemy.goldDrop().roll(rng), event.log());
+            enemy.lootTable().roll(rng).ifPresent(item -> {
+                run.stash(item);
+                event.log().add("Loot! " + event.enemyName() + " drops " + item.getName() + " ("
+                        + item.getRarity() + "). Into the bag it goes.");
+            });
+            return;
+        }
         Rewards.grantGold(character, enemy.goldDrop().roll(rng), event.log());
         enemy.lootTable().roll(rng).ifPresent(item -> itemRewards.grant(character, item,
                 "Loot! " + event.enemyName() + " drops " + item.getName() + " (" + item.getRarity() + ").",

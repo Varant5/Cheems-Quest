@@ -2,6 +2,7 @@ package com.cheemsquest.domain;
 
 import com.cheemsquest.engine.dungeon.DungeonLayout;
 import com.cheemsquest.engine.dungeon.Room;
+import com.cheemsquest.engine.dungeon.RoomType;
 import com.cheemsquest.engine.dungeon.RunStatus;
 import com.cheemsquest.engine.dungeon.Treasure;
 import com.cheemsquest.engine.skilltree.Passive;
@@ -36,7 +37,7 @@ public class DungeonService {
     private final GameCharacterRepository characters;
     private final EnemyRepository enemies;
     private final EncounterService encounterService;
-    private final ItemRewards itemRewards;
+    private final DungeonRewards dungeonRewards;
     private final RandomGenerator rng;
 
     @Transactional(readOnly = true)
@@ -130,11 +131,12 @@ public class DungeonService {
         Treasure treasure = run.getDungeon().rollTreasure(room.seed());
         log.add(character.getName() + " opens a dusty mine cart. Much shiny!");
         if (treasure.gold() > 0) {
-            character.addGold(treasure.gold());
-            log.add(character.getName() + " finds " + treasure.gold() + " gold.");
+            run.stashGold(treasure.gold());
+            log.add(treasure.gold() + " gold goes into the bag.");
         }
         Item item = run.getDungeon().treasureItem(treasure.itemCode());
-        itemRewards.grant(character, item, "Treasure! " + item.getName() + " (" + item.getRarity() + ").", log);
+        run.stash(item);
+        log.add("Treasure! " + item.getName() + " (" + item.getRarity() + "). Into the bag it goes.");
         run.clearCurrentRoom();
     }
 
@@ -150,13 +152,27 @@ public class DungeonService {
     }
 
     @Transactional
-    public DungeonRunView abandon(UUID characterId) {
+    public DungeonExitView abandon(UUID characterId) {
         DungeonRun run = loadActive(characterId);
         if (encounterService.findActive(characterId).isPresent()) {
             throw new GameRuleException("You can't run from a fight. Bonk first, leave later.");
         }
+        GameLog log = new GameLog();
+        String hero = run.getCharacter().getName();
+        if (run.isLayoutOutdated() || isResting(run)) {
+            log.add(hero + " follows the lantern light back to " + run.getDungeon().getEntrance().getName() + ".");
+            dungeonRewards.emptyBag(run, log);
+        } else {
+            log.add(hero + " flees " + run.getDungeon().getName() + " in a hurry. Only rest rooms have a safe way out.");
+            dungeonRewards.loseBag(run, log);
+        }
         run.end(RunStatus.ABANDONED);
-        return DungeonRunView.from(run);
+        return new DungeonExitView(log.lines(), DungeonRunView.from(run));
+    }
+
+    private static boolean isResting(DungeonRun run) {
+        return run.getCurrentRoom() != null
+                && run.layout().room(run.getCurrentRoom()).orElseThrow().type() == RoomType.REST;
     }
 
     Optional<DungeonRun> findActive(UUID characterId) {

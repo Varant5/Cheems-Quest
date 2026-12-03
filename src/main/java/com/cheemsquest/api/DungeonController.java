@@ -1,5 +1,6 @@
 package com.cheemsquest.api;
 
+import com.cheemsquest.domain.DungeonExitView;
 import com.cheemsquest.domain.DungeonRoomView;
 import com.cheemsquest.domain.DungeonRunView;
 import com.cheemsquest.domain.DungeonService;
@@ -91,7 +92,10 @@ class DungeonController {
 
     @PostMapping("/api/characters/{id}/dungeon/abandon")
     @PreAuthorize(SecurityConfig.OWNS_CHARACTER)
-    @Operation(summary = "Leave the dungeon", description = "Ends the run. Not possible mid-fight.")
+    @Operation(summary = "Leave the dungeon",
+            description = "Ends the run. Not possible mid-fight. Gold and items found in the dungeon wait in the bag: "
+                    + "leaving from a rest room (or beating the boss) empties it into the inventory, "
+                    + "leaving from anywhere else or fainting loses it.")
     @ApiResponse(responseCode = "200", description = "Run abandoned")
     @ApiResponse(responseCode = "403", description = "The character belongs to another player",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
@@ -99,7 +103,7 @@ class DungeonController {
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     @ApiResponse(responseCode = "409", description = "The character is in a fight",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
-    DungeonRunView abandon(@PathVariable UUID id) {
+    DungeonExitView abandon(@PathVariable UUID id) {
         return dungeonService.abandon(id);
     }
 }
