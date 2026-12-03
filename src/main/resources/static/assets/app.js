@@ -291,6 +291,8 @@ async function enterGame(id) {
     log(character.location.description, "muted");
     if (run) {
         log(`${character.name} is deep in ${run.name} (seed ${run.seed}).`, "system");
+    } else {
+        logDungeonHint();
     }
     setEncounter(encounter);
     if (encounter) {
@@ -587,10 +589,49 @@ function renderEntrance() {
         return;
     }
     const tooLow = state.character.level < dungeon.requiredLevel;
-    $("#entrance-name").textContent = `⛏ ${dungeon.name}`;
-    $("#entrance-name").title = dungeon.description;
-    $("#entrance-level").textContent = tooLow ? `needs level ${dungeon.requiredLevel}` : `${dungeon.layers} layers, level ${dungeon.requiredLevel}+`;
+    $("#entrance-name").textContent = dungeon.name;
+    $("#entrance-desc").textContent = dungeon.description;
+    $("#entrance-level").textContent = tooLow
+        ? `Needs level ${dungeon.requiredLevel}. Much dark, very danger.`
+        : `${dungeon.layers} layers, level ${dungeon.requiredLevel}+. Same seed, same tunnels.`;
+    $("#entrance-level").classList.toggle("too-low", tooLow);
     $("#entrance-submit").disabled = tooLow || Boolean(state.encounter);
+}
+
+function logDungeonHint() {
+    const dungeon = dungeonHere();
+    if (dungeon && !state.run) {
+        log(`A dark mineshaft here leads down to ${dungeon.name}.`, "system");
+    }
+}
+
+function dungeonBadges(locations, center, here) {
+    const {width, height} = MAP_CELL;
+    return locations.filter((location) => location.discovered).flatMap((location) => {
+        const dungeon = state.dungeons.find((candidate) => candidate.entranceCode === location.code);
+        if (!dungeon) {
+            return [];
+        }
+        const {x, y} = center(location);
+        const cx = x + width / 2 - 6;
+        const cy = y - height / 2 + 2;
+        const box = 32;
+        const size = 26;
+        const ready = location.code === here && !state.run && !state.encounter
+            && state.character.level >= dungeon.requiredLevel;
+        const classes = ["dungeon-badge"];
+        if (ready) classes.push("ready");
+        if (state.run && location.code === here) classes.push("active");
+        const icon = svg("image", {
+            href: "assets/img/dungeons/entrance.webp",
+            x: cx - size / 2, y: cy - size / 2, width: size, height: size
+        });
+        icon.addEventListener("error", () => icon.replaceWith(svg("text", {x: cx, y: cy}, "⛏")));
+        return [svg("g", {class: classes.join(" ")},
+            svg("title", {}, `Entrance to ${dungeon.name} (level ${dungeon.requiredLevel}+)`),
+            svg("rect", {x: cx - box / 2, y: cy - box / 2, width: box, height: box, rx: 7}),
+            icon)];
+    });
 }
 
 function currentRoom(run) {
@@ -913,7 +954,7 @@ function drawMap(element, view) {
     const svgWidth = padding * 2 + view.cols * (width + gapX) - gapX;
     const svgHeight = padding * 2 + view.rows * (height + gapY) - gapY;
     element.setAttribute("viewBox", `0 0 ${svgWidth} ${svgHeight}`);
-    element.replaceChildren(...edges, ...nodes, ...locks);
+    element.replaceChildren(...edges, ...nodes, ...locks, ...dungeonBadges(shown, center, here));
 }
 
 function enemyNames(encounter) {
@@ -1017,6 +1058,7 @@ async function move(direction) {
         log(result.message, result.encounter ? "bad turn" : "system turn");
         if (!result.encounter) {
             log(result.location.description, "muted");
+            logDungeonHint();
         }
         result.log.forEach((line) => log(line, lineTone(line)));
         if (result.log.length) {

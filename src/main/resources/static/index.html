@@ -85,6 +85,16 @@
             <div class="card">
                 <h2 id="loc-name"></h2>
                 <p id="loc-desc" class="muted small"></p>
+                <div id="dungeon-entrance" class="dungeon-entrance" hidden>
+                    <p class="entrance-title"><img class="entrance-icon" src="assets/img/dungeons/entrance.webp" alt=""><strong id="entrance-name"></strong></p>
+                    <p id="entrance-desc" class="small muted"></p>
+                    <p id="entrance-level" class="small"></p>
+                    <form id="entrance-form" class="inline-form">
+                        <input id="entrance-seed" name="seed" inputmode="numeric" pattern="[0-9]{1,9}" maxlength="9"
+                               placeholder="seed (random)" aria-label="Dungeon seed, leave empty for a random one">
+                        <button class="primary" type="submit" id="entrance-submit">Enter</button>
+                    </form>
+                </div>
                 <svg id="map" class="map" role="img" aria-label="Nearby map"></svg>
                 <p class="map-legend small muted">
                     <span class="dot current"></span>you
@@ -98,14 +108,6 @@
                     <span class="here">🐕</span>
                     <button type="button" data-dir="EAST" class="e" title="East (D / →)">E</button>
                     <button type="button" data-dir="SOUTH" class="s" title="South (S / ↓)">S</button>
-                </div>
-                <div id="dungeon-entrance" class="dungeon-entrance" hidden>
-                    <p class="small"><strong id="entrance-name"></strong> <span id="entrance-level" class="muted"></span></p>
-                    <form id="entrance-form" class="inline-form">
-                        <input id="entrance-seed" name="seed" inputmode="numeric" pattern="[0-9]{1,9}" maxlength="9"
-                               placeholder="seed (random)" aria-label="Dungeon seed, leave empty for a random one">
-                        <button class="primary" type="submit" id="entrance-submit">⛏ Enter</button>
-                    </form>
                 </div>
             </div>
         </aside>
@@ -160,6 +162,13 @@
         <button type="button" id="map-dialog-close" class="map-button" title="Close (M / Esc)">✕</button>
     </div>
     <svg id="full-map" class="map" role="img" aria-label="Full world map"></svg>
+    <p class="map-legend small muted">
+        <span class="dot current"></span>you
+        <span class="dot reachable"></span>can go
+        <span class="dot safe"></span>safe
+        <img class="legend-dungeon" src="assets/img/dungeons/entrance.webp" alt="">dungeon entrance
+        <span class="legend-lock" aria-hidden="true">🔒</span>gated
+    </p>
 </dialog>
 <dialog id="tree-dialog" class="map-dialog tree-dialog" aria-label="Skill tree">
     <div class="map-dialog-header">

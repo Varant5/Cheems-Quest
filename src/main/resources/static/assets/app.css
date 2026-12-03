@@ -1210,16 +1210,93 @@ kbd {
 
 .dungeon-entrance {
     margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px solid var(--border);
+    padding: 10px 12px 12px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%), var(--panel-2);
 }
 
 .dungeon-entrance p {
-    margin: 0 0 8px;
+    margin: 0 0 6px;
 }
 
-.dungeon-entrance strong {
+.entrance-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 13px;
+}
+
+.entrance-icon {
+    width: 32px;
+    height: 32px;
+    image-rendering: pixelated;
+}
+
+#entrance-level.too-low {
+    color: var(--bad);
+}
+
+.dungeon-entrance form {
+    margin-top: 8px;
+}
+
+.map .dungeon-badge rect {
+    fill: var(--panel);
+    stroke: var(--accent);
+    stroke-width: 1.5;
+}
+
+.map .dungeon-badge image {
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.map .dungeon-badge text {
+    font-size: 14px;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+}
+
+.map .dungeon-badge {
     cursor: help;
+}
+
+.map .dungeon-badge.ready rect,
+.map .dungeon-badge.active rect {
+    fill: var(--accent);
+}
+
+.map .dungeon-badge.ready rect {
+    animation: badge-pulse 1.6s ease-in-out infinite;
+}
+
+.legend-dungeon, .legend-lock {
+    margin-left: 6px;
+    font-size: 12px;
+}
+
+img.legend-dungeon {
+    width: 20px;
+    height: 20px;
+    image-rendering: pixelated;
+}
+
+@keyframes badge-pulse {
+    50% {
+        stroke-width: 5;
+        stroke-opacity: 0.4;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .map .dungeon-badge.ready rect {
+        animation: none;
+    }
 }
 
 .dungeon-entrance input {
