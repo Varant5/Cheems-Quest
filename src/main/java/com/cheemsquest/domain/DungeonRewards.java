@@ -31,8 +31,9 @@ class DungeonRewards {
 
     void loseBag(DungeonRun run, GameLog log) {
         if (!run.isBagEmpty()) {
-            log.add("The bag (" + run.getBagGold() + " gold, " + run.getBag().size()
-                    + " items) stays in the tunnels. Much sad.");
+            int items = run.getBag().size();
+            log.add("The bag (" + run.getBagGold() + " gold, " + items + (items == 1 ? " item" : " items")
+                    + ") stays in the tunnels. Much sad.");
         }
     }
 
