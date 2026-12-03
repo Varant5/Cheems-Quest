@@ -33,7 +33,7 @@ const PASSIVE_TEXT = {
 };
 const FIRST_ITEM_KEY = 6;
 const STATUS_ICONS = {POISON: {icon: "☠️", label: "Poisoned"}, STUN: {icon: "💫", label: "Stunned"}};
-const OBJECTIVE_VERBS = {DEFEAT_ENEMY: "Defeat", VISIT_LOCATION: "Visit", COLLECT_ITEM: "Find"};
+const OBJECTIVE_VERBS = {DEFEAT_ENEMY: "Defeat", VISIT_LOCATION: "Visit", COLLECT_ITEM: "Find", CLEAR_DUNGEON: "Clear"};
 const MAP_CELL = {width: 96, height: 50, gapX: 26, gapY: 22, padding: 4, stub: 12};
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PLAYER = -1;

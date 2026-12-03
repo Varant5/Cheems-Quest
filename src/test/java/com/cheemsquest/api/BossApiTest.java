@@ -100,9 +100,8 @@ class BossApiTest {
     @Test
     void yetiHuntUnlocksAfterLegDay() throws Exception {
         mvc.perform(get("/api/characters/{id}/quests", id))
-                .andExpect(jsonPath("$[4].code").value("YETI_HUNT"))
-                .andExpect(jsonPath("$[4].status").value("AVAILABLE"))
-                .andExpect(jsonPath("$[4].target").value("Abominable Snow Doge"))
-                .andExpect(jsonPath("$[4].rewardItem").value("Snow Crown"));
+                .andExpect(jsonPath("$[?(@.code == 'YETI_HUNT')].status").value("AVAILABLE"))
+                .andExpect(jsonPath("$[?(@.code == 'YETI_HUNT')].target").value("Abominable Snow Doge"))
+                .andExpect(jsonPath("$[?(@.code == 'YETI_HUNT')].rewardItem").value("Snow Crown"));
     }
 }

@@ -40,6 +40,12 @@ class QuestListener {
         advance(event.characterId(), ObjectiveType.COLLECT_ITEM, event.itemCode(), event.log());
     }
 
+    @EventListener
+    @Order(ListenerOrder.QUEST)
+    void onDungeonCleared(DungeonClearedEvent event) {
+        advance(event.characterId(), ObjectiveType.CLEAR_DUNGEON, event.dungeonCode(), event.log());
+    }
+
     private void advance(UUID characterId, ObjectiveType type, String targetCode, GameLog log) {
         for (QuestProgress progress : progresses.findByCharacterIdAndStatus(characterId, QuestStatus.ACTIVE)) {
             Quest quest = progress.getQuest();

@@ -14,6 +14,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.context.WebApplicationContext;
 
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -44,25 +46,23 @@ class QuestApiTest {
     void listsAvailableQuest() throws Exception {
         mvc.perform(get("/api/characters/{id}/quests", id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(5))
-                .andExpect(jsonPath("$[0].code").value("KAREN_PROBLEMS"))
-                .andExpect(jsonPath("$[0].status").value("AVAILABLE"))
-                .andExpect(jsonPath("$[0].objectiveType").value("DEFEAT_ENEMY"))
-                .andExpect(jsonPath("$[0].target").value("Wild Karen Doge"))
-                .andExpect(jsonPath("$[0].progress").value(0))
-                .andExpect(jsonPath("$[0].requiredAmount").value(3))
-                .andExpect(jsonPath("$[0].rewardExp").value(60))
-                .andExpect(jsonPath("$[0].rewardItem").value("Stonks Helmet"));
+                .andExpect(jsonPath("$.length()").value(6))
+                .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].status").value("AVAILABLE"))
+                .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].objectiveType").value("DEFEAT_ENEMY"))
+                .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].target").value("Wild Karen Doge"))
+                .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].progress").value(0))
+                .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].requiredAmount").value(3))
+                .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].rewardExp").value(60))
+                .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].rewardItem").value("Stonks Helmet"));
     }
 
     @Test
     void followUpQuestIsLockedUntilItsPrerequisiteIsDone() throws Exception {
         mvc.perform(get("/api/characters/{id}/quests", id))
-                .andExpect(jsonPath("$[0].requires").doesNotExist())
-                .andExpect(jsonPath("$[1].code").value("LEG_DAY"))
-                .andExpect(jsonPath("$[1].status").value("LOCKED"))
-                .andExpect(jsonPath("$[1].requires").value("Karen Problems"))
-                .andExpect(jsonPath("$[1].target").value("Buff Doge"));
+                .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].requires", contains(nullValue())))
+                .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].status").value("LOCKED"))
+                .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].requires").value("Karen Problems"))
+                .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].target").value("Buff Doge"));
     }
 
     @Test
@@ -78,21 +78,29 @@ class QuestApiTest {
     @Test
     void listsVisitQuest() throws Exception {
         mvc.perform(get("/api/characters/{id}/quests", id))
-                .andExpect(jsonPath("$[2].code").value("MYSTERY_SMELL"))
-                .andExpect(jsonPath("$[2].objectiveType").value("VISIT_LOCATION"))
-                .andExpect(jsonPath("$[2].target").value("Much Swamp"))
-                .andExpect(jsonPath("$[2].requiredAmount").value(1))
-                .andExpect(jsonPath("$[2].rewardItem").value("Cheemsburger"));
+                .andExpect(jsonPath("$[?(@.code == 'MYSTERY_SMELL')].objectiveType").value("VISIT_LOCATION"))
+                .andExpect(jsonPath("$[?(@.code == 'MYSTERY_SMELL')].target").value("Much Swamp"))
+                .andExpect(jsonPath("$[?(@.code == 'MYSTERY_SMELL')].requiredAmount").value(1))
+                .andExpect(jsonPath("$[?(@.code == 'MYSTERY_SMELL')].rewardItem").value("Cheemsburger"));
     }
 
     @Test
     void listsCollectQuest() throws Exception {
         mvc.perform(get("/api/characters/{id}/quests", id))
-                .andExpect(jsonPath("$[3].code").value("WIG_HUNT"))
-                .andExpect(jsonPath("$[3].objectiveType").value("COLLECT_ITEM"))
-                .andExpect(jsonPath("$[3].target").value("Karen's Wig"))
-                .andExpect(jsonPath("$[3].requiredAmount").value(2))
-                .andExpect(jsonPath("$[3].rewardItem").value("Spiky Collar"));
+                .andExpect(jsonPath("$[?(@.code == 'WIG_HUNT')].objectiveType").value("COLLECT_ITEM"))
+                .andExpect(jsonPath("$[?(@.code == 'WIG_HUNT')].target").value("Karen's Wig"))
+                .andExpect(jsonPath("$[?(@.code == 'WIG_HUNT')].requiredAmount").value(2))
+                .andExpect(jsonPath("$[?(@.code == 'WIG_HUNT')].rewardItem").value("Spiky Collar"));
+    }
+
+    @Test
+    void listsDungeonQuest() throws Exception {
+        mvc.perform(get("/api/characters/{id}/quests", id))
+                .andExpect(jsonPath("$[?(@.code == 'DEEP_DIG')].objectiveType").value("CLEAR_DUNGEON"))
+                .andExpect(jsonPath("$[?(@.code == 'DEEP_DIG')].target").value("Bonk Mines"))
+                .andExpect(jsonPath("$[?(@.code == 'DEEP_DIG')].status").value("LOCKED"))
+                .andExpect(jsonPath("$[?(@.code == 'DEEP_DIG')].requires").value("Never Skip Leg Day"))
+                .andExpect(jsonPath("$[?(@.code == 'DEEP_DIG')].rewardItem").value("Lucky Dice"));
     }
 
     @Test
@@ -108,8 +116,8 @@ class QuestApiTest {
                 .andExpect(jsonPath("$.log[3]").value("Cheems receives Cheemsburger (COMMON)."));
 
         mvc.perform(get("/api/characters/{id}/quests", id))
-                .andExpect(jsonPath("$[2].progress").value(1))
-                .andExpect(jsonPath("$[2].status").value("COMPLETED"));
+                .andExpect(jsonPath("$[?(@.code == 'MYSTERY_SMELL')].progress").value(1))
+                .andExpect(jsonPath("$[?(@.code == 'MYSTERY_SMELL')].status").value("COMPLETED"));
         mvc.perform(get("/api/characters/{id}", id))
                 .andExpect(jsonPath("$.experience").value(25));
     }
@@ -120,7 +128,7 @@ class QuestApiTest {
         move("WEST").andExpect(jsonPath("$.log").isEmpty());
 
         mvc.perform(get("/api/characters/{id}/quests", id))
-                .andExpect(jsonPath("$[2].status").value("AVAILABLE"));
+                .andExpect(jsonPath("$[?(@.code == 'MYSTERY_SMELL')].status").value("AVAILABLE"));
     }
 
     private ResultActions move(String direction) throws Exception {
@@ -136,7 +144,7 @@ class QuestApiTest {
                 .andExpect(jsonPath("$.status").value("ACTIVE"));
 
         mvc.perform(get("/api/characters/{id}/quests", id))
-                .andExpect(jsonPath("$[0].status").value("ACTIVE"));
+                .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].status").value("ACTIVE"));
     }
 
     @Test
@@ -169,7 +177,7 @@ class QuestApiTest {
         }
 
         mvc.perform(get("/api/characters/{id}/quests", id))
-                .andExpect(jsonPath("$[0].progress").value(1))
-                .andExpect(jsonPath("$[0].status").value("ACTIVE"));
+                .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].progress").value(1))
+                .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].status").value("ACTIVE"));
     }
 }

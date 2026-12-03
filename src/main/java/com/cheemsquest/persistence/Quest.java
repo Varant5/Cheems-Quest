@@ -50,6 +50,10 @@ public class Quest {
     @JoinColumn(name = "target_item_code")
     private Item targetItem;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "target_dungeon_code")
+    private Dungeon targetDungeon;
+
     @Column(name = "required_amount", nullable = false)
     private int requiredAmount;
 
@@ -77,6 +81,7 @@ public class Quest {
             case DEFEAT_ENEMY -> targetEnemy.getCode();
             case VISIT_LOCATION -> targetLocation.getCode();
             case COLLECT_ITEM -> targetItem.getCode();
+            case CLEAR_DUNGEON -> targetDungeon.getCode();
         };
         return new QuestObjective(objectiveType, targetCode, requiredAmount);
     }
@@ -86,6 +91,7 @@ public class Quest {
             case DEFEAT_ENEMY -> targetEnemy.getName();
             case VISIT_LOCATION -> targetLocation.getName();
             case COLLECT_ITEM -> targetItem.getName();
+            case CLEAR_DUNGEON -> targetDungeon.getName();
         };
     }
 }

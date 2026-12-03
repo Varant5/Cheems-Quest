@@ -57,6 +57,13 @@ class EnemyDefeatedEventTest {
         return log;
     }
 
+    private QuestView karenProblems() {
+        return questService.list(characterId).stream()
+                .filter(quest -> quest.code().equals("KAREN_PROBLEMS"))
+                .findFirst()
+                .orElseThrow();
+    }
+
     private GameCharacter cheems() {
         return characters.findById(characterId).orElseThrow();
     }
@@ -150,7 +157,7 @@ class EnemyDefeatedEventTest {
         GameLog log = defeat("LIL_DOGE", "Neighbor's Lil Doge", 8);
 
         assertThat(log.lines()).containsExactly("Cheems gains 8 EXP.", "Cheems finds 5 gold.");
-        assertThat(questService.list(characterId).getFirst().progress()).isZero();
+        assertThat(karenProblems().progress()).isZero();
     }
 
     @Test
@@ -158,7 +165,7 @@ class EnemyDefeatedEventTest {
         GameLog log = defeat("KAREN_DOGE", "Wild Karen Doge", 20);
 
         assertThat(log.lines()).containsExactly("Cheems gains 20 EXP.", "Cheems finds 10 gold.");
-        assertThat(questService.list(characterId).getFirst().status()).isEqualTo(QuestStatus.AVAILABLE);
+        assertThat(karenProblems().status()).isEqualTo(QuestStatus.AVAILABLE);
     }
 
     @Test
