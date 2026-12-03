@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Entity
 @Table(name = "dungeon")
@@ -83,6 +84,17 @@ public class Dungeon {
     @ElementCollection
     @CollectionTable(name = "dungeon_treasure", joinColumns = @JoinColumn(name = "dungeon_code"))
     private List<LootEntry> treasure = new ArrayList<>();
+
+    @Column(name = "clear_exp", nullable = false)
+    private int clearExp;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "clear_item_code")
+    private Item clearItem;
+
+    public Optional<Item> clearItem() {
+        return Optional.ofNullable(clearItem);
+    }
 
     public Treasure rollTreasure(long seed) {
         WeightedTable.Builder<String> items = WeightedTable.builder();

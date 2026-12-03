@@ -153,7 +153,8 @@ public class EncounterService {
             if (hpBefore.get(i) > 0 && !foes.get(i).isAlive()) {
                 Enemy defeated = encounter.getEnemies().get(i).getEnemy();
                 events.publishEvent(new EnemyDefeatedEvent(
-                        characterId, defeated.getCode(), labels.get(i), encounter.enemyExpReward(i), rewards));
+                        characterId, defeated.getCode(), labels.get(i), encounter.enemyExpReward(i), rewards,
+                        encounter.getDungeonRun() == null ? null : encounter.getDungeonRun().getId()));
             }
         }
         if (encounter.getDungeonRun() != null && round.status().isOver()) {

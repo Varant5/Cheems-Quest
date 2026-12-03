@@ -14,7 +14,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import lombok.AccessLevel;
@@ -22,7 +25,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -65,6 +70,17 @@ public class DungeonRun {
     @Column(name = "room_id")
     private Set<String> clearedRooms = new HashSet<>();
 
+    @Column(name = "bag_gold", nullable = false)
+    private int bagGold;
+
+    @ManyToMany
+    @JoinTable(
+            name = "dungeon_run_loot",
+            joinColumns = @JoinColumn(name = "run_id"),
+            inverseJoinColumns = @JoinColumn(name = "item_code"))
+    @OrderColumn(name = "position")
+    private List<Item> bag = new ArrayList<>();
+
     @Column(name = "started_at", nullable = false)
     private Instant startedAt;
 
@@ -90,6 +106,25 @@ public class DungeonRun {
                     + ", current is v" + DungeonGenerator.VERSION);
         }
         return DungeonGenerator.generate(dungeon.blueprint(), seed);
+    }
+
+    public void stash(Item item) {
+        bag.add(item);
+    }
+
+    public void stashGold(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("gold cannot be negative, got " + amount);
+        }
+        bagGold += amount;
+    }
+
+    public List<Item> getBag() {
+        return List.copyOf(bag);
+    }
+
+    public boolean isBagEmpty() {
+        return bagGold == 0 && bag.isEmpty();
     }
 
     public void enter(String roomId) {
