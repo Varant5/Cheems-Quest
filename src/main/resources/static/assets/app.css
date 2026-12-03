@@ -1259,8 +1259,13 @@ kbd {
 }
 
 .dungeon-map {
-    max-width: 340px;
+    width: 300px;
+    max-width: 100%;
     margin: 12px auto 0;
+}
+
+.dungeon-map image {
+    image-rendering: pixelated;
 }
 
 .dungeon-map .edge.walked {
@@ -1303,7 +1308,8 @@ kbd {
     stroke: var(--good);
 }
 
-.dungeon-map .room.cleared text {
+.dungeon-map .room.cleared text,
+.dungeon-map .room.cleared image {
     opacity: 0.45;
 }
 
@@ -1339,6 +1345,75 @@ kbd {
 .dungeon-legend {
     justify-content: center;
     flex-wrap: wrap;
+    gap: 4px 12px;
+}
+
+.dungeon-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.dungeon-legend img {
+    width: 16px;
+    height: 16px;
+    image-rendering: pixelated;
+}
+
+.dungeon-legend .unknown-room {
+    width: 16px;
+    text-align: center;
+}
+
+.combat.in-dungeon {
+    background:
+        linear-gradient(to bottom, rgba(20, 17, 13, 0.15) 0, rgba(20, 17, 13, 0.55) 70px, var(--panel) 150px),
+        url("img/dungeons/bonk_mines.webp") top center / 100% auto no-repeat,
+        var(--panel);
+    image-rendering: pixelated;
+}
+
+.combat.in-dungeon h2 {
+    min-height: 72px;
+    color: #f6d58a;
+    text-shadow: 0 2px 0 #000;
+}
+
+.combat.in-dungeon .enemies,
+.combat.in-dungeon .skills,
+.combat.in-dungeon .combat-items {
+    image-rendering: auto;
+}
+
+.combat.elite-fight {
+    border-color: var(--epic);
+    box-shadow: 0 0 0 1px var(--epic), 0 0 18px -4px var(--epic);
+}
+
+.combat.boss-fight {
+    border-color: var(--legendary);
+    box-shadow: 0 0 0 1px var(--legendary), 0 0 22px -4px var(--legendary);
+}
+
+.combat.elite-fight h2::after,
+.combat.boss-fight h2::after {
+    margin-left: 8px;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    vertical-align: 2px;
+    color: #1a1408;
+    text-shadow: none;
+}
+
+.combat.elite-fight h2::after {
+    content: "elite pack";
+    background: #c9a0f0;
+}
+
+.combat.boss-fight h2::after {
+    content: "boss";
+    background: #f5b65a;
 }
 
 .dungeon-leave {

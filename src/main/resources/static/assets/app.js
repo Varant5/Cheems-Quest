@@ -52,7 +52,7 @@ const ROOMS = {
     BOSS: {icon: "👑", name: "Boss"}
 };
 const ROOM_STATES = {CURRENT: "you are here", CLEARED: "cleared", AVAILABLE: "click to enter", LOCKED: "out of reach"};
-const DUNGEON_CELL = {width: 300, row: 62, radius: 19, padding: 26};
+const DUNGEON_CELL = {width: 300, row: 62, radius: 21, icon: 32, padding: 26};
 
 const state = {
     token: null,
@@ -629,8 +629,16 @@ function renderDungeon() {
     drawDungeon($("#dungeon-map"), run);
 }
 
+function renderCombatScene() {
+    const type = fightRoomType();
+    const combat = $("#combat");
+    combat.classList.toggle("in-dungeon", Boolean(type));
+    combat.classList.toggle("elite-fight", type === "ELITE");
+    combat.classList.toggle("boss-fight", type === "BOSS");
+}
+
 function drawDungeon(element, run) {
-    const {width, row, radius, padding} = DUNGEON_CELL;
+    const {width, row, radius, icon, padding} = DUNGEON_CELL;
     const layers = run.layers;
     const center = (room) => ({x: ((room.column + 0.5) * width) / layers[room.layer].length, y: padding + room.layer * row});
     const done = (room) => room.state === "CLEARED" || room.state === "CURRENT";
@@ -656,7 +664,7 @@ function drawDungeon(element, run) {
         const node = svg("g", {class: classes.join(" ")},
             svg("title", {}, `${info ? info.name : "Unknown room"}: ${ROOM_STATES[room.state]}`),
             svg("circle", {cx: x, cy: y, r: radius}),
-            svg("text", {x, y}, info ? info.icon : "?"));
+            info ? roomIcon(room.type, x, y, icon) : svg("text", {x, y}, "?"));
         if (enterable) {
             node.setAttribute("tabindex", "0");
             node.setAttribute("role", "button");
@@ -673,6 +681,23 @@ function drawDungeon(element, run) {
 
     element.setAttribute("viewBox", `0 0 ${width} ${padding * 2 + Math.max(0, layers.length - 1) * row}`);
     element.replaceChildren(...edges, ...nodes);
+}
+
+function roomIcon(type, x, y, size) {
+    const image = svg("image", {
+        href: `assets/img/rooms/${type.toLowerCase()}.webp`,
+        x: x - size / 2, y: y - size / 2, width: size, height: size
+    });
+    image.addEventListener("error", () => image.replaceWith(svg("text", {x, y}, ROOMS[type].icon)));
+    return image;
+}
+
+function fightRoomType() {
+    if (!state.run || !state.encounter || !state.run.currentRoom) {
+        return null;
+    }
+    const room = currentRoom(state.run);
+    return room ? room.type : null;
 }
 
 async function startDungeon(event) {
@@ -916,6 +941,7 @@ function setEncounter(encounter) {
         renderTree();
     }
     renderDungeon();
+    renderCombatScene();
 }
 
 function statusBadges(statuses) {
