@@ -78,14 +78,15 @@
                     <div><dt>DEF</dt><dd id="def"></dd></div>
                     <div><dt>Gold</dt><dd id="gold" class="gold"></dd></div>
                 </dl>
-                <button type="button" id="tree-button" class="map-button tree-button" title="Skill tree (K)">
-                    🌳 Skill tree <span id="skill-points" class="points-badge" hidden></span>
-                </button>
+                <div class="hero-actions">
+                    <button type="button" id="tree-button" class="map-button tree-button" title="Skill tree (K)">
+                        🌳 Skill tree <span id="skill-points" class="points-badge" hidden></span>
+                    </button>
+                    <button type="button" id="full-map-button" class="map-button" title="World map (M)">🗺 Map</button>
+                </div>
             </div>
-            <div class="card">
-                <h2 id="loc-name"></h2>
-                <p id="loc-desc" class="muted small"></p>
-                <div id="dungeon-entrance" class="dungeon-entrance" hidden>
+            <div class="card entrance-card" id="entrance-card" hidden>
+                <div id="dungeon-entrance" class="dungeon-entrance">
                     <p class="entrance-title"><img class="entrance-icon" src="assets/img/dungeons/entrance.webp" alt=""><strong id="entrance-name"></strong></p>
                     <p id="entrance-desc" class="small muted"></p>
                     <p id="entrance-level" class="small"></p>
@@ -95,24 +96,17 @@
                         <button class="primary" type="submit" id="entrance-submit">Enter</button>
                     </form>
                 </div>
-                <svg id="map" class="map" role="img" aria-label="Nearby map"></svg>
-                <p class="map-legend small muted">
-                    <span class="dot current"></span>you
-                    <span class="dot reachable"></span>can go
-                    <span class="dot safe"></span>safe
-                    <button type="button" id="full-map-button" class="map-button" title="Full map (M)">🗺 Full map</button>
-                </p>
-                <div class="compass" id="compass">
-                    <button type="button" data-dir="NORTH" class="n" title="North (W / ↑)">N</button>
-                    <button type="button" data-dir="WEST" class="w" title="West (A / ←)">W</button>
-                    <span class="here">🐕</span>
-                    <button type="button" data-dir="EAST" class="e" title="East (D / →)">E</button>
-                    <button type="button" data-dir="SOUTH" class="s" title="South (S / ↓)">S</button>
-                </div>
             </div>
         </aside>
 
         <div class="column center">
+            <section id="scene" class="scene" aria-labelledby="loc-name">
+                <div class="scene-caption">
+                    <h2 id="loc-name"></h2>
+                    <p id="loc-desc"></p>
+                </div>
+                <nav id="scene-exits" class="scene-exits" aria-label="Exits"></nav>
+            </section>
             <div class="card combat" id="combat" hidden>
                 <h2>Fight! <span id="lucky" class="lucky" hidden title="Your next attack is a sure crit">🍀 Lucky</span><span id="player-statuses" class="statuses"></span></h2>
                 <ul id="enemies" class="enemies"></ul>

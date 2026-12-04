@@ -35,7 +35,13 @@ const PASSIVE_TEXT = {
 const FIRST_ITEM_KEY = 6;
 const STATUS_ICONS = {POISON: {icon: "☠️", label: "Poisoned"}, STUN: {icon: "💫", label: "Stunned"}};
 const OBJECTIVE_VERBS = {DEFEAT_ENEMY: "Defeat", VISIT_LOCATION: "Visit", COLLECT_ITEM: "Find", CLEAR_DUNGEON: "Clear"};
-const MAP_CELL = {width: 96, height: 50, gapX: 26, gapY: 22, padding: 4, stub: 12};
+const EXIT_SPOTS = {
+    NORTH: {x: 50, y: 26, arrow: "↑", key: "W"},
+    SOUTH: {x: 50, y: 88, arrow: "↓", key: "S"},
+    WEST: {x: 9, y: 56, arrow: "←", key: "A"},
+    EAST: {x: 91, y: 56, arrow: "→", key: "D"}
+};
+const MAP_CELL = {width: 96, height: 50, gapX: 26, gapY: 22, padding: 16};
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PLAYER = -1;
 const BEAT_DELAYS = {DEFAULT: 420, SKILL: 300, DOWN: 650, PHASE_SHIFT: 1000};
@@ -572,9 +578,7 @@ function renderLocation() {
     const location = state.character.location;
     $("#loc-name").textContent = location.name;
     $("#loc-desc").textContent = location.description;
-    for (const button of document.querySelectorAll("#compass button")) {
-        button.disabled = Boolean(state.encounter || state.run) || !location.exits.some(exit => exit.direction === button.dataset.dir);
-    }
+    renderScene();
     renderEntrance();
     $("#shop-tab").hidden = !location.shop;
     $("#workbench-tab").hidden = !location.workbench;
@@ -584,13 +588,53 @@ function renderLocation() {
     renderMap();
 }
 
+function renderScene() {
+    const location = state.character.location;
+    const game = $("#game");
+    const image = new URL(`assets/img/locations/${location.code.toLowerCase()}.webp`, document.baseURI);
+    game.style.setProperty("--scene-image", `url("${image.href}")`);
+    game.style.setProperty("--scene-hue", sceneHue(location.code));
+    const blocked = Boolean(state.encounter || state.run);
+    $("#scene").classList.toggle("blocked", blocked);
+    $("#scene-exits").replaceChildren(...location.exits.map((exit) => exitHotspot(exit, blocked)));
+}
+
+function sceneHue(code) {
+    let hash = 0;
+    for (const char of code) {
+        hash = (hash * 31 + char.charCodeAt(0)) % 360;
+    }
+    return String(hash);
+}
+
+function exitHotspot(exit, blocked) {
+    const spot = EXIT_SPOTS[exit.direction];
+    const locked = exit.requirements.length > 0;
+    const classes = ["exit", `exit-${exit.direction.toLowerCase()}`];
+    if (locked) classes.push("locked");
+    if (!exit.discovered) classes.push("unknown");
+    const destination = exit.discovered ? exit.name : "somewhere unexplored";
+    const title = locked
+        ? `${destination} is closed. Requires ${exit.requirements.join(", ")}.`
+        : `Walk ${exit.direction.toLowerCase()} to ${destination} (${spot.key})`;
+    const button = el("button", {type: "button", className: classes.join(" "), title, disabled: blocked},
+        el("span", {className: "exit-arrow", textContent: spot.arrow}),
+        el("span", {className: "exit-name", textContent: exit.name}),
+        locked ? el("span", {className: "exit-lock", textContent: "🔒"}) : null);
+    button.setAttribute("aria-label", title);
+    button.style.left = `${spot.x}%`;
+    button.style.top = `${spot.y}%`;
+    button.addEventListener("click", () => move(exit.direction));
+    return button;
+}
+
 function dungeonHere() {
     return state.dungeons.find((dungeon) => dungeon.entranceCode === state.character.location.code);
 }
 
 function renderEntrance() {
     const dungeon = dungeonHere();
-    const entrance = $("#dungeon-entrance");
+    const entrance = $("#entrance-card");
     entrance.hidden = !dungeon || Boolean(state.run);
     if (entrance.hidden) {
         return;
@@ -844,14 +888,11 @@ function renderMap() {
     if (!map || !state.character) {
         return;
     }
-    const current = map.locations.find((location) => location.code === state.character.location.code);
-    const whole = {x: 0, y: 0, cols: map.width, rows: map.height};
-    drawMap($("#map"), current ? {x: current.x - 1, y: current.y - 1, cols: 3, rows: 3} : whole);
     const dialog = $("#map-dialog");
     if (dialog.open && state.encounter) {
         dialog.close();
     } else if (dialog.open) {
-        drawMap($("#full-map"), whole);
+        drawMap($("#full-map"), {x: 0, y: 0, cols: map.width, rows: map.height});
     }
 }
 
@@ -865,8 +906,7 @@ function openFullMap() {
 
 function drawMap(element, view) {
     const map = state.map;
-    const {width, height, gapX, gapY, stub} = MAP_CELL;
-    const padding = MAP_CELL.padding + stub;
+    const {width, height, gapX, gapY, padding} = MAP_CELL;
     const here = state.character.location.code;
     const current = map.locations.find((location) => location.code === here);
     const walkable = new Map(state.encounter || !current
@@ -898,18 +938,7 @@ function drawMap(element, view) {
             const gate = gateOf(location, code) || gateOf(target, location.code);
             const classes = ["edge"];
             if (gate) classes.push("gated");
-            if (!visible(target)) {
-                const dx = Math.sign(to.x - from.x);
-                const dy = Math.sign(to.y - from.y);
-                const reach = dx ? width / 2 + stub : height / 2 + stub;
-                classes.push("stub");
-                edges.push(svg("line", {
-                    x1: from.x, y1: from.y, x2: from.x + dx * reach, y2: from.y + dy * reach,
-                    class: classes.join(" ")
-                }, svg("title", {}, `Leads to ${target.name}`)));
-                continue;
-            }
-            if (location.code > code) {
+            if (!visible(target) || location.code > code) {
                 continue;
             }
             const open = (location.code === here && walkable.has(code)) || (code === here && walkable.has(location.code));
@@ -1649,9 +1678,6 @@ async function init() {
     }
     for (const tab of document.querySelectorAll("#game .tab")) {
         tab.addEventListener("click", () => showPanel(tab.dataset.panel));
-    }
-    for (const button of document.querySelectorAll("#compass button")) {
-        button.addEventListener("click", () => move(button.dataset.dir));
     }
     $("#full-map-button").addEventListener("click", openFullMap);
     $("#entrance-form").addEventListener("submit", startDungeon);
