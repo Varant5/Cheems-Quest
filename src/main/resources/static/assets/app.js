@@ -3,6 +3,7 @@
 const TOKEN_KEY = "cheemsquest.token";
 const CHARACTER_KEY = "cheemsquest.character";
 const SLOT_ORDER = ["WEAPON", "HEAD", "NECK", "BODY"];
+const RARITY_ORDER = ["COMMON", "RARE", "EPIC", "LEGENDARY"];
 const KEY_DIRECTIONS = {
     ArrowUp: "NORTH", w: "NORTH",
     ArrowDown: "SOUTH", s: "SOUTH",
@@ -65,6 +66,8 @@ const state = {
     shop: null,
     workbench: null,
     inventory: null,
+    inventoryFilter: "all",
+    selectedItem: null,
     skillTree: null,
     dungeons: [],
     run: null,
@@ -280,6 +283,8 @@ async function enterGame(id) {
     storage.set(CHARACTER_KEY, id);
     state.map = map;
     state.character = character;
+    state.selectedItem = null;
+    state.inventoryFilter = "all";
     state.skillTree = skillTree;
     state.dungeons = dungeons;
     state.run = run;
@@ -977,7 +982,7 @@ function setEncounter(encounter) {
         state.target = null;
     }
     renderLocation();
-    for (const button of document.querySelectorAll("#inventory button")) {
+    for (const button of document.querySelectorAll("#inventory .item-actions button")) {
         button.disabled = Boolean(state.encounter);
     }
     if ($("#tree-dialog").open) {
@@ -1282,27 +1287,7 @@ function renderInventory(inventory) {
         gold: inventory.gold
     });
     renderCharacter();
-    const order = (item) => (item.slot ? SLOT_ORDER.indexOf(item.slot) : SLOT_ORDER.length + (item.effect ? 0 : 1));
-    const items = [...inventory.items].sort((a, b) => (b.equipped - a.equipped) || (order(a) - order(b)));
-    const fighting = Boolean(state.encounter);
-    const button = (className, textContent, onclick) =>
-        el("button", {type: "button", className, textContent, disabled: fighting, onclick});
-    $("#inventory").replaceChildren(...items.map((item) => el("li", {className: `item${item.equipped ? " equipped" : ""}`},
-        el("div", {className: "row"},
-            el("span", {className: "item-title"},
-                itemIcon(item),
-                el("span", {className: `name rarity-${item.rarity}`, textContent: item.name},
-                    item.quantity > 1 ? el("span", {className: "quantity", textContent: ` ×${item.quantity}`}) : null)),
-            el("span", {className: "actions"},
-                item.effect
-                    ? button("primary", "Use", () => useItem(item))
-                    : item.slot
-                        ? button(item.equipped ? "secondary" : "primary", item.equipped ? "Unequip" : "Equip", () => toggleItem(item))
-                        : null,
-                item.equipped ? null : button("secondary", "Sell", () => sellItem(item, 1)),
-                item.quantity > 1 ? button("secondary", "Sell all", () => sellItem(item, item.quantity)) : null)),
-        el("p", {textContent: item.description}),
-        el("div", {className: "meta", textContent: `${itemMeta(item)} · sells for ${item.sellValue} gold`}))));
+    renderInventoryPanel();
     renderCombatItems();
     if (state.shop && !$("#shop").hidden) {
         renderShop(state.shop);
@@ -1310,6 +1295,127 @@ function renderInventory(inventory) {
     if (state.workbench && !$("#workbench").hidden) {
         renderWorkbench(state.workbench);
     }
+}
+
+function itemKind(item) {
+    return item.slot ? "gear" : item.effect ? "usable" : "materials";
+}
+
+function itemKey(item) {
+    return `${item.code}:${item.equipped}`;
+}
+
+function selectedItem(items) {
+    const key = state.selectedItem;
+    if (!key) {
+        return null;
+    }
+    const code = key.split(":")[0];
+    return items.find((item) => itemKey(item) === key) || items.find((item) => item.code === code) || null;
+}
+
+function selectItem(item) {
+    state.selectedItem = item && state.selectedItem !== itemKey(item) ? itemKey(item) : null;
+    renderInventoryPanel();
+}
+
+function renderInventoryPanel() {
+    const items = state.inventory.items;
+    const selected = selectedItem(items);
+    state.selectedItem = selected ? itemKey(selected) : null;
+    const isSelected = (item) => selected && itemKey(item) === itemKey(selected);
+    const tile = (item, extraClass = "") => el("button", {
+            type: "button",
+            className: `inv-tile${extraClass}${isSelected(item) ? " selected" : ""}`,
+            title: `${item.name} · ${itemMeta(item)}`,
+            ariaLabel: item.name,
+            onclick: () => selectItem(item)
+        },
+        itemIcon(item, "tile"),
+        item.quantity > 1 ? el("span", {className: "tile-count", textContent: item.quantity}) : null);
+
+    const slots = SLOT_ORDER.map((slot) => {
+        const worn = items.find((item) => item.equipped && item.slot === slot);
+        return el("div", {className: "slot"},
+            worn
+                ? tile(worn, " worn")
+                : el("span", {className: "inv-tile empty", textContent: ITEM_FALLBACK_ICONS[slot], title: `No ${slot.toLowerCase()} equipped`}),
+            el("span", {className: "slot-label", textContent: slot}));
+    });
+
+    const order = (item) => (item.slot ? SLOT_ORDER.indexOf(item.slot) : SLOT_ORDER.length + (item.effect ? 0 : 1));
+    const bag = items.filter((item) => !item.equipped).sort((a, b) => (order(a) - order(b))
+        || (RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity)) || a.name.localeCompare(b.name));
+    if (!bag.some((item) => itemKind(item) === state.inventoryFilter)) {
+        state.inventoryFilter = "all";
+    }
+    const filters = ["all", "gear", "usable", "materials"].map((filter) => {
+        const count = bag.filter((item) => filter === "all" || itemKind(item) === filter).length;
+        return el("button", {
+                type: "button",
+                className: `chip${state.inventoryFilter === filter ? " active" : ""}`,
+                disabled: count === 0 && filter !== "all",
+                onclick: () => {
+                    state.inventoryFilter = filter;
+                    renderInventoryPanel();
+                }
+            },
+            `${filter[0].toUpperCase()}${filter.slice(1)} `,
+            el("span", {className: "chip-count", textContent: count}));
+    });
+    const shown = bag.filter((item) => state.inventoryFilter === "all" || itemKind(item) === state.inventoryFilter);
+
+    $("#inventory").replaceChildren(
+        el("div", {className: "slots"}, ...slots),
+        el("div", {className: "chips"}, ...filters),
+        shown.length
+            ? el("div", {className: "inv-grid"}, ...shown.map((item) => tile(item)))
+            : el("p", {className: "muted small inv-empty", textContent: "Nothing here. Such empty."}),
+        itemDetails(selected, items));
+}
+
+function statCompare(item, items) {
+    if (!item.slot || item.equipped) {
+        return null;
+    }
+    const worn = items.find((other) => other.equipped && other.slot === item.slot);
+    const diffs = [["maxHp", "HP"], ["attack", "ATK"], ["defense", "DEF"]]
+        .map(([stat, label]) => [label, item.bonus[stat] - (worn ? worn.bonus[stat] : 0)])
+        .filter(([, diff]) => diff !== 0);
+    return el("div", {className: "compare"},
+        el("span", {className: "muted", textContent: worn ? `vs ${worn.name}:` : "Empty slot:"}),
+        ...diffs.map(([label, diff]) => el("span", {
+            className: diff > 0 ? "up" : "down",
+            textContent: `${diff > 0 ? "▲ +" : "▼ −"}${Math.abs(diff)} ${label}`
+        })),
+        diffs.length ? null : el("span", {className: "muted", textContent: "same stats"}));
+}
+
+function itemDetails(item, items) {
+    if (!item) {
+        return el("div", {className: "inv-details hint muted small", textContent: "Pick an item to see what it does."});
+    }
+    const fighting = Boolean(state.encounter);
+    const button = (className, textContent, onclick) =>
+        el("button", {type: "button", className, textContent, disabled: fighting, onclick});
+    return el("div", {className: `inv-details item${item.equipped ? " equipped" : ""}`},
+        el("div", {className: "row"},
+            el("span", {className: "item-title"},
+                itemIcon(item),
+                el("span", {className: `name rarity-${item.rarity}`, textContent: item.name},
+                    item.quantity > 1 ? el("span", {className: "quantity", textContent: ` ×${item.quantity}`}) : null)),
+            el("span", {className: `badge rarity-${item.rarity}`, textContent: item.equipped ? `${item.rarity} · WORN` : item.rarity})),
+        el("p", {textContent: item.description}),
+        el("div", {className: "meta", textContent: `${itemMeta(item)} · sells for ${item.sellValue} gold`}),
+        statCompare(item, items),
+        el("div", {className: "actions item-actions"},
+            item.effect
+                ? button("primary", "Use", () => useItem(item))
+                : item.slot
+                    ? button(item.equipped ? "secondary" : "primary", item.equipped ? "Unequip" : "Equip", () => toggleItem(item))
+                    : null,
+            item.equipped ? null : button("secondary", "Sell", () => sellItem(item, 1)),
+            item.quantity > 1 ? button("secondary", "Sell all", () => sellItem(item, item.quantity)) : null));
 }
 
 async function sellItem(item, quantity) {
