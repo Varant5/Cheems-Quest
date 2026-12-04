@@ -115,6 +115,7 @@ class EncounterApiTest {
                 .andExpect(jsonPath("$.encounter.enemies[0].hp").value(21))
                 .andExpect(jsonPath("$.events[*].type", contains("SKILL", "HIT", "SKILL", "HIT")))
                 .andExpect(jsonPath("$.events[*].actor", contains(-1, -1, 0, 0)))
+                .andExpect(jsonPath("$.events[*].skill", contains("BONK", "BONK", "BONK", "BONK")))
                 .andExpect(jsonPath("$.events[1].target").value(0))
                 .andExpect(jsonPath("$.events[1].amount").value(14))
                 .andExpect(jsonPath("$.events[3].target").value(-1))

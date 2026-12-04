@@ -8,15 +8,15 @@ import com.cheemsquest.persistence.Encounter;
 
 import java.util.List;
 
-public record CombatEventView(BeatType type, int actor, Integer target, int amount, StatusType status, Integer turns,
-                              String text) {
+public record CombatEventView(BeatType type, String skill, int actor, Integer target, int amount, StatusType status,
+                              Integer turns, String text) {
 
     static List<CombatEventView> of(List<Beat> beats, Combatant player, List<Combatant> foes) {
         return beats.stream().map(beat -> of(beat, player, foes)).toList();
     }
 
     private static CombatEventView of(Beat beat, Combatant player, List<Combatant> foes) {
-        return new CombatEventView(beat.type(),
+        return new CombatEventView(beat.type(), beat.skill(),
                 position(beat.actor(), player, foes),
                 beat.target() == null ? null : position(beat.target(), player, foes),
                 beat.amount(),

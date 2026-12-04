@@ -9,6 +9,8 @@ import java.util.random.RandomGenerator;
 
 public interface Skill {
 
+    String code();
+
     String name();
 
     Targeting targeting();

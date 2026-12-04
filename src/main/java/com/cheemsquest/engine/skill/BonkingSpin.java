@@ -10,6 +10,11 @@ public class BonkingSpin implements Skill {
     static final double MULTIPLIER = 0.6;
 
     @Override
+    public String code() {
+        return "BONKING_SPIN";
+    }
+
+    @Override
     public String name() {
         return "Bonking Spin";
     }
@@ -34,6 +39,6 @@ public class BonkingSpin implements Skill {
                     return new Hit(target, target.takeDamage(damage), outcome);
                 })
                 .toList();
-        return new SkillResult(name(), user, hits);
+        return new SkillResult(this, user, hits);
     }
 }

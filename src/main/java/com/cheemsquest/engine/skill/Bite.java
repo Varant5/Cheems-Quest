@@ -11,6 +11,11 @@ public class Bite implements Skill {
     static final double MISS_CHANCE = 0.30;
 
     @Override
+    public String code() {
+        return "BITE";
+    }
+
+    @Override
     public String name() {
         return "Bite";
     }
@@ -32,11 +37,11 @@ public class Bite implements Skill {
 
         boolean lucky = user.consumeLuck();
         if (!lucky && rng.nextDouble() < MISS_CHANCE) {
-            return new SkillResult(name(), user, List.of(Hit.miss(target)));
+            return new SkillResult(this, user, List.of(Hit.miss(target)));
         }
         double multiplier = lucky ? MULTIPLIER * DamageFormula.CRIT_MULTIPLIER : MULTIPLIER;
         int damage = DamageFormula.compute(user.getStats().attack(), multiplier, target.getStats().defense(), rng);
         int dealt = target.takeDamage(damage);
-        return new SkillResult(name(), user, List.of(new Hit(target, dealt, lucky ? HitOutcome.CRITICAL : HitOutcome.HIT)));
+        return new SkillResult(this, user, List.of(new Hit(target, dealt, lucky ? HitOutcome.CRITICAL : HitOutcome.HIT)));
     }
 }

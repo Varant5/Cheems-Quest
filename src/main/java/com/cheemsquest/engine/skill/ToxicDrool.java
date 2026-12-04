@@ -15,6 +15,11 @@ public class ToxicDrool implements Skill {
     static final int MIN_POISON_DAMAGE = 2;
 
     @Override
+    public String code() {
+        return "TOXIC_DROOL";
+    }
+
+    @Override
     public String name() {
         return "Toxic Drool";
     }
@@ -40,11 +45,11 @@ public class ToxicDrool implements Skill {
         int dealt = target.takeDamage(damage);
         HitOutcome outcome = crit ? HitOutcome.CRITICAL : HitOutcome.HIT;
         if (!target.isAlive()) {
-            return new SkillResult(name(), user, List.of(new Hit(target, dealt, outcome)));
+            return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome)));
         }
         StatusEffect poison = StatusEffect.poison(POISON_TURNS,
                 Math.max(MIN_POISON_DAMAGE, user.getStats().attack() / 4));
         target.afflict(poison);
-        return new SkillResult(name(), user, List.of(new Hit(target, dealt, outcome, poison)));
+        return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome, poison)));
     }
 }

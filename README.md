@@ -83,7 +83,7 @@ curl -s -X POST localhost:8080/api/characters/$ID/move \
 curl -s -X POST localhost:8080/api/characters/$ID/encounter/action \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"skill": "BONK"}'
-# {"events":[{"type":"SKILL","actor":-1,"target":null,"amount":0,"text":"Cheems uses Bonk!", ...},
+# {"events":[{"type":"SKILL","skill":"BONK","actor":-1,"target":null,"amount":0,"text":"Cheems uses Bonk!", ...},
 #            {"type":"HIT","actor":-1,"target":0,"amount":15,"text":"Neighbor's Lil Doge loses 15 HP.", ...}, ...],
 #  "log":["Cheems uses Bonk!","Neighbor's Lil Doge loses 15 HP.",
 #         "Neighbor's Lil Doge uses Bite!","Cheems loses 6 HP."],

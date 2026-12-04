@@ -30,7 +30,7 @@ class BattleNarratorTest {
     void narratesRegularHit() {
         Combatant karen = enemy("Wild Karen Doge", 16);
 
-        List<String> lines = BattleNarrator.narrate(new SkillResult("Bonk", cheems,
+        List<String> lines = BattleNarrator.narrate(new SkillResult("BONK", "Bonk", cheems,
                 List.of(new Hit(karen, 14, HitOutcome.HIT))));
 
         assertThat(lines).containsExactly("Cheems uses Bonk!", "Wild Karen Doge loses 14 HP.");
@@ -40,7 +40,7 @@ class BattleNarratorTest {
     void narratesMiss() {
         Combatant karen = enemy("Wild Karen Doge", 30);
 
-        List<String> lines = BattleNarrator.narrate(new SkillResult("Bite", cheems, List.of(Hit.miss(karen))));
+        List<String> lines = BattleNarrator.narrate(new SkillResult("BITE", "Bite", cheems, List.of(Hit.miss(karen))));
 
         assertThat(lines).containsExactly("Cheems uses Bite!", "Wild Karen Doge dodges. Such dodge.");
     }
@@ -49,7 +49,7 @@ class BattleNarratorTest {
     void narratesCriticalHitThatKnocksTheTargetDown() {
         Combatant karen = enemy("Wild Karen Doge", 0);
 
-        List<String> lines = BattleNarrator.narrate(new SkillResult("Bonk", cheems,
+        List<String> lines = BattleNarrator.narrate(new SkillResult("BONK", "Bonk", cheems,
                 List.of(new Hit(karen, 21, HitOutcome.CRITICAL))));
 
         assertThat(lines).containsExactly(
@@ -62,7 +62,7 @@ class BattleNarratorTest {
     void zeroDamageOnAFaintedTargetDoesNotAnnounceItAgain() {
         Combatant lilDoge = enemy("Neighbor's Lil Doge", 0);
 
-        List<String> lines = BattleNarrator.narrate(new SkillResult("Bonking Spin", cheems,
+        List<String> lines = BattleNarrator.narrate(new SkillResult("BONKING_SPIN", "Bonking Spin", cheems,
                 List.of(new Hit(lilDoge, 0, HitOutcome.HIT))));
 
         assertThat(lines).doesNotContain("Neighbor's Lil Doge is down!");
@@ -70,10 +70,10 @@ class BattleNarratorTest {
 
     @Test
     void narratesItemsUsedInAFight() {
-        assertThat(BattleNarrator.narrate(new SkillResult("Cheemsburger", cheems,
+        assertThat(BattleNarrator.narrate(new SkillResult("CHEEMSBURGER", "Cheemsburger", cheems,
                 List.of(new Hit(cheems, 30, HitOutcome.HEAL)))))
                 .containsExactly("Cheems uses Cheemsburger!", "Cheems heals 30 HP. Much yum.");
-        assertThat(BattleNarrator.narrate(new SkillResult("Lucky Dice", cheems,
+        assertThat(BattleNarrator.narrate(new SkillResult("LUCKY_DICE", "Lucky Dice", cheems,
                 List.of(new Hit(cheems, 0, HitOutcome.LUCK)))))
                 .containsExactly("Cheems uses Lucky Dice!", "Cheems feels lucky. The next attack will crit!");
     }
@@ -82,9 +82,9 @@ class BattleNarratorTest {
     void beatsDescribeWhoDidWhatToWhomInLogOrder() {
         Combatant karen = enemy("Wild Karen Doge", 0);
         RoundResult round = new RoundResult(List.of(
-                new SkillResult("Toxic Drool", karen, List.of(
+                new SkillResult("TOXIC_DROOL", "Toxic Drool", karen, List.of(
                         new Hit(cheems, 5, HitOutcome.HIT, new StatusEffect(StatusType.POISON, 3, 2)))),
-                new SkillResult("Bonk", cheems, List.of(new Hit(karen, 20, HitOutcome.CRITICAL))),
+                new SkillResult("BONK", "Bonk", cheems, List.of(new Hit(karen, 20, HitOutcome.CRITICAL))),
                 new StatusTick(cheems, StatusType.POISON, 2),
                 new PhaseShift(karen, "It is ENRAGED!")),
                 BattleStatus.VICTORY);
@@ -99,6 +99,8 @@ class BattleNarratorTest {
         assertThat(beats).extracting(Beat::target).containsExactly(null, cheems, cheems, null, karen, karen,
                 cheems, null);
         assertThat(beats).extracting(Beat::amount).containsExactly(0, 5, 0, 0, 20, 0, 2, 0);
+        assertThat(beats).extracting(Beat::skill).containsExactly("TOXIC_DROOL", "TOXIC_DROOL", "TOXIC_DROOL",
+                "BONK", "BONK", "BONK", null, null);
         assertThat(beats.get(2).status()).isEqualTo(new StatusEffect(StatusType.POISON, 3, 2));
         assertThat(beats).extracting(Beat::text).isEqualTo(BattleNarrator.narrate(round));
     }
@@ -121,8 +123,8 @@ class BattleNarratorTest {
     void narratesWholeRoundInOrder() {
         Combatant karen = enemy("Wild Karen Doge", 16);
         RoundResult round = new RoundResult(List.of(
-                new SkillResult("Bonk", cheems, List.of(new Hit(karen, 14, HitOutcome.HIT))),
-                new SkillResult("Bite", karen, List.of(Hit.miss(cheems)))),
+                new SkillResult("BONK", "Bonk", cheems, List.of(new Hit(karen, 14, HitOutcome.HIT))),
+                new SkillResult("BITE", "Bite", karen, List.of(Hit.miss(cheems)))),
                 BattleStatus.PLAYER_TURN);
 
         assertThat(BattleNarrator.narrate(round)).containsExactly(
@@ -136,12 +138,12 @@ class BattleNarratorTest {
     void narratesInflictedStatuses() {
         Combatant shibe = enemy("Soggy Shibe", 28);
 
-        assertThat(BattleNarrator.narrate(new SkillResult("Toxic Drool", shibe,
+        assertThat(BattleNarrator.narrate(new SkillResult("TOXIC_DROOL", "Toxic Drool", shibe,
                 List.of(new Hit(cheems, 5, HitOutcome.HIT, StatusEffect.poison(3, 3)))))).containsExactly(
                 "Soggy Shibe uses Toxic Drool!",
                 "Cheems loses 5 HP.",
                 "Cheems is poisoned for 3 turns! Much sick.");
-        assertThat(BattleNarrator.narrate(new SkillResult("Headbutt", shibe,
+        assertThat(BattleNarrator.narrate(new SkillResult("HEADBUTT", "Headbutt", shibe,
                 List.of(new Hit(cheems, 12, HitOutcome.HIT, StatusEffect.stun(1)))))).containsExactly(
                 "Soggy Shibe uses Headbutt!",
                 "Cheems loses 12 HP.",

@@ -14,6 +14,11 @@ public class StunningRespect implements Skill {
     static final double STUN_CHANCE = 0.60;
 
     @Override
+    public String code() {
+        return "STUNNING_RESPECT";
+    }
+
+    @Override
     public String name() {
         return "Stunning Respect";
     }
@@ -39,10 +44,10 @@ public class StunningRespect implements Skill {
         int dealt = target.takeDamage(damage);
         HitOutcome outcome = crit ? HitOutcome.CRITICAL : HitOutcome.HIT;
         if (!target.isAlive() || rng.nextDouble() >= STUN_CHANCE) {
-            return new SkillResult(name(), user, List.of(new Hit(target, dealt, outcome)));
+            return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome)));
         }
         StatusEffect stun = StatusEffect.stun(1);
         target.afflict(stun);
-        return new SkillResult(name(), user, List.of(new Hit(target, dealt, outcome, stun)));
+        return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome, stun)));
     }
 }

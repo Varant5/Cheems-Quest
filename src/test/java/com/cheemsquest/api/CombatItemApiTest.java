@@ -95,7 +95,8 @@ class CombatItemApiTest {
                         "Wild Karen Doge uses Bonk!",
                         "Cheems loses 6 HP.")))
                 .andExpect(jsonPath("$.hp").value(44))
-                .andExpect(jsonPath("$.encounter.enemies[0].hp").value(35));
+                .andExpect(jsonPath("$.encounter.enemies[0].hp").value(35))
+                .andExpect(jsonPath("$.events[*].skill", contains("CHEEMSBURGER", "CHEEMSBURGER", "BONK", "BONK")));
 
         mvc.perform(get("/api/characters/{id}/inventory", id))
                 .andExpect(jsonPath("$.items[*].code", not(hasItem("CHEEMSBURGER"))));

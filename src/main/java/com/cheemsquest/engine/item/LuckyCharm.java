@@ -10,7 +10,7 @@ import com.cheemsquest.engine.skill.Targeting;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
-record LuckyCharm(String name) implements Skill {
+record LuckyCharm(String code, String name) implements Skill {
 
     @Override
     public Targeting targeting() {
@@ -20,6 +20,6 @@ record LuckyCharm(String name) implements Skill {
     @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         user.bless();
-        return new SkillResult(name, user, List.of(new Hit(user, 0, HitOutcome.LUCK)));
+        return new SkillResult(this, user, List.of(new Hit(user, 0, HitOutcome.LUCK)));
     }
 }

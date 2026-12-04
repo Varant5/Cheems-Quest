@@ -163,7 +163,7 @@ class StatusSkillTest {
 
     @Test
     void skillResultRejectsNegativeGold() {
-        assertThatThrownBy(() -> new SkillResult("Stonks", cheems, List.of(), -1))
+        assertThatThrownBy(() -> new SkillResult("STONKS", "Stonks", cheems, List.of(), -1))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

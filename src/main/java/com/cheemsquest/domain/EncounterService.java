@@ -81,7 +81,7 @@ public class EncounterService {
         if (!item.isConsumable()) {
             throw new GameRuleException(item.getName() + " is not something you can use. Try a skill instead.");
         }
-        Skill itemSkill = item.getEffect().inBattle(item.getName(), item.getEffectPower())
+        Skill itemSkill = item.getEffect().inBattle(item.getCode(), item.getName(), item.getEffectPower())
                 .orElseThrow(() -> new GameRuleException(item.getName() + " needs a calm moment. Use it outside of a fight."));
         if (item.getEffect() == ItemEffect.HEAL && character.getCurrentHp() >= character.stats().maxHp()) {
             throw new GameRuleException("Already at full HP. Save the " + item.getName() + " for later.");

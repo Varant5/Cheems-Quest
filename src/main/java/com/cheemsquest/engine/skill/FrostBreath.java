@@ -14,6 +14,11 @@ public class FrostBreath implements Skill {
     static final double FREEZE_CHANCE = 0.50;
 
     @Override
+    public String code() {
+        return "FROST_BREATH";
+    }
+
+    @Override
     public String name() {
         return "Frost Breath";
     }
@@ -39,10 +44,10 @@ public class FrostBreath implements Skill {
         int dealt = target.takeDamage(damage);
         HitOutcome outcome = crit ? HitOutcome.CRITICAL : HitOutcome.HIT;
         if (!target.isAlive() || rng.nextDouble() >= FREEZE_CHANCE) {
-            return new SkillResult(name(), user, List.of(new Hit(target, dealt, outcome)));
+            return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome)));
         }
         StatusEffect freeze = StatusEffect.stun(1);
         target.afflict(freeze);
-        return new SkillResult(name(), user, List.of(new Hit(target, dealt, outcome, freeze)));
+        return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome, freeze)));
     }
 }

@@ -11,6 +11,11 @@ public class Bonk implements Skill {
     static final double CRIT_CHANCE = 0.10;
 
     @Override
+    public String code() {
+        return "BONK";
+    }
+
+    @Override
     public String name() {
         return "Bonk";
     }
@@ -31,6 +36,6 @@ public class Bonk implements Skill {
 
         int dealt = target.takeDamage(damage);
         HitOutcome outcome = crit ? HitOutcome.CRITICAL : HitOutcome.HIT;
-        return new SkillResult(name(), user, List.of(new Hit(target, dealt, outcome)));
+        return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome)));
     }
 }

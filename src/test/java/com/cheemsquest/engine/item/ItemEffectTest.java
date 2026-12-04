@@ -20,7 +20,7 @@ class ItemEffectTest {
 
     @Test
     void healingItemHealsTheUser() {
-        Skill burger = ItemEffect.HEAL.inBattle("Cheemsburger", 30).orElseThrow();
+        Skill burger = ItemEffect.HEAL.inBattle("CHEEMSBURGER", "Cheemsburger", 30).orElseThrow();
 
         SkillResult result = burger.use(cheems, List.of(cheems), ConstantRandom.NEUTRAL);
 
@@ -33,7 +33,7 @@ class ItemEffectTest {
 
     @Test
     void luckyCharmBlessesTheUser() {
-        Skill dice = ItemEffect.GUARANTEED_CRIT.inBattle("Lucky Dice", 0).orElseThrow();
+        Skill dice = ItemEffect.GUARANTEED_CRIT.inBattle("LUCKY_DICE", "Lucky Dice", 0).orElseThrow();
 
         SkillResult result = dice.use(cheems, List.of(cheems), ConstantRandom.NEUTRAL);
 
@@ -44,6 +44,6 @@ class ItemEffectTest {
 
     @Test
     void permanentUpgradesAreNotForBattle() {
-        assertThat(ItemEffect.PERMANENT_ATTACK.inBattle("Doge Coin", 10)).isEmpty();
+        assertThat(ItemEffect.PERMANENT_ATTACK.inBattle("DOGE_COIN", "Doge Coin", 10)).isEmpty();
     }
 }

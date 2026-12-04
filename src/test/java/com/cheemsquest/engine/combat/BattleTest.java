@@ -164,7 +164,7 @@ class BattleTest {
         Combatant karen = karen(30);
         Battle battle = battle(hurt, karen);
 
-        RoundResult round = battle.act(ItemEffect.HEAL.inBattle("Cheemsburger", 30).orElseThrow());
+        RoundResult round = battle.act(ItemEffect.HEAL.inBattle("CHEEMSBURGER", "Cheemsburger", 30).orElseThrow());
 
         assertThat(round.status()).isEqualTo(BattleStatus.PLAYER_TURN);
         assertThat(round.actions()).extracting(BattleEvent::actor).containsExactly(hurt, karen);
@@ -176,7 +176,7 @@ class BattleTest {
     void luckyCharmMakesTheNextAttackCrit() {
         Combatant karen = karen(30);
         Battle battle = battle(cheems, karen);
-        battle.act(ItemEffect.GUARANTEED_CRIT.inBattle("Lucky Dice", 0).orElseThrow());
+        battle.act(ItemEffect.GUARANTEED_CRIT.inBattle("LUCKY_DICE", "Lucky Dice", 0).orElseThrow());
 
         RoundResult round = battle.act(BONK, karen);
 

@@ -12,6 +12,11 @@ public class Stonks implements Skill {
     static final int GOLD_ON_KILL = 10;
 
     @Override
+    public String code() {
+        return "STONKS";
+    }
+
+    @Override
     public String name() {
         return "Stonks";
     }
@@ -34,6 +39,6 @@ public class Stonks implements Skill {
         int dealt = target.takeDamage(damage);
         int gold = wasAlive && !target.isAlive() ? GOLD_ON_KILL : 0;
         HitOutcome outcome = crit ? HitOutcome.CRITICAL : HitOutcome.HIT;
-        return new SkillResult(name(), user, List.of(new Hit(target, dealt, outcome)), gold);
+        return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome)), gold);
     }
 }

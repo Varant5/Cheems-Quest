@@ -10,7 +10,7 @@ import com.cheemsquest.engine.skill.Targeting;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
-record HealingItem(String name, int power) implements Skill {
+record HealingItem(String code, String name, int power) implements Skill {
 
     @Override
     public Targeting targeting() {
@@ -19,6 +19,6 @@ record HealingItem(String name, int power) implements Skill {
 
     @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
-        return new SkillResult(name, user, List.of(new Hit(user, user.heal(power), HitOutcome.HEAL)));
+        return new SkillResult(this, user, List.of(new Hit(user, user.heal(power), HitOutcome.HEAL)));
     }
 }

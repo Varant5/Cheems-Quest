@@ -68,7 +68,7 @@ public final class BattleNarrator {
                 beats.add(Beat.on(BeatType.DOWN, user, target, 0, name + " is down!"));
             }
         }
-        return beats;
+        return beats.stream().map(beat -> beat.withSkill(result.skill())).toList();
     }
 
     private static String inflicted(String target, StatusEffect effect) {

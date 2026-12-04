@@ -9,10 +9,10 @@ public enum ItemEffect {
     PERMANENT_ATTACK,
     GUARANTEED_CRIT;
 
-    public Optional<Skill> inBattle(String itemName, int power) {
+    public Optional<Skill> inBattle(String itemCode, String itemName, int power) {
         return switch (this) {
-            case HEAL -> Optional.of(new HealingItem(itemName, power));
-            case GUARANTEED_CRIT -> Optional.of(new LuckyCharm(itemName));
+            case HEAL -> Optional.of(new HealingItem(itemCode, itemName, power));
+            case GUARANTEED_CRIT -> Optional.of(new LuckyCharm(itemCode, itemName));
             case PERMANENT_ATTACK -> Optional.empty();
         };
     }
