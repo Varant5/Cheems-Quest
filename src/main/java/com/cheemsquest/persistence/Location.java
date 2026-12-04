@@ -53,6 +53,9 @@ public class Location {
     @MapKeyColumn(name = "direction")
     private Map<Direction, Location> exits = new EnumMap<>(Direction.class);
 
+    @Column(nullable = false)
+    private boolean workbench;
+
     @ElementCollection
     @CollectionTable(name = "exit_gate", joinColumns = @JoinColumn(name = "location_code"))
     @MapKeyEnumerated(EnumType.STRING)
@@ -78,6 +81,10 @@ public class Location {
 
     public Optional<ExitGate> gate(Direction direction) {
         return Optional.ofNullable(gates.get(direction));
+    }
+
+    public boolean hasWorkbench() {
+        return workbench;
     }
 
     public boolean hasShop() {

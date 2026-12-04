@@ -222,6 +222,15 @@ public class GameCharacter {
         return earned;
     }
 
+    public void consume(String itemCode, int quantity) {
+        List<InventorySlot> copies = unequippedCopies(itemCode);
+        if (quantity < 1 || quantity > copies.size()) {
+            throw new IllegalArgumentException("cannot consume " + quantity + " of " + itemCode + ", "
+                    + copies.size() + " unequipped");
+        }
+        inventory.removeAll(copies.subList(copies.size() - quantity, copies.size()));
+    }
+
     public void removeItem(InventorySlot slot) {
         requireOwned(slot);
         inventory.remove(slot);
