@@ -786,6 +786,44 @@ kbd {
     padding: 0 2px 4px;
 }
 
+.item.recipe.ready {
+    border-color: color-mix(in srgb, var(--good) 60%, var(--border));
+}
+
+.ingredients {
+    list-style: none;
+    margin: 6px 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ingredient {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px 3px 4px;
+    border-radius: 6px;
+    border: 1px dashed var(--border);
+    background: var(--bg);
+    font-size: 12px;
+}
+
+.ingredient.enough {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--good) 60%, var(--border));
+}
+
+.ingredient .count {
+    font-weight: 700;
+    color: var(--bad);
+}
+
+.ingredient.enough .count {
+    color: var(--good);
+}
+
 .combat-items {
     display: flex;
     flex-wrap: wrap;

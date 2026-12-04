@@ -41,7 +41,7 @@ const BEAT_DELAYS = {DEFAULT: 420, SKILL: 300, DOWN: 650, PHASE_SHIFT: 1000};
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 const ITEM_FALLBACK_ICONS = {
     WEAPON: "🗡️", HEAD: "🎩", NECK: "📿", BODY: "🧥",
-    HEAL: "🍔", GUARANTEED_CRIT: "🎲", PERMANENT_ATTACK: "🪙"
+    HEAL: "🍔", GUARANTEED_CRIT: "🎲", PERMANENT_ATTACK: "🪙", MATERIAL: "💎"
 };
 const HERO_AVATARS ={regular: "assets/img/hero/cheems.webp", legendary: "assets/img/hero/hero_baseball.webp"};
 const ROOMS = {
@@ -63,6 +63,7 @@ const state = {
     encounter: null,
     target: null,
     shop: null,
+    workbench: null,
     inventory: null,
     skillTree: null,
     dungeons: [],
@@ -529,7 +530,7 @@ function renderHeroAvatar() {
 function itemIcon(item, size = "") {
     const fallback = el("span", {
         className: `item-icon placeholder rarity-border-${item.rarity} ${size}`,
-        textContent: ITEM_FALLBACK_ICONS[item.slot || item.effect] || "❔",
+        textContent: ITEM_FALLBACK_ICONS[item.slot || item.effect || "MATERIAL"] || "❔",
         ariaHidden: "true"
     });
     const image = el("img", {
@@ -571,7 +572,8 @@ function renderLocation() {
     }
     renderEntrance();
     $("#shop-tab").hidden = !location.shop;
-    if (!location.shop && !$("#shop").hidden) {
+    $("#workbench-tab").hidden = !location.workbench;
+    if ((!location.shop && !$("#shop").hidden) || (!location.workbench && !$("#workbench").hidden)) {
         showPanel("inventory");
     }
     renderMap();
@@ -1028,7 +1030,7 @@ function lineTone(line) {
     if (/^Room cleared/.test(line)) return "system";
     if (/LEVEL UP| feels lucky/.test(line)) return "level";
     if (/ heals \d+ HP/.test(line)) return "good";
-    if (/^Loot!| receives | finds \d+ gold/.test(line)) return "loot";
+    if (/^Loot!|^Crafted | receives | finds \d+ gold/.test(line)) return "loot";
     if (/faints|DEFEAT|ENRAGED/.test(line)) return "bad";
     if (/ is poisoned| is stunned| poison damage| can.t move/.test(line)) return line.startsWith(name) ? "hurt" : "hit";
     if (line.replace(/^CRITICAL! /, "").startsWith(`${name} loses`)) return "hurt";
@@ -1280,7 +1282,7 @@ function renderInventory(inventory) {
         gold: inventory.gold
     });
     renderCharacter();
-    const order = (item) => (item.slot ? SLOT_ORDER.indexOf(item.slot) : SLOT_ORDER.length);
+    const order = (item) => (item.slot ? SLOT_ORDER.indexOf(item.slot) : SLOT_ORDER.length + (item.effect ? 0 : 1));
     const items = [...inventory.items].sort((a, b) => (b.equipped - a.equipped) || (order(a) - order(b)));
     const fighting = Boolean(state.encounter);
     const button = (className, textContent, onclick) =>
@@ -1294,7 +1296,9 @@ function renderInventory(inventory) {
             el("span", {className: "actions"},
                 item.effect
                     ? button("primary", "Use", () => useItem(item))
-                    : button(item.equipped ? "secondary" : "primary", item.equipped ? "Unequip" : "Equip", () => toggleItem(item)),
+                    : item.slot
+                        ? button(item.equipped ? "secondary" : "primary", item.equipped ? "Unequip" : "Equip", () => toggleItem(item))
+                        : null,
                 item.equipped ? null : button("secondary", "Sell", () => sellItem(item, 1)),
                 item.quantity > 1 ? button("secondary", "Sell all", () => sellItem(item, item.quantity)) : null)),
         el("p", {textContent: item.description}),
@@ -1302,6 +1306,9 @@ function renderInventory(inventory) {
     renderCombatItems();
     if (state.shop && !$("#shop").hidden) {
         renderShop(state.shop);
+    }
+    if (state.workbench && !$("#workbench").hidden) {
+        renderWorkbench(state.workbench);
     }
 }
 
@@ -1366,8 +1373,12 @@ function showPanel(panel) {
     $("#inventory").hidden = panel !== "inventory";
     $("#quests").hidden = panel !== "quests";
     $("#shop").hidden = panel !== "shop";
+    $("#workbench").hidden = panel !== "workbench";
     if (panel === "shop") {
         guarded(async () => renderShop(await api("GET", `/characters/${state.character.id}/shop`)));
+    }
+    if (panel === "workbench") {
+        guarded(async () => renderWorkbench(await api("GET", `/characters/${state.character.id}/workbench`)));
     }
 }
 
@@ -1381,9 +1392,12 @@ function effectText(item) {
 }
 
 function itemMeta(item) {
-    return item.effect
-        ? `CONSUMABLE · ${item.rarity} · ${effectText(item)}`
-        : `${item.slot} · ${item.rarity} · ${bonusText(item.bonus)}`;
+    if (item.effect) {
+        return `CONSUMABLE · ${item.rarity} · ${effectText(item)}`;
+    }
+    return item.slot
+        ? `${item.slot} · ${item.rarity} · ${bonusText(item.bonus)}`
+        : `MATERIAL · ${item.rarity} · for the workbench`;
 }
 
 function renderShop(shop) {
@@ -1415,6 +1429,56 @@ async function buyItem(offer) {
         const inventory = await api("POST", `/characters/${state.character.id}/shop/buy`, {code: offer.code, quantity: 1});
         renderInventory(inventory);
         log(`${state.character.name} buys ${offer.name} for ${offer.price} gold.`, "loot");
+    });
+}
+
+function ownedCopies(code) {
+    const items = state.inventory ? state.inventory.items : [];
+    return items.filter((item) => item.code === code && !item.equipped).reduce((sum, item) => sum + item.quantity, 0);
+}
+
+function renderWorkbench(workbench) {
+    state.workbench = workbench;
+    const fighting = Boolean(state.encounter);
+    $("#workbench").replaceChildren(
+        el("li", {className: "shop-header muted small", textContent: `${workbench.location} workbench. Much craft. Worn items stay on.`}),
+        ...workbench.recipes.map((recipe) => {
+            const ingredients = recipe.ingredients.map((ingredient) => ({...ingredient, owned: ownedCopies(ingredient.code)}));
+            const craftable = Math.min(...ingredients.map((ingredient) => Math.floor(ingredient.owned / ingredient.required)));
+            return el("li", {className: `item recipe${craftable > 0 ? " ready" : ""}`},
+                el("div", {className: "row"},
+                    el("span", {className: "item-title"},
+                        itemIcon(recipe),
+                        el("span", {className: `name rarity-${recipe.rarity}`, textContent: recipe.name})),
+                    el("span", {className: "actions"},
+                        craftable > 1 ? el("span", {className: "quantity", textContent: `×${craftable}`}) : null,
+                        el("button", {
+                            type: "button",
+                            className: "primary",
+                            textContent: "Craft",
+                            disabled: fighting || craftable === 0,
+                            title: craftable === 0 ? "Not enough materials" : "",
+                            onclick: () => craftItem(recipe)
+                        }))),
+                el("p", {textContent: recipe.description}),
+                el("ul", {className: "ingredients"}, ...ingredients.map((ingredient) =>
+                    el("li", {className: `ingredient${ingredient.owned >= ingredient.required ? " enough" : ""}`},
+                        itemIcon(ingredient, "small"),
+                        el("span", {className: `rarity-${ingredient.rarity}`, textContent: ingredient.name}),
+                        el("span", {
+                            className: "count",
+                            textContent: `${Math.min(ingredient.owned, ingredient.required)}/${ingredient.required}`
+                        })))),
+                el("div", {className: "meta", textContent: itemMeta(recipe)}));
+        }));
+}
+
+async function craftItem(recipe) {
+    await guarded(async () => {
+        const result = await api("POST", `/characters/${state.character.id}/workbench/craft`, {code: recipe.code, quantity: 1});
+        result.log.forEach((line) => log(line));
+        state.workbench = result.workbench;
+        await refreshGame();
     });
 }
 
