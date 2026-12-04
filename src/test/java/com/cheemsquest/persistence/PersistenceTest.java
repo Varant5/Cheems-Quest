@@ -15,6 +15,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
+import java.util.EnumSet;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
@@ -78,6 +82,22 @@ class PersistenceTest {
             assertThat(location.getHotspots().keySet())
                     .as("hotspots of %s", location.getCode())
                     .isEqualTo(location.getExits().keySet());
+        }
+    }
+
+    @Test
+    void sceneFeaturesMatchWhatTheLocationOffers() {
+        Set<String> entrances = dungeons.findAll().stream()
+                .map(dungeon -> dungeon.getEntrance().getCode())
+                .collect(Collectors.toSet());
+        for (Location location : locations.findAll()) {
+            Set<SceneFeature> expected = EnumSet.noneOf(SceneFeature.class);
+            if (location.hasShop()) expected.add(SceneFeature.SHOP);
+            if (location.hasWorkbench()) expected.add(SceneFeature.WORKBENCH);
+            if (entrances.contains(location.getCode())) expected.add(SceneFeature.DUNGEON);
+            assertThat(location.getFeatures().keySet())
+                    .as("scene features of %s", location.getCode())
+                    .isEqualTo(expected);
         }
     }
 

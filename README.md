@@ -33,6 +33,7 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 - **Quests** to defeat enemies, visit places, find items or clear a dungeon, with EXP or item rewards and follow-up quests that unlock in a chain.
 - **Accounts** with JWT authentication. Players can only touch their own characters.
 - **Browser client**: a single static page in plain HTML, CSS and JavaScript, served by Spring Boot itself.
+  Every location is a pixel-art scene with clickable signposts for exits, and fights play out on the scene itself.
 - **OpenAPI docs** with Swagger UI.
 
 ## Quick start
@@ -43,9 +44,9 @@ Requirements: Docker.
 docker compose up --build
 ```
 
-Open <http://localhost:8080>, register and play in the browser. Move by clicking the map, with the compass or `WASD` / arrow keys,
+Open <http://localhost:8080>, register and play in the browser. Move by clicking the signposts on the scene or with `WASD` / arrow keys,
 fight with learned skills on `1`-`5`, use a Cheemsburger or Lucky Dice mid-fight with `6`+, click an enemy to target it.
-Open the skill tree with `K` to spend skill points, and buy consumables in the doghouse shop.
+Open the skill tree with `K` and the world map with `M`. Click the stall or the anvil in the doghouse to shop and craft.
 
 Prefer raw HTTP? Swagger UI lives at <http://localhost:8080/swagger-ui.html>: register, click **Authorize**,
 paste the token and call the endpoints directly.

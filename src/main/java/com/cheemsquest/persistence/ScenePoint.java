@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 @Embeddable
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class ExitHotspot {
+public class ScenePoint {
 
     @Column(nullable = false, precision = 5, scale = 2)
     private BigDecimal x;

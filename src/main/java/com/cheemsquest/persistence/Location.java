@@ -66,7 +66,13 @@ public class Location {
     @CollectionTable(name = "exit_hotspot", joinColumns = @JoinColumn(name = "location_code"))
     @MapKeyEnumerated(EnumType.STRING)
     @MapKeyColumn(name = "direction")
-    private Map<Direction, ExitHotspot> hotspots = new EnumMap<>(Direction.class);
+    private Map<Direction, ScenePoint> hotspots = new EnumMap<>(Direction.class);
+
+    @ElementCollection
+    @CollectionTable(name = "scene_feature", joinColumns = @JoinColumn(name = "location_code"))
+    @MapKeyEnumerated(EnumType.STRING)
+    @MapKeyColumn(name = "feature")
+    private Map<SceneFeature, ScenePoint> features = new EnumMap<>(SceneFeature.class);
 
     @ElementCollection
     @CollectionTable(name = "location_spawn", joinColumns = @JoinColumn(name = "location_code"))
@@ -85,7 +91,7 @@ public class Location {
         return Optional.ofNullable(exits.get(direction));
     }
 
-    public Optional<ExitHotspot> hotspot(Direction direction) {
+    public Optional<ScenePoint> hotspot(Direction direction) {
         return Optional.ofNullable(hotspots.get(direction));
     }
 

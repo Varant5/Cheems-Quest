@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 public record LocationView(String code, String name, String description, List<LocationExitView> exits,
-                           boolean shop, boolean workbench) {
+                           List<SceneFeatureView> features, boolean shop, boolean workbench) {
 
     static LocationView of(GameCharacter character, Set<String> completedQuestCodes) {
         Location location = character.getLocation();
@@ -25,10 +25,14 @@ public record LocationView(String code, String name, String description, List<Lo
                     return new LocationExitView(exit.getKey(), discovered ? target.getCode() : null,
                             discovered ? target.getName() : GameRules.UNKNOWN_LOCATION_NAME, discovered,
                             requirements,
-                            location.hotspot(exit.getKey()).map(LocationExitView.Position::from).orElse(null));
+                            location.hotspot(exit.getKey()).map(ScenePosition::from).orElse(null));
                 })
                 .toList();
+        List<SceneFeatureView> features = location.getFeatures().entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .map(feature -> new SceneFeatureView(feature.getKey(), ScenePosition.from(feature.getValue())))
+                .toList();
         return new LocationView(location.getCode(), location.getName(), location.getDescription(), exits,
-                location.hasShop(), location.hasWorkbench());
+                features, location.hasShop(), location.hasWorkbench());
     }
 }

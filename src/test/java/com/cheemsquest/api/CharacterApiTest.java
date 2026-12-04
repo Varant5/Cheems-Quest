@@ -61,7 +61,9 @@ class CharacterApiTest {
                 .andExpect(jsonPath("$.location.code").value("CHEEMS_DOGHOUSE"))
                 .andExpect(jsonPath("$.location.exits[*].direction", contains("NORTH", "EAST")))
                 .andExpect(jsonPath("$.location.exits[0].position.x").value(50.0))
-                .andExpect(jsonPath("$.location.exits[0].position.y").value(32.0));
+                .andExpect(jsonPath("$.location.exits[0].position.y").value(32.0))
+                .andExpect(jsonPath("$.location.features[*].feature", contains("SHOP", "WORKBENCH")))
+                .andExpect(jsonPath("$.location.features[0].position.x").value(18.0));
     }
 
     @Test

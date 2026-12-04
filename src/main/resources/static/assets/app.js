@@ -78,6 +78,7 @@ const state = {
     skillTree: null,
     dungeons: [],
     run: null,
+    sceneCode: null,
     busy: false
 };
 
@@ -609,7 +610,55 @@ function renderScene() {
     $("#scene").classList.toggle("fighting", Boolean(state.encounter));
     $("#stage").hidden = !state.encounter;
     $("#scene").classList.toggle("blocked", blocked);
-    $("#scene-exits").replaceChildren(...location.exits.map((exit) => exitHotspot(exit, blocked)));
+    $("#scene").classList.toggle("in-run", Boolean(state.run));
+    if (state.sceneCode && state.sceneCode !== location.code) {
+        replay($("#scene"), "entering");
+    }
+    state.sceneCode = location.code;
+    $("#scene-exits").replaceChildren(
+        ...location.features.map((feature) => featureSpot(feature, blocked)),
+        ...location.exits.map((exit) => exitHotspot(exit, blocked)));
+}
+
+function featureSpot(feature, blocked) {
+    const dungeon = dungeonHere();
+    const kinds = {
+        SHOP: {icon: "🏪", label: "Shop", title: "Browse the shop", open: () => focusPanel("shop")},
+        WORKBENCH: {icon: "🔨", label: "Workbench", title: "Craft at the workbench", open: () => focusPanel("workbench")},
+        DUNGEON: {icon: "⛏", label: dungeon ? dungeon.name : "Mineshaft", title: "Climb down the mineshaft", open: focusEntrance}
+    };
+    const kind = kinds[feature.feature];
+    const button = el("button", {
+            type: "button",
+            className: `feature feature-${feature.feature.toLowerCase()}`,
+            title: kind.title,
+            disabled: blocked,
+            onclick: kind.open
+        },
+        el("span", {className: "feature-icon", textContent: kind.icon, ariaHidden: "true"}),
+        el("span", {className: "feature-name", textContent: kind.label}));
+    button.setAttribute("aria-label", `${kind.label}: ${kind.title}`);
+    button.style.left = `${feature.position.x}%`;
+    button.style.top = `${feature.position.y}%`;
+    return button;
+}
+
+function focusPanel(panel) {
+    showPanel(panel);
+    const card = $(`#${panel}`).closest(".card");
+    card.scrollIntoView({behavior: REDUCED_MOTION.matches ? "auto" : "smooth", block: "nearest"});
+    replay(card, "spotlight");
+}
+
+function focusEntrance() {
+    const card = $("#entrance-card");
+    if (card.hidden) {
+        return;
+    }
+    card.scrollIntoView({behavior: REDUCED_MOTION.matches ? "auto" : "smooth", block: "nearest"});
+    replay(card, "spotlight");
+    const submit = $("#entrance-submit");
+    (submit.disabled ? $("#entrance-seed") : submit).focus({preventScroll: true});
 }
 
 function sceneHue(code) {
@@ -1172,7 +1221,13 @@ function replay(element, className) {
     element.classList.remove(className);
     void element.offsetWidth;
     element.classList.add(className);
-    element.addEventListener("animationend", () => element.classList.remove(className), {once: true});
+    const done = (event) => {
+        if (event.target === element) {
+            element.classList.remove(className);
+            element.removeEventListener("animationend", done);
+        }
+    };
+    element.addEventListener("animationend", done);
 }
 
 function animateAvatar(position, className) {
