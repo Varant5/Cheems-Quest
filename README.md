@@ -29,6 +29,7 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 - **Items and equipment** in four slots, with rarities from COMMON to LEGENDARY.
 - **Weighted loot tables** with a drop chance per enemy, plus gold drops.
 - **Gold economy**: sell loot, buy Cheemsburgers, Lucky Dice and Doge Coins in the doghouse shop.
+- **Crafting** at the doghouse workbench: turn sticks, fur, mine crystals and a boss pendant into better gear, up to a legendary necklace.
 - **Quests** to defeat enemies, visit places, find items or clear a dungeon, with EXP or item rewards and follow-up quests that unlock in a chain.
 - **Accounts** with JWT authentication. Players can only touch their own characters.
 - **Browser client**: a single static page in plain HTML, CSS and JavaScript, served by Spring Boot itself.
@@ -110,6 +111,8 @@ curl -s -X POST localhost:8080/api/characters/$ID/encounter/action \
 | POST | `/api/characters/{id}/inventory/sell` | Sell unequipped copies of an item for gold |
 | GET | `/api/characters/{id}/shop` | Offers of the shop in the current location |
 | POST | `/api/characters/{id}/shop/buy` | Buy items for gold |
+| GET | `/api/characters/{id}/workbench` | Recipes with owned ingredients and how many can be crafted |
+| POST | `/api/characters/{id}/workbench/craft` | Craft items from unequipped ingredients |
 | GET | `/api/characters/{id}/quests` | Quest log |
 | POST | `/api/characters/{id}/quests/{code}/accept` | Accept a quest |
 | GET | `/api/dungeons` | Dungeons with their entrance and required level |
@@ -255,6 +258,22 @@ stateDiagram-v2
     ABANDONED --> [*]
     FAILED --> [*]
 ```
+
+## Crafting
+
+The workbench in Cheems' Doghouse turns loot into better loot. Recipes take only **unequipped** copies, so the stick
+in Cheems' paw is safe. Crafted items count for item quests just like found ones.
+
+| Result | Ingredients | Bonus |
+|---|---|---|
+| Spiky Stick (RARE weapon) | Very Stick + Spiky Collar | +4 ATK, +1 DEF |
+| Fluffy Stick (RARE weapon) | 3× Doge Fur + Very Stick | +10 HP, +3 ATK |
+| Such Wow Necklace (LEGENDARY neck) | Red + Blue + Green Crystal + Golden Pendant | +20 HP, +5 ATK, +3 DEF |
+
+Materials cannot be worn or used, only crafted with or sold. Doge Fur drops from Lil Doges and Soggy Shibes.
+Crystals come from the Bonk Mines: treasure rooms and a 25% chance after every enemy beaten underground.
+The Golden Pendant is in the Gold Digger Doge's hoard (50%). Materials found in the mines go into the bag like
+any other loot.
 
 ## Skill tree
 
