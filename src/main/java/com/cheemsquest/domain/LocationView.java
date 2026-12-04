@@ -24,7 +24,8 @@ public record LocationView(String code, String name, String description, List<Lo
                             .orElse(List.of());
                     return new LocationExitView(exit.getKey(), discovered ? target.getCode() : null,
                             discovered ? target.getName() : GameRules.UNKNOWN_LOCATION_NAME, discovered,
-                            requirements);
+                            requirements,
+                            location.hotspot(exit.getKey()).map(LocationExitView.Position::from).orElse(null));
                 })
                 .toList();
         return new LocationView(location.getCode(), location.getName(), location.getDescription(), exits,

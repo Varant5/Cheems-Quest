@@ -73,6 +73,15 @@ class PersistenceTest {
     }
 
     @Test
+    void everyExitHasASceneHotspot() {
+        for (Location location : locations.findAll()) {
+            assertThat(location.getHotspots().keySet())
+                    .as("hotspots of %s", location.getCode())
+                    .isEqualTo(location.getExits().keySet());
+        }
+    }
+
+    @Test
     void locationSpawnsReferenceEnemiesWithWeights() {
         Location basement = locations.findById("KARENS_BASEMENT").orElseThrow();
 

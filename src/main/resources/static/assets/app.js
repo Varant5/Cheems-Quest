@@ -46,6 +46,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const PLAYER = -1;
 const BEAT_DELAYS = {DEFAULT: 420, SKILL: 300, DOWN: 650, PHASE_SHIFT: 1000};
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
+const SCENE_DEBUG = new URLSearchParams(window.location.search).get("debug") === "scene";
 const ITEM_FALLBACK_ICONS = {
     WEAPON: "🗡️", HEAD: "🎩", NECK: "📿", BODY: "🧥",
     HEAL: "🍔", GUARANTEED_CRIT: "🎲", PERMANENT_ATTACK: "🪙", MATERIAL: "💎"
@@ -609,6 +610,7 @@ function sceneHue(code) {
 
 function exitHotspot(exit, blocked) {
     const spot = EXIT_SPOTS[exit.direction];
+    const {x, y} = exit.position || spot;
     const locked = exit.requirements.length > 0;
     const classes = ["exit", `exit-${exit.direction.toLowerCase()}`];
     if (locked) classes.push("locked");
@@ -622,10 +624,22 @@ function exitHotspot(exit, blocked) {
         el("span", {className: "exit-name", textContent: exit.name}),
         locked ? el("span", {className: "exit-lock", textContent: "🔒"}) : null);
     button.setAttribute("aria-label", title);
-    button.style.left = `${spot.x}%`;
-    button.style.top = `${spot.y}%`;
+    button.style.left = `${x}%`;
+    button.style.top = `${y}%`;
     button.addEventListener("click", () => move(exit.direction));
     return button;
+}
+
+function pickScenePoint(event) {
+    if (event.target !== event.currentTarget && event.target.id !== "scene-exits") {
+        return;
+    }
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = Math.round(((event.clientX - box.left) / box.width) * 100);
+    const y = Math.round(((event.clientY - box.top) / box.height) * 100);
+    const row = `('${state.character.location.code}', '?', ${x}, ${y})`;
+    log(`Scene point ${row}`, "system");
+    navigator.clipboard?.writeText(row).catch(() => {});
 }
 
 function dungeonHere() {
@@ -1680,6 +1694,10 @@ async function init() {
         tab.addEventListener("click", () => showPanel(tab.dataset.panel));
     }
     $("#full-map-button").addEventListener("click", openFullMap);
+    if (SCENE_DEBUG) {
+        $("#scene").classList.add("debug");
+        $("#scene").addEventListener("click", pickScenePoint);
+    }
     $("#entrance-form").addEventListener("submit", startDungeon);
     $("#dungeon-leave").addEventListener("click", leaveDungeon);
     $("#dungeon-seed").addEventListener("click", copySeed);

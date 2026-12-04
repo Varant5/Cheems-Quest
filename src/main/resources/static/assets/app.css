@@ -1845,3 +1845,7 @@ main:has(> #game:not([hidden])) {
 :where(#game) .log {
     height: 240px;
 }
+
+.scene.debug {
+    cursor: crosshair;
+}
