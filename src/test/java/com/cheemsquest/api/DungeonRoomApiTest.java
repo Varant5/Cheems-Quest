@@ -29,6 +29,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.LongStream;
@@ -143,6 +144,32 @@ class DungeonRoomApiTest {
             String state = JsonPath.read(run, "$.layers[1][" + next.column() + "].state");
             assertThat(state).isEqualTo("AVAILABLE");
         }
+    }
+
+    @Test
+    void dungeonFightsCanDropCrystalsIntoTheBag() throws Exception {
+        startRun(seedWhere(layout -> layout.entrances().getFirst().enemies().size() == 1));
+        enterRoom("0-0");
+        setEnemyHp(1);
+        rng.set(0.2);
+
+        bonk()
+                .andExpect(jsonPath("$.status").value("VICTORY"))
+                .andExpect(jsonPath("$.log", hasItem(startsWith("Something glitters in the rubble: "))));
+
+        List<String> bag = JsonPath.read(mvc.perform(get("/api/characters/{id}/dungeon", id))
+                .andReturn().getResponse().getContentAsString(), "$.bag.items[*].code");
+        assertThat(bag).containsAnyOf("RED_CRYSTAL", "BLUE_CRYSTAL", "GREEN_CRYSTAL");
+    }
+
+    @Test
+    void crystalsStayInTheTunnelsWithoutLuck() throws Exception {
+        startRun(seedWhere(layout -> layout.entrances().getFirst().enemies().size() == 1));
+        clearEntrance();
+
+        List<String> bag = JsonPath.read(mvc.perform(get("/api/characters/{id}/dungeon", id))
+                .andReturn().getResponse().getContentAsString(), "$.bag.items[*].code");
+        assertThat(bag).isEmpty();
     }
 
     @Test

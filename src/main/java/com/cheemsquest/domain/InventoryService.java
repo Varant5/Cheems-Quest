@@ -31,6 +31,7 @@ public class InventoryService {
     public InventoryView equip(UUID characterId, UUID slotId) {
         GameCharacter character = loadOutsideOfFight(characterId, OUTFIT_MID_FIGHT);
         InventorySlot slot = slot(character, slotId);
+        requireNotMaterial(slot.getItem());
         if (!slot.getItem().isEquipment()) {
             throw new GameRuleException("Cannot wear " + slot.getItem().getName() + ". Try using it instead.");
         }
@@ -43,6 +44,7 @@ public class InventoryService {
         GameCharacter character = loadOutsideOfFight(characterId, ITEM_MID_FIGHT);
         InventorySlot slot = slot(character, slotId);
         Item item = slot.getItem();
+        requireNotMaterial(item);
         if (!item.isConsumable()) {
             throw new GameRuleException(item.getName() + " is not something you can use. Try equipping it.");
         }
@@ -78,6 +80,12 @@ public class InventoryService {
         }
         character.sell(itemCode, quantity);
         return InventoryView.from(character);
+    }
+
+    private static void requireNotMaterial(Item item) {
+        if (item.isMaterial()) {
+            throw new GameRuleException(item.getName() + " is a crafting material. Take it to a workbench.");
+        }
     }
 
     private GameCharacter loadOutsideOfFight(UUID characterId, String message) {

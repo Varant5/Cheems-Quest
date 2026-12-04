@@ -4,6 +4,7 @@ import com.cheemsquest.engine.dungeon.DungeonBlueprint;
 import com.cheemsquest.engine.dungeon.RoomType;
 import com.cheemsquest.engine.dungeon.Treasure;
 import com.cheemsquest.engine.loot.GoldDrop;
+import com.cheemsquest.engine.loot.LootTable;
 import com.cheemsquest.engine.random.WeightedTable;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -16,6 +17,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.MapKeyEnumerated;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -85,6 +87,14 @@ public class Dungeon {
     @CollectionTable(name = "dungeon_treasure", joinColumns = @JoinColumn(name = "dungeon_code"))
     private List<LootEntry> treasure = new ArrayList<>();
 
+    @Column(name = "material_chance", nullable = false)
+    private double materialChance;
+
+    @ElementCollection
+    @CollectionTable(name = "dungeon_material", joinColumns = @JoinColumn(name = "dungeon_code"))
+    @OrderBy("weight DESC")
+    private List<LootEntry> materials = new ArrayList<>();
+
     @Column(name = "clear_exp", nullable = false)
     private int clearExp;
 
@@ -94,6 +104,15 @@ public class Dungeon {
 
     public Optional<Item> clearItem() {
         return Optional.ofNullable(clearItem);
+    }
+
+    public LootTable<Item> materialDrops() {
+        if (materials.isEmpty()) {
+            return LootTable.empty();
+        }
+        WeightedTable.Builder<Item> drops = WeightedTable.builder();
+        materials.forEach(entry -> drops.add(entry.getItem(), entry.getWeight()));
+        return LootTable.of(materialChance, drops.build());
     }
 
     public Treasure rollTreasure(long seed) {

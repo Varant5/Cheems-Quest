@@ -98,6 +98,10 @@ public class Item {
         return effect != null;
     }
 
+    public boolean isMaterial() {
+        return slot == null && effect == null;
+    }
+
     public Optional<Integer> buyPrice() {
         return Optional.ofNullable(buyPrice);
     }

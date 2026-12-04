@@ -167,6 +167,23 @@ class InventoryApiTest {
     }
 
     @Test
+    void materialsCanOnlyBeCraftedWithOrSold() throws Exception {
+        give("DOGE_FUR", 1);
+        String body = mvc.perform(get("/api/characters/{id}/inventory", id)).andReturn().getResponse().getContentAsString();
+        String furId = JsonPath.read(body, "$.items[1].id");
+
+        mvc.perform(post("/api/characters/{id}/inventory/{item}/equip", id, furId))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Doge Fur is a crafting material. Take it to a workbench."));
+        mvc.perform(post("/api/characters/{id}/inventory/{item}/use", id, furId))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Doge Fur is a crafting material. Take it to a workbench."));
+        sell("DOGE_FUR", 1)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gold").value(3));
+    }
+
+    @Test
     void cannotSellEquippedItem() throws Exception {
         sell("VERY_STICK", 1)
                 .andExpect(status().isConflict())
