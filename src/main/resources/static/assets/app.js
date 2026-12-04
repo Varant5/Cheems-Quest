@@ -45,6 +45,7 @@ const MAP_CELL = {width: 96, height: 50, gapX: 26, gapY: 22, padding: 16};
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PLAYER = -1;
 const BEAT_DELAYS = {DEFAULT: 420, SKILL: 300, DOWN: 650, PHASE_SHIFT: 1000};
+const FX_TARGET_BEATS = new Set(["HIT", "CRITICAL", "MISS", "STATUS"]);
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 const SCENE_DEBUG = new URLSearchParams(window.location.search).get("debug") === "scene";
 const ITEM_FALLBACK_ICONS = {
@@ -1266,15 +1267,200 @@ function changeHp(hp, position, delta) {
     showHp(position, value);
 }
 
-function playBeat(event, hp, result) {
+function beatTargets(events, index) {
+    const {skill, actor} = events[index];
+    const targets = [];
+    for (const next of events.slice(index + 1)) {
+        if (next.type === "SKILL" || next.skill !== skill || next.actor !== actor) {
+            break;
+        }
+        if (FX_TARGET_BEATS.has(next.type) && !targets.includes(next.target)) {
+            targets.push(next.target);
+        }
+    }
+    return targets;
+}
+
+function fxPoint(position) {
+    const avatar = fighter(position)?.querySelector(".avatar");
+    if (!avatar) {
+        return null;
+    }
+    const box = avatar.getBoundingClientRect();
+    const layer = $("#stage-fx").getBoundingClientRect();
+    return {x: box.left + box.width / 2 - layer.left, y: box.top + box.height / 2 - layer.top, size: box.width};
+}
+
+function spawnFx(image, fallback, at, size, keyframes, options) {
+    const node = el("div", {className: "fx"});
+    const picture = el("img", {src: `assets/img/${image}.webp`, alt: ""});
+    picture.onerror = () => picture.replaceWith(el("span", {className: "fx-emoji", textContent: fallback}));
+    node.append(picture);
+    Object.assign(node.style, {left: `${at.x}px`, top: `${at.y}px`, width: `${size}px`, height: `${size}px`,
+        fontSize: `${Math.round(size * 0.7)}px`});
+    $("#stage-fx").append(node);
+    const animation = node.animate(keyframes, {fill: "forwards", easing: "ease-out", ...options});
+    animation.finished.then(() => node.remove(), () => node.remove());
+    return node;
+}
+
+function dash(actor, target, ratio) {
+    const avatar = fighter(actor)?.querySelector(".avatar");
+    const from = fxPoint(actor);
+    const to = fxPoint(target);
+    if (!avatar || !from || !to) {
+        animateAvatar(actor, "lunge");
+        return;
+    }
+    const step = `translate(${(to.x - from.x) * ratio}px, ${(to.y - from.y) * ratio}px)`;
+    avatar.animate([{transform: "none"}, {transform: step, offset: 0.45}, {transform: "none"}],
+        {duration: 340, easing: "ease-in-out"});
+}
+
+function equippedWeapon() {
+    const items = state.inventory ? state.inventory.items : [];
+    return items.find((item) => item.equipped && item.slot === "WEAPON");
+}
+
+function swingWeapon(actor, at) {
+    const weapon = actor === PLAYER ? equippedWeapon() : null;
+    const image = weapon ? `items/${weapon.code.toLowerCase()}` : "effects/bonk";
+    const size = at.size * 0.75;
+    const node = spawnFx(image, "🏏", {x: at.x - at.size * 0.3, y: at.y - at.size * 0.35}, size, [
+        {transform: "rotate(-95deg) scale(0.8)", opacity: 0},
+        {transform: "rotate(-70deg) scale(1)", opacity: 1, offset: 0.2},
+        {transform: "rotate(35deg) scale(1.05)", opacity: 1, offset: 0.75},
+        {transform: "rotate(35deg) scale(1.05)", opacity: 0}
+    ], {duration: 360, easing: "cubic-bezier(0.5, 0, 0.75, 0)"});
+    node.style.transformOrigin = "20% 80%";
+}
+
+function flyFx(image, fallback, from, to, {arc = 0, spin = 0, grow = 1, duration = 320} = {}) {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    spawnFx(image, fallback, from, from.size * 0.55, [
+        {transform: "translate(0, 0) rotate(0) scale(0.6)", opacity: 0},
+        {transform: `translate(${dx / 2}px, ${dy / 2 - arc}px) rotate(${spin / 2}deg) scale(${(0.6 + grow) / 2})`, opacity: 1, offset: 0.5},
+        {transform: `translate(${dx}px, ${dy}px) rotate(${spin}deg) scale(${grow})`, opacity: 1, offset: 0.9},
+        {transform: `translate(${dx}px, ${dy}px) rotate(${spin}deg) scale(${grow})`, opacity: 0}
+    ], {duration, easing: "linear"});
+}
+
+function popFx(image, fallback, at, keyframes, duration) {
+    spawnFx(image, fallback, at, at.size * 0.7, keyframes, {duration});
+}
+
+function playSkillFx(event, targets) {
+    const {skill, actor} = event;
+    const from = fxPoint(actor);
+    const points = targets.map(fxPoint).filter(Boolean);
+    const to = points[0];
+    if (REDUCED_MOTION.matches || !from) {
+        animateAvatar(actor, "lunge");
+        return;
+    }
+    switch (skill) {
+        case "BONK":
+        case "STUNNING_RESPECT":
+        case "STONKS":
+            if (!to) break;
+            dash(actor, targets[0], 0.35);
+            swingWeapon(actor, to);
+            if (skill === "STUNNING_RESPECT") {
+                popFx("effects/stunning_respect", "💫", {x: to.x, y: to.y - to.size * 0.55, size: to.size}, [
+                    {transform: "translateY(-30px) scale(0.6)", opacity: 0},
+                    {transform: "translateY(0) scale(1)", opacity: 1, offset: 0.5},
+                    {transform: "translateY(-4px) rotate(20deg) scale(1)", opacity: 0}
+                ], 700);
+            }
+            if (skill === "STONKS") {
+                popFx("effects/stonks", "📈", {x: to.x + to.size * 0.25, y: to.y - to.size * 0.4, size: to.size}, [
+                    {transform: "translateY(10px) scale(0.6)", opacity: 0},
+                    {transform: "translateY(-10px) scale(1)", opacity: 1, offset: 0.4},
+                    {transform: "translateY(-40px) scale(1)", opacity: 0}
+                ], 800);
+            }
+            return;
+        case "BITE":
+            if (!to) break;
+            dash(actor, targets[0], 0.35);
+            popFx("effects/bite", "🦷", to, [
+                {transform: "scale(1.5)", opacity: 0},
+                {transform: "scale(1)", opacity: 1, offset: 0.5},
+                {transform: "scale(1.05, 0.45)", opacity: 1, offset: 0.8},
+                {transform: "scale(1.05, 0.45)", opacity: 0}
+            ], 360);
+            return;
+        case "BONKING_SPIN": {
+            if (!points.length) break;
+            animateAvatar(actor, "wobble");
+            const path = [from, ...points];
+            spawnFx("effects/bonking_spin", "🌀", from, from.size * 0.8, path.map((point, step) => ({
+                transform: `translate(${point.x - from.x}px, ${point.y - from.y}px) rotate(${step * 360}deg)`,
+                opacity: step === 0 ? 0 : 1
+            })).concat([{transform: `translate(${path.at(-1).x - from.x}px, ${path.at(-1).y - from.y}px) rotate(${path.length * 360}deg)`, opacity: 0}]),
+            {duration: 220 + 160 * points.length, easing: "linear"});
+            return;
+        }
+        case "TOXIC_DROOL":
+            if (!to) break;
+            animateAvatar(actor, "lunge");
+            flyFx("effects/toxic_drool", "🟢", from, to, {arc: from.size * 0.6, spin: 200});
+            return;
+        case "FROST_BREATH":
+            if (!to) break;
+            animateAvatar(actor, "lunge");
+            flyFx("effects/frost_breath", "❄️", from, to, {grow: 1.5, duration: 300});
+            return;
+        case "HEADBUTT":
+            if (!to) break;
+            dash(actor, targets[0], 0.6);
+            popFx("effects/headbutt", "💨", {x: from.x + (from.x < to.x ? -1 : 1) * from.size * 0.4, y: from.y, size: from.size}, [
+                {transform: "scale(0.6)", opacity: 0},
+                {transform: "scale(1)", opacity: 0.9, offset: 0.3},
+                {transform: "scale(1.2)", opacity: 0}
+            ], 380);
+            return;
+        default:
+            if (actor === PLAYER && skill) {
+                animateAvatar(actor, "lunge");
+                popFx(`items/${skill.toLowerCase()}`, "✨", {x: from.x, y: from.y - from.size * 0.55, size: from.size}, [
+                    {transform: "translateY(10px) scale(0.6)", opacity: 0},
+                    {transform: "translateY(-6px) scale(1)", opacity: 1, offset: 0.35},
+                    {transform: "translateY(-30px) scale(1)", opacity: 0}
+                ], 700);
+                return;
+            }
+    }
+    animateAvatar(actor, "lunge");
+}
+
+function playImpact(target, critical) {
+    const at = fxPoint(target);
+    if (!at || REDUCED_MOTION.matches) {
+        return;
+    }
+    const size = at.size * (critical ? 1.1 : 0.75);
+    spawnFx(critical ? "effects/crit" : "effects/impact", "💥", at, size, [
+        {transform: "scale(0.3) rotate(-15deg)", opacity: 1},
+        {transform: "scale(1.15) rotate(0deg)", opacity: 1, offset: 0.4},
+        {transform: "scale(1.3) rotate(10deg)", opacity: 0}
+    ], {duration: critical ? 420 : 300});
+    if (critical) {
+        replay($("#scene"), "quake");
+    }
+}
+
+function playBeat(event, hp, result, index) {
     const {type, actor, target, amount} = event;
     switch (type) {
         case "SKILL":
-            animateAvatar(actor, "lunge");
+            playSkillFx(event, beatTargets(result.events, index));
             break;
         case "HIT":
         case "CRITICAL":
             animateAvatar(target, type === "CRITICAL" ? "smash" : "shake");
+            playImpact(target, type === "CRITICAL");
             floatText(target, type === "CRITICAL" ? `-${amount}!` : `-${amount}`, type === "CRITICAL" ? "crit" : "damage");
             changeHp(hp, target, -amount);
             break;
@@ -1329,7 +1515,7 @@ async function animateRound(result) {
     try {
         for (const [index, event] of result.events.entries()) {
             log(event.text, index === 0 ? `${lineTone(event.text)} turn` : lineTone(event.text));
-            playBeat(event, hp, result);
+            playBeat(event, hp, result, index);
             await pause(BEAT_DELAYS[event.type] ?? BEAT_DELAYS.DEFAULT);
         }
     } finally {
