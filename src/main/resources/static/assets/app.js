@@ -537,6 +537,10 @@ function renderHeroAvatar() {
     avatar.alt = state.character.name;
     avatar.title = weapon ? `${state.character.name} wields ${weapon.name}` : state.character.name;
     avatar.classList.toggle("legendary", Boolean(weapon));
+    const stageAvatar = $("#stage-hero-avatar");
+    if (stageAvatar.getAttribute("src") !== src) {
+        stageAvatar.src = src;
+    }
 }
 
 function itemIcon(item, size = "") {
@@ -595,7 +599,15 @@ function renderScene() {
     const image = new URL(`assets/img/locations/${location.code.toLowerCase()}.webp`, document.baseURI);
     game.style.setProperty("--scene-image", `url("${image.href}")`);
     game.style.setProperty("--scene-hue", sceneHue(location.code));
+    if (state.run) {
+        const dungeon = new URL(`assets/img/dungeons/${state.run.dungeon.toLowerCase()}_scene.webp`, document.baseURI);
+        game.style.setProperty("--dungeon-image", `url("${dungeon.href}")`);
+    } else {
+        game.style.removeProperty("--dungeon-image");
+    }
     const blocked = Boolean(state.encounter || state.run);
+    $("#scene").classList.toggle("fighting", Boolean(state.encounter));
+    $("#stage").hidden = !state.encounter;
     $("#scene").classList.toggle("blocked", blocked);
     $("#scene-exits").replaceChildren(...location.exits.map((exit) => exitHotspot(exit, blocked)));
 }
@@ -1052,18 +1064,18 @@ function renderEnemies() {
                 type: "button",
                 className: `enemy${enemy.position === state.target ? " selected" : ""}${down ? " down" : ""}${enemy.phase > 1 ? " enraged" : ""}`,
                 disabled: down,
-                title: down ? "Already bonked" : "Click to target",
+                title: down ? `${enemy.name} is already bonked` : `Target ${enemy.name}`,
                 onclick: () => {
                     state.target = enemy.position;
                     renderEnemies();
                 }
             },
-            enemyAvatar(enemy),
             el("div", {className: "enemy-body"},
                 el("div", {className: "row"},
                     el("strong", {textContent: enemy.name}, ...(down ? [] : statusBadges(enemy.statuses))),
-                    el("span", {className: "muted enemy-hp", textContent: down ? "down" : `${enemy.hp} / ${enemy.maxHp} HP`})),
-                bar));
+                    el("span", {className: "enemy-hp", textContent: down ? "down" : `${enemy.hp} / ${enemy.maxHp}`})),
+                bar),
+            enemyAvatar(enemy));
         const item = el("li", {}, button);
         item.dataset.position = enemy.position;
         return item;
@@ -1149,7 +1161,7 @@ function pause(ms) {
 
 function fighter(position) {
     return position === PLAYER
-        ? $(".hero")
+        ? $("#stage-hero")
         : document.querySelector(`#enemies li[data-position="${position}"] .enemy`);
 }
 
@@ -1190,7 +1202,7 @@ function showHp(position, hp) {
         return;
     }
     card.querySelector(".fill").style.width = `${Math.max(0, hp / enemy.maxHp) * 100}%`;
-    card.querySelector(".enemy-hp").textContent = hp > 0 ? `${hp} / ${enemy.maxHp} HP` : "down";
+    card.querySelector(".enemy-hp").textContent = hp > 0 ? `${hp} / ${enemy.maxHp}` : "down";
 }
 
 function changeHp(hp, position, delta) {
@@ -1237,6 +1249,7 @@ function playBeat(event, hp, result) {
         case "DOWN":
             if (target === PLAYER) {
                 $("#hero-avatar").classList.add("fainted");
+                $("#stage-hero-avatar").classList.add("fainted");
             } else {
                 fighter(target)?.classList.add("down");
             }
@@ -1257,6 +1270,7 @@ function playBeat(event, hp, result) {
 async function animateRound(result) {
     const hp = new Map([[PLAYER, state.character.hp], ...state.encounter.enemies.map((enemy) => [enemy.position, enemy.hp])]);
     $("#combat").classList.add("animating");
+    $("#scene").classList.add("animating");
     try {
         for (const [index, event] of result.events.entries()) {
             log(event.text, index === 0 ? `${lineTone(event.text)} turn` : lineTone(event.text));
@@ -1265,6 +1279,7 @@ async function animateRound(result) {
         }
     } finally {
         $("#combat").classList.remove("animating");
+        $("#scene").classList.remove("animating");
     }
 }
 
@@ -1274,6 +1289,7 @@ async function playAction(body) {
     result.log.slice(result.events.length).forEach((line, index) =>
         log(line, index === 0 && result.events.length === 0 ? `${lineTone(line)} turn` : lineTone(line)));
     $("#hero-avatar").classList.remove("fainted");
+    $("#stage-hero-avatar").classList.remove("fainted");
     state.character.hp = result.hp;
     state.character.maxHp = result.maxHp;
     renderCharacter();

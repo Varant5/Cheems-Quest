@@ -970,7 +970,7 @@ kbd {
     30% { box-shadow: 0 0 0 2px var(--loot), 0 0 28px var(--loot); }
 }
 
-.hero-avatar.fainted {
+.avatar.fainted {
     filter: grayscale(1);
     opacity: 0.5;
     transform: rotate(90deg);
@@ -992,7 +992,7 @@ kbd {
     }
 
     .enemy-avatar,
-    .hero-avatar.fainted {
+    .avatar.fainted {
         transition: none;
     }
 }
@@ -1449,26 +1449,6 @@ img.legend-dungeon {
     text-align: center;
 }
 
-.combat.in-dungeon {
-    background:
-        linear-gradient(to bottom, rgba(20, 17, 13, 0.15) 0, rgba(20, 17, 13, 0.55) 70px, var(--panel) 150px),
-        url("img/dungeons/bonk_mines.webp") top center / 100% auto no-repeat,
-        var(--panel);
-    image-rendering: pixelated;
-}
-
-.combat.in-dungeon h2 {
-    min-height: 72px;
-    color: #f6d58a;
-    text-shadow: 0 2px 0 #000;
-}
-
-.combat.in-dungeon .enemies,
-.combat.in-dungeon .skills,
-.combat.in-dungeon .combat-items {
-    image-rendering: auto;
-}
-
 .combat.elite-fight {
     border-color: var(--epic);
     box-shadow: 0 0 0 1px var(--epic), 0 0 18px -4px var(--epic);
@@ -1683,7 +1663,7 @@ main:has(> #game:not([hidden])) {
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: var(--scene-image, none) center / cover no-repeat, var(--scene-fallback);
+    background: var(--dungeon-image, none) center / cover no-repeat, var(--scene-image, none) center / cover no-repeat, var(--scene-fallback);
     filter: blur(22px) brightness(0.45) saturate(1.1);
     transform: scale(1.08);
     transition: background 0.4s ease;
@@ -1715,7 +1695,7 @@ main:has(> #game:not([hidden])) {
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    background: var(--scene-image, none) center / cover no-repeat, var(--scene-fallback);
+    background: var(--dungeon-image, none) center / cover no-repeat, var(--scene-image, none) center / cover no-repeat, var(--scene-fallback);
     image-rendering: pixelated;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
@@ -1727,6 +1707,7 @@ main:has(> #game:not([hidden])) {
     background: linear-gradient(to bottom, rgba(10, 8, 6, 0.78), rgba(10, 8, 6, 0.45) 60%, transparent);
     color: #f3e8d4;
     pointer-events: none;
+    z-index: 2;
 }
 
 .scene-caption h2 {
@@ -1848,4 +1829,270 @@ main:has(> #game:not([hidden])) {
 
 .scene.debug {
     cursor: crosshair;
+}
+
+.scene {
+    container-type: inline-size;
+}
+
+.scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 55% 75%, transparent 30%, rgba(8, 6, 4, 0.55));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.scene.fighting::after {
+    opacity: 1;
+}
+
+.scene.fighting .scene-exits {
+    display: none;
+}
+
+.stage {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    image-rendering: auto;
+}
+
+.scene.animating .stage {
+    pointer-events: none;
+}
+
+.stage .enemies {
+    position: absolute;
+    left: 34%;
+    right: 3%;
+    bottom: 12%;
+    margin: 0;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: flex-end;
+    gap: 2%;
+}
+
+.stage .enemies li {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
+.stage .enemy {
+    flex-direction: column;
+    gap: 6px;
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    text-align: center;
+    isolation: isolate;
+}
+
+.stage .enemy:disabled {
+    cursor: default;
+}
+
+.stage .enemy-body {
+    width: clamp(96px, 17cqw, 168px);
+    padding: 5px 8px 7px;
+    border-radius: 6px;
+    background: rgba(12, 9, 6, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f3e8d4;
+    font-size: 12px;
+}
+
+.stage .enemy .row {
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+.stage .enemy strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.stage .enemy-hp {
+    flex: none;
+    color: #cdbfa8;
+}
+
+.stage .enemy .bar {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.stage .enemy .status {
+    margin-left: 4px;
+    font-size: 10px;
+}
+
+.stage .avatar {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.45));
+}
+
+.stage .enemy-avatar {
+    width: clamp(56px, 13cqw, 144px);
+    height: auto;
+    aspect-ratio: 1;
+}
+
+.stage .enemy-avatar.placeholder {
+    border-radius: 50%;
+    background: rgba(12, 9, 6, 0.6);
+    color: #f3e8d4;
+    font-size: clamp(14px, 3cqw, 28px);
+}
+
+.stage .enemy::after {
+    content: "";
+    width: 70%;
+    height: 10px;
+    margin-top: -12px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: -1;
+}
+
+.stage .enemy.selected::after {
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--bad) 85%, transparent), transparent 70%);
+    box-shadow: 0 0 14px var(--bad);
+}
+
+.stage .enemy.selected .enemy-body {
+    border-color: var(--bad);
+    box-shadow: 0 0 0 1px var(--bad);
+}
+
+.stage .enemy:hover:not(:disabled) .enemy-avatar,
+.stage .enemy:focus-visible .enemy-avatar {
+    filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.45)) brightness(1.15);
+}
+
+.stage .enemy:focus-visible {
+    outline: none;
+}
+
+.stage .enemy:focus-visible .enemy-body {
+    border-color: var(--accent);
+}
+
+.stage .enemy.down {
+    text-decoration: none;
+}
+
+.stage .enemy.down .enemy-body {
+    opacity: 0.5;
+    text-decoration: line-through;
+}
+
+.stage .enemy.enraged .avatar {
+    box-shadow: none;
+    filter: drop-shadow(0 0 10px var(--loot)) drop-shadow(0 6px 4px rgba(0, 0, 0, 0.45));
+}
+
+.stage .enemy.phase-flash {
+    animation: none;
+}
+
+.stage .enemy.phase-flash .avatar {
+    animation: stage-phase-flash 1s ease-in-out;
+}
+
+@keyframes stage-phase-flash {
+    30% { filter: brightness(2) drop-shadow(0 0 24px var(--loot)); }
+}
+
+.stage-hero {
+    position: absolute;
+    left: 6%;
+    bottom: 6%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    isolation: isolate;
+}
+
+.stage-hero::after {
+    content: "";
+    width: 70%;
+    height: 12px;
+    margin-top: -14px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: -1;
+}
+
+.stage-avatar {
+    width: clamp(72px, 17cqw, 176px);
+    height: auto;
+    aspect-ratio: 1;
+}
+
+.stage-badges {
+    display: flex;
+    gap: 4px;
+    min-height: 20px;
+}
+
+.stage-badges .lucky,
+.stage-badges .status {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(12, 9, 6, 0.72);
+    font-size: 12px;
+}
+
+.stage-badges .lucky {
+    color: var(--good);
+    font-weight: 700;
+}
+
+.stage-badges .statuses,
+.stage-badges .status {
+    margin-left: 0;
+}
+
+.stage .float {
+    top: -6px;
+    left: 50%;
+    translate: -50% 0;
+    font-size: clamp(16px, 2.6cqw, 24px);
+}
+
+.stage .float.crit {
+    font-size: clamp(20px, 3.4cqw, 32px);
+}
+
+.combat h2 {
+    margin-bottom: 10px;
+}
+
+@media (max-width: 600px) {
+    .stage .enemy-hp {
+        display: none;
+    }
+
+    .stage .enemies {
+        left: 30%;
+        bottom: 8%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage .enemy.phase-flash .avatar {
+        animation: none;
+    }
 }

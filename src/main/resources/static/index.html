@@ -106,10 +106,19 @@
                     <p id="loc-desc"></p>
                 </div>
                 <nav id="scene-exits" class="scene-exits" aria-label="Exits"></nav>
+                <div id="stage" class="stage" hidden>
+                    <ul id="enemies" class="enemies" aria-label="Enemies"></ul>
+                    <div id="stage-hero" class="stage-hero">
+                        <div class="stage-badges">
+                            <span id="lucky" class="lucky" hidden title="Your next attack is a sure crit">🍀 Lucky</span>
+                            <span id="player-statuses" class="statuses"></span>
+                        </div>
+                        <img id="stage-hero-avatar" class="avatar stage-avatar" src="assets/img/hero/cheems.webp" alt="">
+                    </div>
+                </div>
             </section>
             <div class="card combat" id="combat" hidden>
-                <h2>Fight! <span id="lucky" class="lucky" hidden title="Your next attack is a sure crit">🍀 Lucky</span><span id="player-statuses" class="statuses"></span></h2>
-                <ul id="enemies" class="enemies"></ul>
+                <h2>Fight!</h2>
                 <div id="skills" class="skills"></div>
                 <div id="combat-items" class="combat-items"></div>
             </div>
