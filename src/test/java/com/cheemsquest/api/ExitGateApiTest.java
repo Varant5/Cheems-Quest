@@ -58,6 +58,29 @@ class ExitGateApiTest {
     }
 
     @Test
+    void exitsHideUnvisitedPlacesAndShowUnmetGates() throws Exception {
+        move("NORTH")
+                .andExpect(jsonPath("$.location.exits[0].direction").value("NORTH"))
+                .andExpect(jsonPath("$.location.exits[0].target").doesNotExist())
+                .andExpect(jsonPath("$.location.exits[0].name").value("???"))
+                .andExpect(jsonPath("$.location.exits[0].discovered").value(false))
+                .andExpect(jsonPath("$.location.exits[0].requirements[0]").value("level 3"))
+                .andExpect(jsonPath("$.location.exits[1].direction").value("SOUTH"))
+                .andExpect(jsonPath("$.location.exits[1].target").value("CHEEMS_DOGHOUSE"))
+                .andExpect(jsonPath("$.location.exits[1].name").value("Cheems' Doghouse"))
+                .andExpect(jsonPath("$.location.exits[1].discovered").value(true))
+                .andExpect(jsonPath("$.location.exits[1].requirements").isEmpty());
+    }
+
+    @Test
+    void gateRequirementDisappearsOnceMet() throws Exception {
+        TestPlayers.gainExperience(context, id, 150);
+
+        move("NORTH")
+                .andExpect(jsonPath("$.location.exits[0].requirements").isEmpty());
+    }
+
+    @Test
     void towerOpensAtLevelThree() throws Exception {
         TestPlayers.gainExperience(context, id, 150);
         move("NORTH");

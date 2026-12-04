@@ -68,7 +68,8 @@ curl -s -X POST localhost:8080/api/characters \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name": "Cheems"}'
 # {"id":"6b2f1290-...","name":"Cheems","level":1,"hp":65,"maxHp":65,"attack":16,"defense":3,
-#  "location":{"code":"CHEEMS_DOGHOUSE","exits":["NORTH","EAST"], ...}}
+#  "location":{"code":"CHEEMS_DOGHOUSE","exits":[{"direction":"NORTH","target":null,"name":"???",
+#   "discovered":false,"requirements":[]}, ...], ...}}
 
 # 3. Walk into danger
 curl -s -X POST localhost:8080/api/characters/$ID/move \

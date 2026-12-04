@@ -26,8 +26,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class WorldService {
 
-    private static final String UNKNOWN_NAME = "???";
-
     private final LocationRepository locations;
     private final GameCharacterRepository characters;
 
@@ -53,7 +51,7 @@ public class WorldService {
                     return entry.getValue() == Visibility.DISCOVERED
                             ? new MapLocationView(location.getCode(), location.getName(), x, y, true,
                                     location.isSafe(), exits.get(location.getCode()), gateRequirements(location))
-                            : new MapLocationView(location.getCode(), UNKNOWN_NAME, x, y, false,
+                            : new MapLocationView(location.getCode(), GameRules.UNKNOWN_LOCATION_NAME, x, y, false,
                                     false, Map.of(), Map.of());
                 })
                 .sorted(Comparator.comparingInt(MapLocationView::y).thenComparingInt(MapLocationView::x))

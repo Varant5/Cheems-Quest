@@ -43,19 +43,19 @@ public class CharacterService {
 
         GameCharacter character = new GameCharacter(player, characterName, GameRules.STARTING_STATS, home);
         character.equip(character.addItem(starterWeapon));
-        return CharacterView.from(characters.save(character));
+        return CharacterView.from(characters.save(character), Set.of());
     }
 
     @Transactional(readOnly = true)
     public List<CharacterView> list(UUID playerId) {
         return characters.findByPlayerIdOrderByCreatedAt(playerId).stream()
-                .map(CharacterView::from)
+                .map(character -> CharacterView.from(character, completedQuestCodes(character.getId())))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public CharacterView get(UUID characterId) {
-        return CharacterView.from(load(characterId));
+        return CharacterView.from(load(characterId), completedQuestCodes(characterId));
     }
 
     @Transactional
@@ -93,7 +93,7 @@ public class CharacterService {
         Optional<EncounterView> encounter = encounterService.rollEncounter(character, destination);
         encounter.ifPresent(e -> message.append(' ').append(e.introduction()));
 
-        return new MoveView(message.toString(), LocationView.from(destination),
+        return new MoveView(message.toString(), LocationView.of(character, completedQuestCodes(characterId)),
                 character.getCurrentHp(), character.stats().maxHp(), encounter.orElse(null), log.lines());
     }
 

@@ -573,7 +573,7 @@ function renderLocation() {
     $("#loc-name").textContent = location.name;
     $("#loc-desc").textContent = location.description;
     for (const button of document.querySelectorAll("#compass button")) {
-        button.disabled = Boolean(state.encounter || state.run) || !location.exits.includes(button.dataset.dir);
+        button.disabled = Boolean(state.encounter || state.run) || !location.exits.some(exit => exit.direction === button.dataset.dir);
     }
     renderEntrance();
     $("#shop-tab").hidden = !location.shop;

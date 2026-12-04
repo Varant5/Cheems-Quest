@@ -59,7 +59,7 @@ class CharacterApiTest {
                 .andExpect(jsonPath("$.hp").value(65))
                 .andExpect(jsonPath("$.maxHp").value(65))
                 .andExpect(jsonPath("$.location.code").value("CHEEMS_DOGHOUSE"))
-                .andExpect(jsonPath("$.location.exits", contains("NORTH", "EAST")));
+                .andExpect(jsonPath("$.location.exits[*].direction", contains("NORTH", "EAST")));
     }
 
     @Test
@@ -93,7 +93,7 @@ class CharacterApiTest {
                 .andExpect(jsonPath("$.message").value("You enter Wow Forest."))
                 .andExpect(jsonPath("$.log").isEmpty())
                 .andExpect(jsonPath("$.location.code").value("WOW_FOREST"))
-                .andExpect(jsonPath("$.location.exits", contains("NORTH", "SOUTH", "WEST")));
+                .andExpect(jsonPath("$.location.exits[*].direction", contains("NORTH", "SOUTH", "WEST")));
 
         mvc.perform(get("/api/characters/{id}", id))
                 .andExpect(jsonPath("$.location.code").value("WOW_FOREST"));
