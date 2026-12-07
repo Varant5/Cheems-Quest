@@ -211,6 +211,29 @@ class GameCharacterTest {
     }
 
     @Test
+    void allocatingSpendsPointsAndHealsByTheVitalityGain() {
+        cheems.gainExperience(150);
+        cheems.updateHp(30);
+
+        cheems.allocate(new Attributes(1, 0, 0, 2, 0));
+
+        assertThat(cheems.allocatedAttributes()).isEqualTo(new Attributes(1, 0, 0, 2, 0));
+        assertThat(cheems.attributePoints()).isEqualTo(1);
+        assertThat(cheems.stats().maxHp()).isEqualTo(72);
+        assertThat(cheems.getCurrentHp()).isEqualTo(42);
+    }
+
+    @Test
+    void cannotAllocateNothingOrTooMuch() {
+        cheems.gainExperience(50);
+
+        assertThatThrownBy(() -> cheems.allocate(Attributes.ZERO)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> cheems.allocate(new Attributes(0, 0, 0, 0, 3)))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(cheems.attributePoints()).isEqualTo(2);
+    }
+
+    @Test
     void consumablesCannotBeWornAndGearCannotBeEaten() {
         InventorySlot burger = cheems.addItem(BURGER);
         InventorySlot dice = cheems.addItem(DICE);

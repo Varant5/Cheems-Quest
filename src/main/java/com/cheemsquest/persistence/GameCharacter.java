@@ -158,6 +158,20 @@ public class GameCharacter {
         return Progression.attributePointsForLevel(level) - allocatedAttributes().total();
     }
 
+    public void allocate(Attributes points) {
+        int available = attributePoints();
+        if (points.total() < 1 || points.total() > available) {
+            throw new IllegalArgumentException("cannot allocate " + points.total() + " points with " + available);
+        }
+        int maxHpBefore = stats().maxHp();
+        allocStrength += points.strength();
+        allocAgility += points.agility();
+        allocIntelligence += points.intelligence();
+        allocVitality += points.vitality();
+        allocLuck += points.luck();
+        currentHp += stats().maxHp() - maxHpBefore;
+    }
+
     public Attribute mainAttribute() {
         return profile().mainAttribute();
     }
