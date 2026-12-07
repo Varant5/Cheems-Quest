@@ -30,11 +30,11 @@ const PASSIVE_TEXT = {
     EXPERIENCE_PERCENT: (amount) => `+${amount}% EXP`
 };
 const ATTRIBUTES = [
-    {key: "strength", label: "STR", name: "Strength", icon: "💪", effect: "+2 ATK each, +1 DEF per 3"},
-    {key: "agility", label: "AGI", name: "Agility", icon: "🐾", effect: "+1% dodge each (max 30%)"},
-    {key: "intelligence", label: "INT", name: "Intelligence", icon: "🧠", effect: "+2 MATK each, +1 MDEF per 3"},
-    {key: "vitality", label: "VIT", name: "Vitality", icon: "❤️", effect: "+6 max HP each"},
-    {key: "luck", label: "LUCK", name: "Luck", icon: "🍀", effect: "+1% crit each, +1% gold & loot per 2"}
+    {key: "strength", label: "STR", name: "Strength", icon: "💪"},
+    {key: "agility", label: "AGI", name: "Agility", icon: "🐾"},
+    {key: "intelligence", label: "INT", name: "Intelligence", icon: "🧠"},
+    {key: "vitality", label: "VIT", name: "Vitality", icon: "❤️"},
+    {key: "luck", label: "LUCK", name: "Luck", icon: "🍀"}
 ];
 const FIRST_ITEM_KEY = 6;
 const STATUS_ICONS = {POISON: {icon: "☠️", label: "Poisoned"}, STUN: {icon: "💫", label: "Stunned"}};
@@ -56,7 +56,12 @@ const ITEM_FALLBACK_ICONS = {
     WEAPON: "🗡️", HEAD: "🎩", NECK: "📿", BODY: "🧥",
     HEAL: "🍔", GUARANTEED_CRIT: "🎲", PERMANENT_MAIN_ATTRIBUTE: "🪙", MATERIAL: "💎"
 };
-const HERO_AVATARS ={regular: "assets/img/hero/cheems.webp", legendary: "assets/img/hero/hero_baseball.webp"};
+const HERO_AVATARS = {
+    WARRIOR: "assets/img/hero/cheems.webp",
+    MAGE: "assets/img/hero/mage.webp",
+    ROGUE: "assets/img/hero/rogue.webp"
+};
+const LEGENDARY_WARRIOR_AVATAR = "assets/img/hero/hero_baseball.webp";
 const ROOMS = {
     FIGHT: {icon: "⚔️", name: "Fight"},
     ELITE: {icon: "💀", name: "Elite pack"},
@@ -81,6 +86,7 @@ const state = {
     inventoryFilter: "all",
     selectedItem: null,
     skillTree: null,
+    classes: null,
     attributes: null,
     pendingPoints: {},
     dungeons: [],
@@ -236,17 +242,59 @@ async function submitAuth(event) {
     });
 }
 
+async function loadClasses() {
+    if (!state.classes) {
+        state.classes = await api("GET", "/classes");
+    }
+    return state.classes;
+}
+
+function classOf(code) {
+    return (state.classes || []).find((view) => view.code === code);
+}
+
+function attributeLabel(code) {
+    const attribute = ATTRIBUTES.find((candidate) => candidate.key === code.toLowerCase());
+    return attribute ? attribute.label : code;
+}
+
+function classStats(view) {
+    const stats = view.startingStats;
+    const attack = stats.magicAttack > stats.physicalAttack ? `MATK ${stats.magicAttack}` : `ATK ${stats.physicalAttack}`;
+    return `${stats.maxHp} HP · ${attack} · ${stats.dodgePercent}% dodge`;
+}
+
+function renderClassPicker() {
+    const current = $("#create-form").querySelector("input[name=characterClass]:checked");
+    const picked = current ? current.value : "WARRIOR";
+    $("#class-picker").replaceChildren(...state.classes.map((view) => el("label", {className: "class-card"},
+        el("input", {type: "radio", name: "characterClass", value: view.code, checked: view.code === picked}),
+        el("img", {className: "avatar class-avatar", src: HERO_AVATARS[view.code], alt: ""}),
+        el("strong", {textContent: view.name}),
+        el("small", {className: "class-main", textContent: `Main: ${attributeLabel(view.mainAttribute)}`}),
+        el("small", {className: "muted", textContent: view.description}),
+        el("small", {className: "class-stats", textContent: classStats(view)}))));
+}
+
 async function openCharacters() {
     storage.remove(CHARACTER_KEY);
     state.character = null;
     state.encounter = null;
     $("#characters-error").textContent = "";
     show("characters");
-    const characters = await api("GET", "/characters");
+    const [characters] = await Promise.all([api("GET", "/characters"), loadClasses()]);
+    renderClassPicker();
     $("#no-characters").hidden = characters.length > 0;
     $("#character-list").replaceChildren(...characters.map((character) => el("li", {},
         el("button", {type: "button", onclick: () => guarded(() => enterGame(character.id), showCharactersError)},
-            el("span", {}, el("strong", {textContent: character.name}), ` · level ${character.level}`),
+            el("span", {className: "character-entry"},
+                el("img", {className: "avatar list-avatar", src: HERO_AVATARS[character.characterClass], alt: ""}),
+                el("span", {className: "character-text"},
+                    el("strong", {textContent: character.name}),
+                    el("small", {
+                        className: "muted",
+                        textContent: `${classOf(character.characterClass)?.name || character.characterClass} · level ${character.level}`
+                    }))),
             el("span", {className: "muted", textContent: character.location.name})))));
 }
 
@@ -257,8 +305,10 @@ function showCharactersError(error) {
 async function createCharacter(event) {
     event.preventDefault();
     const name = event.target.name.value.trim();
+    const picked = event.target.querySelector("input[name=characterClass]:checked");
+    const characterClass = picked ? picked.value : "WARRIOR";
     await guarded(async () => {
-        const character = await api("POST", "/characters", {name});
+        const character = await api("POST", "/characters", {name, characterClass});
         await enterGame(character.id);
     }, showCharactersError);
 }
@@ -294,7 +344,8 @@ async function enterGame(id) {
         api("GET", `/characters/${id}/skill-tree`),
         api("GET", `/characters/${id}/attributes`),
         api("GET", "/dungeons"),
-        fetchRun(id)
+        fetchRun(id),
+        loadClasses()
     ]);
     storage.set(CHARACTER_KEY, id);
     state.map = map;
@@ -564,6 +615,11 @@ function planPoint(key, delta) {
     renderAttributes();
 }
 
+function attributeEffect(attribute) {
+    const view = classOf(state.character.characterClass);
+    return view ? view.attributeEffects[attribute.key.toUpperCase()] : "";
+}
+
 function attributeRow(attribute, view, left, inFight) {
     const base = view.baseAttributes[attribute.key];
     const total = view.stats.attributes[attribute.key];
@@ -577,7 +633,7 @@ function attributeRow(attribute, view, left, inFight) {
             el("strong", {},
                 el("span", {textContent: attribute.name}),
                 main ? el("span", {className: "attr-main", title: "Main attribute: Doge Coins raise it", textContent: "⭐"}) : null),
-            el("small", {className: "muted", textContent: attribute.effect})),
+            el("small", {className: "muted", textContent: attributeEffect(attribute)})),
         el("div", {className: "attr-value"},
             el("span", {className: "attr-number", textContent: String(total + planned)}),
             planned ? el("span", {className: "attr-plan", textContent: `+${planned}`}) : null,
@@ -597,9 +653,9 @@ function combatStatRows(view) {
     const stats = view.stats;
     const luckBonus = Math.floor(stats.attributes.luck / 2);
     return [
-        ["HP", view.maxHp, "30 + 6 per VIT + gear"],
-        ["ATK", stats.physicalAttack, "Physical damage: 2 per STR + weapon"],
-        ["MATK", stats.magicAttack, "Magic damage: 2 per INT + gear"],
+        ["HP", view.maxHp, "From vitality, talents and gear"],
+        ["ATK", stats.physicalAttack, "Physical damage, for Bonk, Bite and nibbles"],
+        ["MATK", stats.magicAttack, "Magic damage, for spells. Ignores armor"],
         ["DEF", stats.physicalDefense, "Blocks physical damage: 1 per 3 STR + armor"],
         ["MDEF", stats.magicDefense, "Blocks magic damage: 1 per 3 INT + gear"],
         ["Dodge", `${stats.dodgePercent}%`, "Chance to dodge a hit: 1% per AGI, max 30%"],
@@ -690,9 +746,10 @@ function legendaryWeapon() {
 }
 
 function renderHeroAvatar() {
-    const weapon = legendaryWeapon();
+    const characterClass = state.character.characterClass;
+    const weapon = characterClass === "WARRIOR" ? legendaryWeapon() : null;
     const avatar = $("#hero-avatar");
-    const src = weapon ? HERO_AVATARS.legendary : HERO_AVATARS.regular;
+    const src = weapon ? LEGENDARY_WARRIOR_AVATAR : HERO_AVATARS[characterClass] || HERO_AVATARS.WARRIOR;
     if (avatar.getAttribute("src") !== src) {
         avatar.src = src;
     }
@@ -1742,8 +1799,7 @@ const BONUS_LABELS = [
 ];
 
 function mainAttributeLabel() {
-    const key = state.character.stats.mainAttribute.toLowerCase();
-    return BONUS_LABELS.find(([stat]) => stat === key)[1];
+    return attributeLabel(state.character.stats.mainAttribute);
 }
 
 function bonusText(bonus) {

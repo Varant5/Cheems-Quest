@@ -47,9 +47,12 @@
             <h2>Choose your Cheems</h2>
             <ul id="character-list" class="character-list"></ul>
             <p id="no-characters" class="muted" hidden>No characters yet. Such empty.</p>
-            <form id="create-form" class="inline-form">
-                <input name="name" required maxlength="32" placeholder="Character name" value="Cheems">
-                <button class="primary" type="submit">Create</button>
+            <form id="create-form" class="create-form">
+                <div id="class-picker" class="class-picker" role="radiogroup" aria-label="Class"></div>
+                <div class="inline-form">
+                    <input name="name" required maxlength="32" placeholder="Character name" value="Cheems">
+                    <button class="primary" type="submit">Create</button>
+                </div>
             </form>
             <p id="characters-error" class="error" role="alert"></p>
         </div>

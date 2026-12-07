@@ -2400,3 +2400,97 @@ main:has(> #game:not([hidden])) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+.create-form {
+    display: grid;
+    gap: 12px;
+}
+
+.class-picker {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.class-card {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 4px;
+    padding: 12px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-2);
+    text-align: center;
+    cursor: pointer;
+}
+
+.class-card:hover {
+    border-color: var(--accent);
+}
+
+.class-card:has(input:checked) {
+    border-color: var(--accent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.class-card:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.class-card input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.class-avatar {
+    width: 72px;
+    height: 72px;
+}
+
+.class-main {
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.class-stats {
+    font-weight: 700;
+}
+
+.character-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.list-avatar {
+    width: 32px;
+    height: 32px;
+}
+
+.character-text {
+    display: grid;
+    gap: 2px;
+}
+
+@media (max-width: 520px) {
+    .class-picker {
+        grid-template-columns: 1fr;
+    }
+
+    .class-card {
+        grid-template-columns: auto 1fr;
+        justify-items: start;
+        text-align: left;
+        column-gap: 12px;
+    }
+
+    .class-avatar {
+        grid-row: span 4;
+        width: 56px;
+        height: 56px;
+    }
+}
