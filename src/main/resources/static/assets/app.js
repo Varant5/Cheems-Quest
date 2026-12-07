@@ -10,24 +10,21 @@ const KEY_DIRECTIONS = {
     ArrowLeft: "WEST", a: "WEST",
     ArrowRight: "EAST", d: "EAST"
 };
-const SKILL_ORDER = ["BONK", "BITE", "BONKING_SPIN", "STUNNING_RESPECT", "STONKS"];
-const TALENTS = {
-    BONK: {icon: "🔨", col: 2, row: 0, hint: "reliable, may crit", detail: "Reliable hit, 10% crit"},
-    BUFF_PAWS: {icon: "💪", col: 0, row: 1},
-    EXTRA_CHONK: {icon: "🍖", col: 2, row: 1},
-    SUCH_WEALTH: {icon: "💰", col: 4, row: 1},
-    BITE: {icon: "🦷", col: 0, row: 2, hint: "strong, may miss", detail: "1.6x damage, 30% miss"},
-    THICC_FUR: {icon: "🛡️", col: 2, row: 2},
-    STONKS: {icon: "📈", col: 4, row: 2, hint: "+10 gold on a kill", detail: "0.8x damage, +10 gold on a kill"},
-    CRITICAL_BORK: {icon: "🎯", col: 0, row: 3},
-    BIG_BRAIN: {icon: "🧠", col: 4, row: 3},
-    BONKING_SPIN: {icon: "🌀", col: 1, row: 4, hint: "hits everyone", detail: "0.6x damage to every enemy"},
-    STUNNING_RESPECT: {icon: "🫡", col: 3, row: 4, hint: "weak, may stun", detail: "0.5x damage, 60% stun"}
+const TALENT_ICONS = {
+    BONK: "🔨", BITE: "🦷", BONKING_SPIN: "🌀", STUNNING_RESPECT: "🫡", STONKS: "📈",
+    BORK_BOLT: "⚡", SUCH_FIREBALL: "🔥", MUCH_ZAP_STORM: "🌩️", BRAIN_FREEZE: "🧊", MANA_NAP: "💤",
+    SNEAKY_NIBBLE: "🐾", DOUBLE_NIBBLE: "✌️", POISON_PAW: "🧪", BACKSTAB: "🗡️", SMOKE_BORK: "💨",
+    BUFF_PAWS: "💪", EXTRA_CHONK: "🍖", SUCH_WEALTH: "💰", THICC_FUR: "🛡️", CRITICAL_BORK: "🎯", BIG_BRAIN: "🧠",
+    GALAXY_BRAIN: "🌌", COMFY_ROBE: "🥋", QUICK_PAWS: "👟", LUCKY_TAIL: "🍀"
 };
 const PASSIVE_TEXT = {
     STRENGTH: (amount) => `+${amount} STR`,
+    AGILITY: (amount) => `+${amount} AGI`,
+    INTELLIGENCE: (amount) => `+${amount} INT`,
     VITALITY: (amount) => `+${amount} VIT`,
+    LUCK: (amount) => `+${amount} LUCK`,
     DEFENSE: (amount) => `+${amount} DEF`,
+    MAGIC_DEFENSE: (amount) => `+${amount} MDEF`,
     GOLD_PERCENT: (amount) => `+${amount}% gold from fights`,
     CRIT_PERCENT: (amount) => `+${amount}% crit`,
     EXPERIENCE_PERCENT: (amount) => `+${amount}% EXP`
@@ -388,7 +385,7 @@ function renderCharacter() {
 function talentIcon(code, size = "") {
     const fallback = el("span", {
         className: `item-icon talent-icon placeholder ${size}`,
-        textContent: TALENTS[code] ? TALENTS[code].icon : "✨",
+        textContent: TALENT_ICONS[code] || "✨",
         ariaHidden: "true"
     });
     const image = el("img", {
@@ -403,7 +400,7 @@ function talentIcon(code, size = "") {
 
 function talentText(talent) {
     if (talent.active) {
-        return TALENTS[talent.code] ? TALENTS[talent.code].detail : "";
+        return talent.detail || "";
     }
     const text = PASSIVE_TEXT[talent.effect];
     return text ? text(talent.amount) : "";
@@ -411,8 +408,7 @@ function talentText(talent) {
 
 function learnedSkills() {
     const talents = state.skillTree ? state.skillTree.talents : [];
-    const learned = talents.filter((talent) => talent.active && talent.state === "LEARNED");
-    return learned.sort((a, b) => SKILL_ORDER.indexOf(a.code) - SKILL_ORDER.indexOf(b.code));
+    return talents.filter((talent) => talent.active && talent.state === "LEARNED");
 }
 
 function renderSkills() {
@@ -426,12 +422,13 @@ function renderSkills() {
             index < FIRST_ITEM_KEY - 1 ? el("kbd", {textContent: String(index + 1)}) : null,
             talentIcon(talent.code, "small"),
             el("span", {textContent: talent.name})),
-        el("small", {textContent: TALENTS[talent.code] ? TALENTS[talent.code].hint : ""}))));
+        el("small", {textContent: talent.hint || ""}))));
 }
 
-function treePosition(code) {
-    const spot = TALENTS[code] || {col: 2, row: 5};
-    return {x: 10 + spot.col * 20, y: 8 + spot.row * 21};
+function treePosition(talent) {
+    const column = talent.column ?? 2;
+    const row = talent.row ?? 5;
+    return {x: 10 + column * 20, y: 8 + row * 21};
 }
 
 function linkClass(first, second) {
@@ -459,8 +456,8 @@ function renderTree() {
         for (const code of talent.links) {
             const other = byCode.get(code);
             if (other && talent.code < code) {
-                const from = treePosition(talent.code);
-                const to = treePosition(code);
+                const from = treePosition(talent);
+                const to = treePosition(other);
                 links.push(svg("line", {
                     x1: from.x, y1: from.y, x2: to.x, y2: to.y,
                     class: `tree-link ${linkClass(talent, other)}`,
@@ -495,7 +492,7 @@ function renderTree() {
             talentIcon(talent.code),
             el("span", {className: "talent-name", textContent: talent.name}),
             el("small", {textContent: talentText(talent)}));
-        const {x, y} = treePosition(talent.code);
+        const {x, y} = treePosition(talent);
         node.style.left = `${x}%`;
         node.style.top = `${y}%`;
         return node;
