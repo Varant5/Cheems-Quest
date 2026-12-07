@@ -21,6 +21,10 @@ public record CombatStats(
         }
     }
 
+    public static CombatStats physical(int maxHp, int attack, int defense) {
+        return new CombatStats(maxHp, attack, 0, defense, 0, 0, 0);
+    }
+
     public CombatStats plus(CombatBonus bonus) {
         return new CombatStats(
                 maxHp + bonus.maxHp(),

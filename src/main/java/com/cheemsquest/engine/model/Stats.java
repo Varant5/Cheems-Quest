@@ -1,5 +1,7 @@
 package com.cheemsquest.engine.model;
 
+import com.cheemsquest.engine.attribute.CombatStats;
+
 public record Stats(int maxHp, int attack, int defense) {
 
     public Stats {
@@ -13,6 +15,10 @@ public record Stats(int maxHp, int attack, int defense) {
 
     public Stats plus(StatBonus bonus) {
         return new Stats(maxHp + bonus.maxHp(), attack + bonus.attack(), defense + bonus.defense());
+    }
+
+    public CombatStats toCombatStats() {
+        return CombatStats.physical(maxHp, attack, defense);
     }
 
     public Stats scaled(int percent) {

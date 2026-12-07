@@ -1,5 +1,6 @@
 package com.cheemsquest.engine.model;
 
+import com.cheemsquest.engine.attribute.CombatStats;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -11,6 +12,11 @@ class StatsTest {
     void scalingBoostsHpAndAttackButNotDefense() {
         assertThat(new Stats(42, 15, 2).scaled(160)).isEqualTo(new Stats(67, 24, 2));
         assertThat(new Stats(42, 15, 2).scaled(100)).isEqualTo(new Stats(42, 15, 2));
+    }
+
+    @Test
+    void convertsToPhysicalCombatStats() {
+        assertThat(new Stats(42, 15, 2).toCombatStats()).isEqualTo(new CombatStats(42, 15, 0, 2, 0, 0, 0));
     }
 
     @Test
