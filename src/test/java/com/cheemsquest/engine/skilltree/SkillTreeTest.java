@@ -1,6 +1,8 @@
 package com.cheemsquest.engine.skilltree;
 
+import com.cheemsquest.engine.attribute.Attributes;
 import com.cheemsquest.engine.attribute.CombatBonus;
+import com.cheemsquest.engine.attribute.StatBonus;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -147,8 +149,9 @@ class SkillTreeTest {
         void statPassivesAddUp() {
             Set<Talent> learned = Set.of(BUFF_PAWS, EXTRA_CHONK, THICC_FUR, BITE);
 
-            assertThat(tree.combatBonus(learned)).isEqualTo(new CombatBonus(10, 2, 0, 2, 0, 0, 0));
-            assertThat(tree.combatBonus(Set.of())).isEqualTo(CombatBonus.NONE);
+            assertThat(tree.statBonus(learned)).isEqualTo(
+                    new StatBonus(new Attributes(1, 0, 0, 2, 0), new CombatBonus(0, 0, 0, 2, 0, 0, 0)));
+            assertThat(tree.statBonus(Set.of())).isEqualTo(StatBonus.NONE);
         }
 
         @Test
@@ -164,13 +167,13 @@ class SkillTreeTest {
         @ParameterizedTest
         @EnumSource(value = PassiveEffect.class, names = {"GOLD_PERCENT", "EXPERIENCE_PERCENT"})
         void rewardEffectsGiveNoStats(PassiveEffect effect) {
-            assertThat(new Passive(effect, 5).combatBonus()).isEqualTo(CombatBonus.NONE);
+            assertThat(new Passive(effect, 5).statBonus()).isEqualTo(StatBonus.NONE);
         }
 
         @Test
         void critPassiveRaisesCritPercent() {
-            assertThat(new Passive(PassiveEffect.CRIT_PERCENT, 5).combatBonus())
-                    .isEqualTo(new CombatBonus(0, 0, 0, 0, 0, 0, 5));
+            assertThat(new Passive(PassiveEffect.CRIT_PERCENT, 5).statBonus())
+                    .isEqualTo(StatBonus.of(new CombatBonus(0, 0, 0, 0, 0, 0, 5)));
         }
 
         @Test
@@ -197,7 +200,7 @@ class SkillTreeTest {
         @Test
         void rejectsInvalidPassive() {
             assertThatThrownBy(() -> new Passive(null, 1)).isInstanceOf(IllegalArgumentException.class);
-            assertThatThrownBy(() -> new Passive(PassiveEffect.ATTACK, 0)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> new Passive(PassiveEffect.STRENGTH, 0)).isInstanceOf(IllegalArgumentException.class);
         }
     }
 

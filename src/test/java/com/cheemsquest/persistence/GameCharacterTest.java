@@ -4,7 +4,7 @@ import com.cheemsquest.engine.attribute.Attribute;
 import com.cheemsquest.engine.attribute.Attributes;
 import com.cheemsquest.engine.attribute.CombatBonus;
 import com.cheemsquest.engine.attribute.CombatStats;
-import com.cheemsquest.engine.attribute.GearBonus;
+import com.cheemsquest.engine.attribute.StatBonus;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.item.Rarity;
@@ -18,17 +18,17 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class GameCharacterTest {
 
     private static final Item STICK = new Item("VERY_STICK", "Very Stick", "", EquipmentSlot.WEAPON, Rarity.COMMON,
-            GearBonus.of(new CombatBonus(0, 2, 0, 0, 0, 0, 0)), 2);
+            StatBonus.of(new CombatBonus(0, 2, 0, 0, 0, 0, 0)), 2);
     private static final Item BONK = new Item("LEGENDARY_BONK", "Legendary Bonk", "", EquipmentSlot.WEAPON,
-            Rarity.LEGENDARY, GearBonus.of(new CombatBonus(0, 8, 0, 0, 0, 0, 0)), 150);
+            Rarity.LEGENDARY, StatBonus.of(new CombatBonus(0, 8, 0, 0, 0, 0, 0)), 150);
     private static final Item HELMET = new Item("STONKS_HELMET", "Stonks Helmet", "", EquipmentSlot.HEAD, Rarity.EPIC,
-            GearBonus.of(new CombatBonus(10, 0, 0, 3, 0, 0, 0)), 40);
+            StatBonus.of(new CombatBonus(10, 0, 0, 3, 0, 0, 0)), 40);
     private static final Item BURGER = Item.consumable("CHEEMSBURGER", "Cheemsburger", Rarity.COMMON, ItemEffect.HEAL,
             30, 5, 15);
     private static final Item COIN = Item.consumable("DOGE_COIN", "Doge Coin", Rarity.LEGENDARY,
             ItemEffect.PERMANENT_MAIN_ATTRIBUTE, 1, 200, 500);
     private static final Item BELT = new Item("POWER_BELT", "Power Belt", "", EquipmentSlot.BODY, Rarity.RARE,
-            new GearBonus(new Attributes(2, 0, 0, 1, 0), CombatBonus.NONE), 30);
+            new StatBonus(new Attributes(2, 0, 0, 1, 0), CombatBonus.NONE), 30);
     private static final CombatStats FRESH = new CombatStats(60, 10, 2, 1, 0, 3, 10);
     private static final Item DICE = Item.consumable("LUCKY_DICE", "Lucky Dice", Rarity.RARE,
             ItemEffect.GUARANTEED_CRIT, 0, 15, 40);
@@ -280,7 +280,9 @@ class GameCharacterTest {
         assertThat(cheems.skillPoints()).isZero();
         assertThat(cheems.learnedTalents()).containsExactlyInAnyOrder(Talent.BUFF_PAWS, Talent.BITE);
         assertThat(cheems.knows(SkillType.BITE)).isTrue();
-        assertThat(cheems.stats()).isEqualTo(new CombatStats(60, 12, 2, 1, 0, 3, 10));
+        assertThat(cheems.attributes().strength()).isEqualTo(6);
+        assertThat(cheems.baseAttributes().strength()).isEqualTo(5);
+        assertThat(cheems.stats()).isEqualTo(new CombatStats(60, 12, 2, 2, 0, 3, 10));
     }
 
     @Test

@@ -11,9 +11,9 @@ public enum Talent {
     BONKING_SPIN("Bonking Spin"),
     STUNNING_RESPECT("Stunning Respect"),
     STONKS("Stonks"),
-    BUFF_PAWS("Buff Paws", PassiveEffect.ATTACK, 2),
+    BUFF_PAWS("Buff Paws", PassiveEffect.STRENGTH, 1),
     THICC_FUR("Thicc Fur", PassiveEffect.DEFENSE, 2),
-    EXTRA_CHONK("Extra Chonk", PassiveEffect.MAX_HP, 10),
+    EXTRA_CHONK("Extra Chonk", PassiveEffect.VITALITY, 2),
     SUCH_WEALTH("Such Wealth", PassiveEffect.GOLD_PERCENT, 10),
     CRITICAL_BORK("Critical Bork", PassiveEffect.CRIT_PERCENT, 5),
     BIG_BRAIN("Big Brain", PassiveEffect.EXPERIENCE_PERCENT, 5);

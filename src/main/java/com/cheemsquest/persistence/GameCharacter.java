@@ -3,8 +3,8 @@ package com.cheemsquest.persistence;
 import com.cheemsquest.engine.attribute.Attribute;
 import com.cheemsquest.engine.attribute.Attributes;
 import com.cheemsquest.engine.attribute.CombatStats;
-import com.cheemsquest.engine.attribute.GearBonus;
 import com.cheemsquest.engine.attribute.ScalingProfile;
+import com.cheemsquest.engine.attribute.StatBonus;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.progression.Progression;
 import com.cheemsquest.engine.skill.SkillType;
@@ -151,7 +151,15 @@ public class GameCharacter {
     }
 
     public Attributes attributes() {
-        return baseAttributes().plus(equipmentBonus().attributes());
+        return baseAttributes().plus(bonuses().attributes());
+    }
+
+    public int luckRewardPercent() {
+        return ScalingProfile.luckRewardPercent(attributes().luck());
+    }
+
+    public StatBonus bonuses() {
+        return equipmentBonus().plus(SkillTree.CHEEMS.statBonus(learnedTalents()));
     }
 
     public int attributePoints() {
@@ -187,16 +195,15 @@ public class GameCharacter {
         return profile().mainAttribute();
     }
 
-    public GearBonus equipmentBonus() {
+    public StatBonus equipmentBonus() {
         return inventory.stream()
                 .filter(InventorySlot::isEquipped)
                 .map(slot -> slot.getItem().bonus())
-                .reduce(GearBonus.NONE, GearBonus::plus);
+                .reduce(StatBonus.NONE, StatBonus::plus);
     }
 
     public CombatStats stats() {
-        return profile().combatStats(attributes(),
-                equipmentBonus().combat().plus(SkillTree.CHEEMS.combatBonus(learnedTalents())));
+        return profile().combatStats(attributes(), bonuses().combat());
     }
 
     public Set<Talent> learnedTalents() {

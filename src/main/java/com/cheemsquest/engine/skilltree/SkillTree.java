@@ -1,6 +1,6 @@
 package com.cheemsquest.engine.skilltree;
 
-import com.cheemsquest.engine.attribute.CombatBonus;
+import com.cheemsquest.engine.attribute.StatBonus;
 import com.cheemsquest.engine.progression.Progression;
 
 import java.util.ArrayDeque;
@@ -97,11 +97,11 @@ public final class SkillTree {
         return state(talent, learned) == TalentState.AVAILABLE && availablePoints(level, learned) > 0;
     }
 
-    public CombatBonus combatBonus(Set<Talent> learned) {
+    public StatBonus statBonus(Set<Talent> learned) {
         return learnedWithRoot(learned).stream()
                 .flatMap(talent -> talent.passive().stream())
-                .map(Passive::combatBonus)
-                .reduce(CombatBonus.NONE, CombatBonus::plus);
+                .map(Passive::statBonus)
+                .reduce(StatBonus.NONE, StatBonus::plus);
     }
 
     public int percentBonus(PassiveEffect effect, Set<Talent> learned) {

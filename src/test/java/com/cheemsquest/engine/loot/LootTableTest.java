@@ -61,6 +61,17 @@ class LootTableTest {
     }
 
     @Test
+    void luckBoostRaisesTheDropChanceProportionally() {
+        LootTable<String> loot = LootTable.of(0.5, drops);
+
+        assertThat(loot.boosted(10).dropChance()).isCloseTo(0.55, within(1e-9));
+        assertThat(loot.boosted(0)).isSameAs(loot);
+        assertThat(LootTable.of(0.8, drops).boosted(50).dropChance()).isEqualTo(1.0);
+        assertThat(LootTable.<String>empty().boosted(50).dropChance()).isZero();
+        assertThatThrownBy(() -> loot.boosted(-1)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void rejectsChanceOutsideOfRange() {
         assertThatThrownBy(() -> LootTable.of(1.5, drops)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> LootTable.of(-0.1, drops)).isInstanceOf(IllegalArgumentException.class);

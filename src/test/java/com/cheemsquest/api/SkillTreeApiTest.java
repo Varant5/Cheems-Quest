@@ -73,8 +73,8 @@ class SkillTreeApiTest {
                         containsInAnyOrder("BUFF_PAWS", "EXTRA_CHONK", "SUCH_WEALTH")))
                 .andExpect(jsonPath("$.talents[?(@.code == 'BONK')].links[*]",
                         containsInAnyOrder("BUFF_PAWS", "EXTRA_CHONK", "SUCH_WEALTH")))
-                .andExpect(jsonPath("$.talents[?(@.code == 'BUFF_PAWS')].effect", containsInAnyOrder("ATTACK")))
-                .andExpect(jsonPath("$.talents[?(@.code == 'BUFF_PAWS')].amount", containsInAnyOrder(2)))
+                .andExpect(jsonPath("$.talents[?(@.code == 'BUFF_PAWS')].effect", containsInAnyOrder("STRENGTH")))
+                .andExpect(jsonPath("$.talents[?(@.code == 'BUFF_PAWS')].amount", containsInAnyOrder(1)))
                 .andExpect(jsonPath("$.talents[?(@.code == 'BONK')].active", containsInAnyOrder(true)));
         mvc.perform(get("/api/characters/{id}", id))
                 .andExpect(jsonPath("$.skillPoints").value(0));
@@ -105,7 +105,7 @@ class SkillTreeApiTest {
         learn("EXTRA_CHONK").andExpect(status().isOk());
 
         mvc.perform(get("/api/characters/{id}", id))
-                .andExpect(jsonPath("$.maxHp").value(70))
+                .andExpect(jsonPath("$.maxHp").value(72))
                 .andExpect(jsonPath("$.hp").value(60));
     }
 

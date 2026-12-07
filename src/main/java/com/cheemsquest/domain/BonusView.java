@@ -2,7 +2,7 @@ package com.cheemsquest.domain;
 
 import com.cheemsquest.engine.attribute.Attributes;
 import com.cheemsquest.engine.attribute.CombatBonus;
-import com.cheemsquest.engine.attribute.GearBonus;
+import com.cheemsquest.engine.attribute.StatBonus;
 
 public record BonusView(
         int maxHp,
@@ -16,7 +16,7 @@ public record BonusView(
         int vitality,
         int luck) {
 
-    static BonusView of(GearBonus bonus) {
+    static BonusView of(StatBonus bonus) {
         CombatBonus combat = bonus.combat();
         Attributes attributes = bonus.attributes();
         return new BonusView(combat.maxHp(), combat.physicalAttack(), combat.magicAttack(),

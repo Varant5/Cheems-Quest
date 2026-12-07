@@ -35,7 +35,7 @@ class LootListener {
             DungeonRun run = runs.findById(event.dungeonRunId())
                     .orElseThrow(() -> new IllegalStateException("Dungeon run " + event.dungeonRunId() + " is missing"));
             Rewards.stashGold(character, run, enemy.goldDrop().roll(rng), event.log());
-            enemy.lootTable().roll(rng).ifPresent(item -> {
+            enemy.lootTable().boosted(character.luckRewardPercent()).roll(rng).ifPresent(item -> {
                 run.stash(item);
                 event.log().add("Loot! " + event.enemyName() + " drops " + item.getName() + " ("
                         + item.getRarity() + "). Into the bag it goes.");
@@ -43,7 +43,8 @@ class LootListener {
             return;
         }
         Rewards.grantGold(character, enemy.goldDrop().roll(rng), event.log());
-        enemy.lootTable().roll(rng).ifPresent(item -> itemRewards.grant(character, item,
+        enemy.lootTable().boosted(character.luckRewardPercent()).roll(rng).ifPresent(item -> itemRewards.grant(
+                character, item,
                 "Loot! " + event.enemyName() + " drops " + item.getName() + " (" + item.getRarity() + ").",
                 event.log()));
     }

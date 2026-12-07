@@ -37,6 +37,16 @@ public final class LootTable<T> {
         return Optional.of(drops.pick(rng));
     }
 
+    public LootTable<T> boosted(int percent) {
+        if (percent < 0) {
+            throw new IllegalArgumentException("boost cannot be negative, got " + percent);
+        }
+        if (drops == null || percent == 0) {
+            return this;
+        }
+        return new LootTable<>(Math.min(1.0, dropChance * (100 + percent) / 100.0), drops);
+    }
+
     public double dropChance() {
         return drops == null ? 0.0 : dropChance;
     }

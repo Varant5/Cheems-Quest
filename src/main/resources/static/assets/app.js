@@ -25,11 +25,11 @@ const TALENTS = {
     STUNNING_RESPECT: {icon: "🫡", col: 3, row: 4, hint: "weak, may stun", detail: "0.5x damage, 60% stun"}
 };
 const PASSIVE_TEXT = {
-    ATTACK: (amount) => `+${amount} ATK`,
+    STRENGTH: (amount) => `+${amount} STR`,
+    VITALITY: (amount) => `+${amount} VIT`,
     DEFENSE: (amount) => `+${amount} DEF`,
-    MAX_HP: (amount) => `+${amount} max HP`,
     GOLD_PERCENT: (amount) => `+${amount}% gold from fights`,
-    CRIT_PERCENT: (amount) => `+${amount}% crit for Bonk and Stonks`,
+    CRIT_PERCENT: (amount) => `+${amount}% crit`,
     EXPERIENCE_PERCENT: (amount) => `+${amount}% EXP`
 };
 const FIRST_ITEM_KEY = 6;

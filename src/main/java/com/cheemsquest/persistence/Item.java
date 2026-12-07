@@ -2,7 +2,7 @@ package com.cheemsquest.persistence;
 
 import com.cheemsquest.engine.attribute.Attributes;
 import com.cheemsquest.engine.attribute.CombatBonus;
-import com.cheemsquest.engine.attribute.GearBonus;
+import com.cheemsquest.engine.attribute.StatBonus;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.item.Rarity;
@@ -87,7 +87,7 @@ public class Item {
     @Column(name = "buy_price")
     private Integer buyPrice;
 
-    public Item(String code, String name, String description, EquipmentSlot slot, Rarity rarity, GearBonus bonus,
+    public Item(String code, String name, String description, EquipmentSlot slot, Rarity rarity, StatBonus bonus,
                 int sellValue) {
         this.code = code;
         this.name = name;
@@ -111,15 +111,15 @@ public class Item {
 
     public static Item consumable(String code, String name, Rarity rarity, ItemEffect effect, int effectPower,
                                   int sellValue, int buyPrice) {
-        Item item = new Item(code, name, "", null, rarity, GearBonus.NONE, sellValue);
+        Item item = new Item(code, name, "", null, rarity, StatBonus.NONE, sellValue);
         item.effect = effect;
         item.effectPower = effectPower;
         item.buyPrice = buyPrice;
         return item;
     }
 
-    public GearBonus bonus() {
-        return new GearBonus(
+    public StatBonus bonus() {
+        return new StatBonus(
                 new Attributes(bonusStrength, bonusAgility, bonusIntelligence, bonusVitality, bonusLuck),
                 new CombatBonus(bonusMaxHp, bonusPhysicalAttack, bonusMagicAttack, bonusPhysicalDefense,
                         bonusMagicDefense, 0, 0));

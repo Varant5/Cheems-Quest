@@ -129,8 +129,9 @@ class EncounterApiTest {
                 .andExpect(jsonPath("$.log", hasItem("Wild Karen Doge is down!")))
                 .andExpect(jsonPath("$.events[*].type", contains("SKILL", "HIT", "DOWN")))
                 .andExpect(jsonPath("$.log", hasItem(containsString("VICTORY!"))))
-                .andExpect(jsonPath("$.log[-2]").value("Cheems gains 20 EXP."))
-                .andExpect(jsonPath("$.log[-1]").value("Cheems finds 8 gold."))
+                .andExpect(jsonPath("$.log[-3]").value("Cheems gains 20 EXP."))
+                .andExpect(jsonPath("$.log[-2]").value("Cheems finds 8 gold."))
+                .andExpect(jsonPath("$.log[-1]").value("Loot! Wild Karen Doge drops Karen's Wig (RARE)."))
                 .andExpect(jsonPath("$.hp").value(44));
 
         mvc.perform(get("/api/characters/{id}/encounter", id))
@@ -151,8 +152,8 @@ class EncounterApiTest {
 
         act("BITE")
                 .andExpect(jsonPath("$.status").value("VICTORY"))
-                .andExpect(jsonPath("$.log[-2]").value("Cheems gains 21 EXP (+1 talent bonus)."))
-                .andExpect(jsonPath("$.log[-1]").value("Cheems finds 9 gold (+1 talent bonus)."));
+                .andExpect(jsonPath("$.log[-3]").value("Cheems gains 21 EXP (+1 talent bonus)."))
+                .andExpect(jsonPath("$.log[-2]").value("Cheems finds 9 gold (+1 talent bonus)."));
         mvc.perform(get("/api/characters/{id}", id))
                 .andExpect(jsonPath("$.experience").value(21))
                 .andExpect(jsonPath("$.gold").value(9));
@@ -186,7 +187,7 @@ class EncounterApiTest {
         act("STONKS")
                 .andExpect(jsonPath("$.status").value("VICTORY"))
                 .andExpect(jsonPath("$.log", hasItem("Much profit! Cheems cashes in 10 gold.")))
-                .andExpect(jsonPath("$.log[-1]").value("Cheems finds 8 gold."));
+                .andExpect(jsonPath("$.log[-2]").value("Cheems finds 8 gold."));
         mvc.perform(get("/api/characters/{id}", id))
                 .andExpect(jsonPath("$.gold").value(18));
     }
