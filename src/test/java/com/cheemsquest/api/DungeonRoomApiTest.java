@@ -3,6 +3,7 @@ package com.cheemsquest.api;
 import com.cheemsquest.TestRandomConfiguration;
 import com.cheemsquest.TestRandomConfiguration.SettableRandom;
 import com.cheemsquest.TestcontainersConfiguration;
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.combat.BattleStatus;
 import com.cheemsquest.engine.dungeon.DungeonBlueprint;
 import com.cheemsquest.engine.dungeon.DungeonGenerator;
@@ -10,7 +11,6 @@ import com.cheemsquest.engine.dungeon.DungeonLayout;
 import com.cheemsquest.engine.dungeon.Room;
 import com.cheemsquest.engine.dungeon.RoomType;
 import com.cheemsquest.engine.dungeon.Treasure;
-import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.persistence.DungeonRepository;
 import com.cheemsquest.persistence.EncounterRepository;
 import com.cheemsquest.persistence.Enemy;
@@ -188,7 +188,7 @@ class DungeonRoomApiTest {
                 .andExpect(jsonPath("$.encounter.enemies[0].maxHp").value(maxHp(elite.enemies().getFirst(), power)));
         setEnemyHp(1);
 
-        int exp = Stats.scale(enemy(elite.enemies().getFirst()).getExpReward(), power);
+        int exp = CombatStats.scale(enemy(elite.enemies().getFirst()).getExpReward(), power);
         bonk().andExpect(jsonPath("$.log", hasItem("Cheems gains " + exp + " EXP.")));
     }
 
@@ -385,7 +385,7 @@ class DungeonRoomApiTest {
     }
 
     private int maxHp(String enemyCode, int power) {
-        return Stats.scale(enemy(enemyCode).getMaxHp(), power);
+        return CombatStats.scale(enemy(enemyCode).getMaxHp(), power);
     }
 
     private int gold() {

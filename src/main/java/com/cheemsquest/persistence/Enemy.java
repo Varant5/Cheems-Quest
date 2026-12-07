@@ -1,11 +1,11 @@
 package com.cheemsquest.persistence;
 
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.combat.EnemyAi;
 import com.cheemsquest.engine.combat.PhasedEnemyAi;
 import com.cheemsquest.engine.combat.TacticalEnemyAi;
 import com.cheemsquest.engine.loot.GoldDrop;
 import com.cheemsquest.engine.loot.LootTable;
-import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.engine.random.WeightedTable;
 import com.cheemsquest.engine.skill.Skill;
 import jakarta.persistence.CollectionTable;
@@ -40,11 +40,23 @@ public class Enemy {
     @Column(name = "max_hp", nullable = false)
     private int maxHp;
 
-    @Column(nullable = false)
-    private int attack;
+    @Column(name = "physical_attack", nullable = false)
+    private int physicalAttack;
 
-    @Column(nullable = false)
-    private int defense;
+    @Column(name = "magic_attack", nullable = false)
+    private int magicAttack;
+
+    @Column(name = "physical_defense", nullable = false)
+    private int physicalDefense;
+
+    @Column(name = "magic_defense", nullable = false)
+    private int magicDefense;
+
+    @Column(name = "dodge_percent", nullable = false)
+    private int dodgePercent;
+
+    @Column(name = "crit_percent", nullable = false)
+    private int critPercent;
 
     @Column(name = "exp_reward", nullable = false)
     private int expReward;
@@ -80,8 +92,9 @@ public class Enemy {
         return new GoldDrop(goldMin, goldMax);
     }
 
-    public Stats stats() {
-        return new Stats(maxHp, attack, defense);
+    public CombatStats stats() {
+        return new CombatStats(maxHp, physicalAttack, magicAttack, physicalDefense, magicDefense, dodgePercent,
+                critPercent);
     }
 
     public EnemyAi ai() {

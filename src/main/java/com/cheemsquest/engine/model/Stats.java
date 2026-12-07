@@ -20,15 +20,4 @@ public record Stats(int maxHp, int attack, int defense) {
     public CombatStats toCombatStats() {
         return CombatStats.basic(maxHp, attack, defense);
     }
-
-    public Stats scaled(int percent) {
-        return new Stats(scale(maxHp, percent), scale(attack, percent), defense);
-    }
-
-    public static int scale(int value, int percent) {
-        if (percent <= 0) {
-            throw new IllegalArgumentException("percent must be positive, got " + percent);
-        }
-        return (int) Math.round(value * percent / 100.0);
-    }
 }

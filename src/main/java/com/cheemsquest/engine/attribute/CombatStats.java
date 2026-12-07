@@ -39,6 +39,18 @@ public record CombatStats(
         };
     }
 
+    public CombatStats scaled(int percent) {
+        return new CombatStats(scale(maxHp, percent), scale(physicalAttack, percent), scale(magicAttack, percent),
+                physicalDefense, magicDefense, dodgePercent, critPercent);
+    }
+
+    public static int scale(int value, int percent) {
+        if (percent <= 0) {
+            throw new IllegalArgumentException("percent must be positive, got " + percent);
+        }
+        return (int) Math.round(value * percent / 100.0);
+    }
+
     public CombatStats plus(CombatBonus bonus) {
         return new CombatStats(
                 maxHp + bonus.maxHp(),

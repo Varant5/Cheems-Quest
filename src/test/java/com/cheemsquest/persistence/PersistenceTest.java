@@ -1,6 +1,7 @@
 package com.cheemsquest.persistence;
 
 import com.cheemsquest.TestcontainersConfiguration;
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.dungeon.DungeonBlueprint;
 import com.cheemsquest.engine.dungeon.RoomType;
 import com.cheemsquest.engine.model.Stats;
@@ -114,7 +115,7 @@ class PersistenceTest {
     void enemyHasStatsAndWeightedSkills() {
         Enemy buffDoge = enemies.findById("BUFF_DOGE").orElseThrow();
 
-        assertThat(buffDoge.stats()).isEqualTo(new Stats(120, 16, 5));
+        assertThat(buffDoge.stats()).isEqualTo(new CombatStats(120, 16, 16, 5, 5, 0, 0));
         assertThat(buffDoge.getSkills())
                 .extracting(EnemySkill::getSkill, EnemySkill::getWeight)
                 .containsExactlyInAnyOrder(

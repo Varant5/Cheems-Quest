@@ -1,8 +1,8 @@
 package com.cheemsquest.persistence;
 
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.combat.BattleStatus;
 import com.cheemsquest.engine.dungeon.Room;
-import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.engine.model.StatusEffect;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -93,12 +93,12 @@ public class Encounter {
         this.startedAt = Instant.now();
     }
 
-    public Stats enemyStats(int position) {
+    public CombatStats enemyStats(int position) {
         return enemies.get(position).getEnemy().stats().scaled(powerPercent);
     }
 
     public int enemyExpReward(int position) {
-        return Stats.scale(enemies.get(position).getEnemy().getExpReward(), powerPercent);
+        return CombatStats.scale(enemies.get(position).getEnemy().getExpReward(), powerPercent);
     }
 
     public void updateEnemyHp(int position, int hp) {

@@ -111,7 +111,7 @@ public class EncounterService {
         List<String> labels = EncounterView.enemyLabels(encounter);
         List<Combatant> foes = IntStream.range(0, encounter.getEnemies().size())
                 .mapToObj(i -> {
-                    Combatant foe = new Combatant(labels.get(i), encounter.enemyStats(i).toCombatStats(),
+                    Combatant foe = new Combatant(labels.get(i), encounter.enemyStats(i),
                             encounter.getEnemies().get(i).getCurrentHp());
                     encounter.statusesOf(i).forEach(foe::afflict);
                     return foe;
