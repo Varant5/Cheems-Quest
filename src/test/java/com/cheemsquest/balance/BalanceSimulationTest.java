@@ -145,7 +145,7 @@ class BalanceSimulationTest {
         for (int i = 0; i < points; i++) {
             attributes = attributes.plus(POINT_PATTERN.get(i % POINT_PATTERN.size()), 1);
         }
-        StatBonus bonus = SkillTree.CHEEMS.statBonus(talents(scenario.level()));
+        StatBonus bonus = SkillTree.WARRIOR.statBonus(talents(scenario.level()));
         for (String code : scenario.gear()) {
             bonus = bonus.plus(items.findById(code).orElseThrow().bonus());
         }

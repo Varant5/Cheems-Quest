@@ -1,0 +1,136 @@
+package com.cheemsquest.engine.skilltree;
+
+import com.cheemsquest.engine.attribute.Attribute;
+import com.cheemsquest.engine.attribute.Attributes;
+import com.cheemsquest.engine.attribute.CombatBonus;
+import com.cheemsquest.engine.attribute.StatBonus;
+import com.cheemsquest.engine.hero.CharacterClass;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static com.cheemsquest.engine.skilltree.Talent.BACKSTAB;
+import static com.cheemsquest.engine.skilltree.Talent.BIG_BRAIN;
+import static com.cheemsquest.engine.skilltree.Talent.BITE;
+import static com.cheemsquest.engine.skilltree.Talent.BONK;
+import static com.cheemsquest.engine.skilltree.Talent.BORK_BOLT;
+import static com.cheemsquest.engine.skilltree.Talent.BRAIN_FREEZE;
+import static com.cheemsquest.engine.skilltree.Talent.COMFY_ROBE;
+import static com.cheemsquest.engine.skilltree.Talent.CRITICAL_BORK;
+import static com.cheemsquest.engine.skilltree.Talent.DOUBLE_NIBBLE;
+import static com.cheemsquest.engine.skilltree.Talent.EXTRA_CHONK;
+import static com.cheemsquest.engine.skilltree.Talent.GALAXY_BRAIN;
+import static com.cheemsquest.engine.skilltree.Talent.LUCKY_TAIL;
+import static com.cheemsquest.engine.skilltree.Talent.MANA_NAP;
+import static com.cheemsquest.engine.skilltree.Talent.MUCH_ZAP_STORM;
+import static com.cheemsquest.engine.skilltree.Talent.POISON_PAW;
+import static com.cheemsquest.engine.skilltree.Talent.QUICK_PAWS;
+import static com.cheemsquest.engine.skilltree.Talent.SMOKE_BORK;
+import static com.cheemsquest.engine.skilltree.Talent.SNEAKY_NIBBLE;
+import static com.cheemsquest.engine.skilltree.Talent.SUCH_FIREBALL;
+import static com.cheemsquest.engine.skilltree.Talent.SUCH_WEALTH;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class ClassTreeTest {
+
+    @ParameterizedTest
+    @EnumSource(CharacterClass.class)
+    void everyClassTreeHasElevenPlacedTalentsOnDistinctSpots(CharacterClass characterClass) {
+        SkillTree tree = characterClass.skillTree();
+
+        assertThat(tree.talents()).hasSize(11);
+        List<TreeSpot> spots = tree.talents().stream().map(talent -> tree.spot(talent).orElseThrow()).toList();
+        assertThat(spots).doesNotHaveDuplicates();
+        assertThat(tree.spot(tree.root())).contains(new TreeSpot(2, 0));
+        assertThat(tree.talents()).contains(EXTRA_CHONK, SUCH_WEALTH, CRITICAL_BORK, BIG_BRAIN);
+    }
+
+    @Test
+    void eachClassHasItsOwnRootAndSkills() {
+        assertThat(CharacterClass.WARRIOR.skillTree().root()).isEqualTo(BONK);
+        assertThat(CharacterClass.MAGE.skillTree().root()).isEqualTo(BORK_BOLT);
+        assertThat(CharacterClass.ROGUE.skillTree().root()).isEqualTo(SNEAKY_NIBBLE);
+        assertThat(actives(SkillTree.MAGE)).containsExactly(BORK_BOLT, SUCH_FIREBALL, MUCH_ZAP_STORM, BRAIN_FREEZE,
+                MANA_NAP);
+        assertThat(actives(SkillTree.ROGUE)).containsExactly(SNEAKY_NIBBLE, DOUBLE_NIBBLE, POISON_PAW, BACKSTAB,
+                SMOKE_BORK);
+    }
+
+    @Test
+    void everyActiveTalentBelongsToExactlyOneClass() {
+        for (Talent talent : Talent.values()) {
+            long owners = Arrays.stream(CharacterClass.values())
+                    .filter(characterClass -> characterClass.skillTree().contains(talent))
+                    .count();
+            if (talent.isActive()) {
+                assertThat(owners).as(talent.name()).isEqualTo(1);
+            } else {
+                assertThat(owners).as(talent.name()).isPositive();
+            }
+        }
+    }
+
+    @Test
+    void mageBottomSpellsOpenFromTwoSides() {
+        SkillTree mage = SkillTree.MAGE;
+
+        assertThat(mage.state(MUCH_ZAP_STORM, Set.of(GALAXY_BRAIN, SUCH_FIREBALL, CRITICAL_BORK)))
+                .isEqualTo(TalentState.AVAILABLE);
+        assertThat(mage.state(MUCH_ZAP_STORM, Set.of(EXTRA_CHONK, COMFY_ROBE))).isEqualTo(TalentState.AVAILABLE);
+        assertThat(mage.state(BRAIN_FREEZE, Set.of(SUCH_WEALTH, MANA_NAP, BIG_BRAIN))).isEqualTo(TalentState.AVAILABLE);
+        assertThatThrownBy(() -> mage.state(BITE, Set.of())).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void rogueComboSkillsSitAtTheBottom() {
+        SkillTree rogue = SkillTree.ROGUE;
+
+        assertThat(rogue.state(BACKSTAB, Set.of(EXTRA_CHONK, POISON_PAW))).isEqualTo(TalentState.AVAILABLE);
+        assertThat(rogue.state(SMOKE_BORK, Set.of(QUICK_PAWS, DOUBLE_NIBBLE, CRITICAL_BORK)))
+                .isEqualTo(TalentState.AVAILABLE);
+        assertThat(rogue.spot(LUCKY_TAIL)).contains(new TreeSpot(4, 2));
+    }
+
+    @Test
+    void newPassivesRaiseAttributesAndMagicDefense() {
+        assertThat(GALAXY_BRAIN.passive().orElseThrow().statBonus())
+                .isEqualTo(new StatBonus(Attributes.ZERO.plus(Attribute.INTELLIGENCE, 2), CombatBonus.NONE));
+        assertThat(QUICK_PAWS.passive().orElseThrow().statBonus())
+                .isEqualTo(new StatBonus(Attributes.ZERO.plus(Attribute.AGILITY, 2), CombatBonus.NONE));
+        assertThat(LUCKY_TAIL.passive().orElseThrow().statBonus())
+                .isEqualTo(new StatBonus(Attributes.ZERO.plus(Attribute.LUCK, 3), CombatBonus.NONE));
+        assertThat(COMFY_ROBE.passive().orElseThrow().statBonus())
+                .isEqualTo(StatBonus.of(new CombatBonus(0, 0, 0, 0, 2, 0, 0)));
+    }
+
+    @Test
+    void activeTalentsDescribeThemselves() {
+        assertThat(BACKSTAB.hint()).contains("x2 on stunned or poisoned");
+        assertThat(MANA_NAP.detail()).contains("Heals 25% of max HP");
+        assertThat(GALAXY_BRAIN.hint()).isEmpty();
+    }
+
+    @Test
+    void placementNeedsFreeSpotsAndLinkedTalents() {
+        assertThatThrownBy(() -> SkillTree.rootedAt(BONK).link(BONK, BITE).place(BONK, 0, 0).place(BITE, 0, 0))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> SkillTree.rootedAt(BONK).place(BITE, 1, 1).build())
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> SkillTree.rootedAt(BONK).place(null, 1, 1))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new TreeSpot(-1, 0)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(SkillTree.rootedAt(BONK).place(BONK, 0, 0).place(BONK, 0, 0).build().spot(BONK))
+                .contains(new TreeSpot(0, 0));
+        assertThat(SkillTree.rootedAt(BONK).build().spot(BONK)).isEmpty();
+    }
+
+    private static List<Talent> actives(SkillTree tree) {
+        return tree.talents().stream().filter(Talent::isActive).collect(Collectors.toList());
+    }
+}

@@ -93,7 +93,9 @@ class StatusSkillTest {
     void playerSkillsAreTheSkillTreeOnes() {
         assertThat(SkillType.values()).filteredOn(SkillType::isPlayerSkill)
                 .containsExactly(SkillType.BONK, SkillType.BITE, SkillType.BONKING_SPIN,
-                        SkillType.STUNNING_RESPECT, SkillType.STONKS);
+                        SkillType.STUNNING_RESPECT, SkillType.STONKS, SkillType.BORK_BOLT, SkillType.SUCH_FIREBALL,
+                        SkillType.MUCH_ZAP_STORM, SkillType.BRAIN_FREEZE, SkillType.MANA_NAP, SkillType.SNEAKY_NIBBLE,
+                        SkillType.DOUBLE_NIBBLE, SkillType.POISON_PAW, SkillType.BACKSTAB, SkillType.SMOKE_BORK);
     }
 
     @Test

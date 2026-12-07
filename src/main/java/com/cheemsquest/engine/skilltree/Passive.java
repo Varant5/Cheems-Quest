@@ -25,11 +25,19 @@ public record Passive(PassiveEffect effect, int amount) {
 
     public StatBonus statBonus() {
         return switch (effect) {
-            case STRENGTH -> new StatBonus(Attributes.ZERO.plus(Attribute.STRENGTH, amount), CombatBonus.NONE);
-            case VITALITY -> new StatBonus(Attributes.ZERO.plus(Attribute.VITALITY, amount), CombatBonus.NONE);
+            case STRENGTH -> attribute(Attribute.STRENGTH);
+            case AGILITY -> attribute(Attribute.AGILITY);
+            case INTELLIGENCE -> attribute(Attribute.INTELLIGENCE);
+            case VITALITY -> attribute(Attribute.VITALITY);
+            case LUCK -> attribute(Attribute.LUCK);
             case DEFENSE -> StatBonus.of(new CombatBonus(0, 0, 0, amount, 0, 0, 0));
+            case MAGIC_DEFENSE -> StatBonus.of(new CombatBonus(0, 0, 0, 0, amount, 0, 0));
             case CRIT_PERCENT -> StatBonus.of(new CombatBonus(0, 0, 0, 0, 0, 0, amount));
             case GOLD_PERCENT, EXPERIENCE_PERCENT -> StatBonus.NONE;
         };
+    }
+
+    private StatBonus attribute(Attribute attribute) {
+        return new StatBonus(Attributes.ZERO.plus(attribute, amount), CombatBonus.NONE);
     }
 }

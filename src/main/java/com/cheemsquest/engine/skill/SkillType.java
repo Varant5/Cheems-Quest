@@ -9,16 +9,16 @@ public enum SkillType {
     TOXIC_DROOL(new ToxicDrool(), false),
     FROST_BREATH(new FrostBreath(), false),
     HEADBUTT(new Headbutt(), false),
-    BORK_BOLT(new BorkBolt(), false),
-    SUCH_FIREBALL(new SuchFireball(), false),
-    MUCH_ZAP_STORM(new MuchZapStorm(), false),
-    BRAIN_FREEZE(new BrainFreeze(), false),
-    MANA_NAP(new ManaNap(), false),
-    SNEAKY_NIBBLE(new SneakyNibble(), false),
-    DOUBLE_NIBBLE(new DoubleNibble(), false),
-    POISON_PAW(new PoisonPaw(), false),
-    BACKSTAB(new Backstab(), false),
-    SMOKE_BORK(new SmokeBork(), false);
+    BORK_BOLT(new BorkBolt(), true),
+    SUCH_FIREBALL(new SuchFireball(), true),
+    MUCH_ZAP_STORM(new MuchZapStorm(), true),
+    BRAIN_FREEZE(new BrainFreeze(), true),
+    MANA_NAP(new ManaNap(), true),
+    SNEAKY_NIBBLE(new SneakyNibble(), true),
+    DOUBLE_NIBBLE(new DoubleNibble(), true),
+    POISON_PAW(new PoisonPaw(), true),
+    BACKSTAB(new Backstab(), true),
+    SMOKE_BORK(new SmokeBork(), true);
 
     private final Skill skill;
     private final boolean playerSkill;

@@ -1,32 +1,49 @@
 package com.cheemsquest.domain;
 
+import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.skilltree.Passive;
 import com.cheemsquest.engine.skilltree.PassiveEffect;
 import com.cheemsquest.engine.skilltree.SkillTree;
 import com.cheemsquest.engine.skilltree.Talent;
 import com.cheemsquest.engine.skilltree.TalentState;
+import com.cheemsquest.engine.skilltree.TreeSpot;
 import com.cheemsquest.persistence.GameCharacter;
 
 import java.util.List;
 import java.util.Set;
 
-public record SkillTreeView(int level, int skillPoints, int resetCost, boolean resetHere, List<TalentView> talents) {
+public record SkillTreeView(
+        CharacterClass characterClass,
+        int level,
+        int skillPoints,
+        int resetCost,
+        boolean resetHere,
+        List<TalentView> talents) {
 
     public record TalentView(
             Talent code,
             String name,
             boolean active,
+            String hint,
+            String detail,
             PassiveEffect effect,
             Integer amount,
             TalentState state,
+            Integer column,
+            Integer row,
             List<Talent> links) {
 
         static TalentView of(SkillTree tree, Talent talent, Set<Talent> learned) {
             Passive passive = talent.passive().orElse(null);
+            TreeSpot spot = tree.spot(talent).orElse(null);
             return new TalentView(talent, talent.displayName(), talent.isActive(),
+                    talent.hint().orElse(null),
+                    talent.detail().orElse(null),
                     passive == null ? null : passive.effect(),
                     passive == null ? null : passive.amount(),
                     tree.state(talent, learned),
+                    spot == null ? null : spot.column(),
+                    spot == null ? null : spot.row(),
                     List.copyOf(tree.neighbours(talent)));
         }
     }
@@ -36,12 +53,13 @@ public record SkillTreeView(int level, int skillPoints, int resetCost, boolean r
     }
 
     static SkillTreeView from(GameCharacter character) {
-        SkillTree tree = SkillTree.CHEEMS;
+        SkillTree tree = character.skillTree();
         Set<Talent> learned = character.learnedTalents();
         List<TalentView> talents = tree.talents().stream()
                 .map(talent -> TalentView.of(tree, talent, learned))
                 .toList();
         boolean atHome = GameRules.HOME_LOCATION.equals(character.getLocation().getCode());
-        return new SkillTreeView(character.getLevel(), character.skillPoints(), resetCost(character), atHome, talents);
+        return new SkillTreeView(character.getCharacterClass(), character.getLevel(), character.skillPoints(),
+                resetCost(character), atHome, talents);
     }
 }

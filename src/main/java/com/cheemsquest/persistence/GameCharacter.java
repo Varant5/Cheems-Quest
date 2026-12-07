@@ -143,6 +143,10 @@ public class GameCharacter {
         return Set.copyOf(visitedLocations);
     }
 
+    public SkillTree skillTree() {
+        return characterClass.skillTree();
+    }
+
     public ScalingProfile profile() {
         return characterClass.profile();
     }
@@ -166,7 +170,7 @@ public class GameCharacter {
     }
 
     public StatBonus bonuses() {
-        return equipmentBonus().plus(SkillTree.CHEEMS.statBonus(learnedTalents()));
+        return equipmentBonus().plus(skillTree().statBonus(learnedTalents()));
     }
 
     public int attributePoints() {
@@ -218,15 +222,15 @@ public class GameCharacter {
     }
 
     public int skillPoints() {
-        return SkillTree.CHEEMS.availablePoints(level, learnedTalents());
+        return skillTree().availablePoints(level, learnedTalents());
     }
 
     public int percentBonus(PassiveEffect effect) {
-        return SkillTree.CHEEMS.percentBonus(effect, learnedTalents());
+        return skillTree().percentBonus(effect, learnedTalents());
     }
 
     public boolean knows(Talent talent) {
-        return SkillTree.CHEEMS.learnedWithRoot(learnedTalents()).contains(talent);
+        return skillTree().learnedWithRoot(learnedTalents()).contains(talent);
     }
 
     public boolean knows(SkillType skill) {
@@ -234,7 +238,7 @@ public class GameCharacter {
     }
 
     public int spentSkillPoints() {
-        return SkillTree.CHEEMS.spentPoints(learnedTalents());
+        return skillTree().spentPoints(learnedTalents());
     }
 
     public int forgetTalents() {
@@ -252,7 +256,7 @@ public class GameCharacter {
     }
 
     public void learn(Talent talent) {
-        if (!SkillTree.CHEEMS.canLearn(talent, level, learnedTalents())) {
+        if (!skillTree().canLearn(talent, level, learnedTalents())) {
             throw new IllegalArgumentException(name + " cannot learn " + talent + " now");
         }
         learnedTalents.add(talent);

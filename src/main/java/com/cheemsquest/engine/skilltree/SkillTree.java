@@ -9,47 +9,85 @@ import java.util.Deque;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
+import static com.cheemsquest.engine.skilltree.Talent.BACKSTAB;
 import static com.cheemsquest.engine.skilltree.Talent.BIG_BRAIN;
 import static com.cheemsquest.engine.skilltree.Talent.BITE;
 import static com.cheemsquest.engine.skilltree.Talent.BONK;
 import static com.cheemsquest.engine.skilltree.Talent.BONKING_SPIN;
+import static com.cheemsquest.engine.skilltree.Talent.BORK_BOLT;
+import static com.cheemsquest.engine.skilltree.Talent.BRAIN_FREEZE;
 import static com.cheemsquest.engine.skilltree.Talent.BUFF_PAWS;
+import static com.cheemsquest.engine.skilltree.Talent.COMFY_ROBE;
 import static com.cheemsquest.engine.skilltree.Talent.CRITICAL_BORK;
+import static com.cheemsquest.engine.skilltree.Talent.DOUBLE_NIBBLE;
 import static com.cheemsquest.engine.skilltree.Talent.EXTRA_CHONK;
+import static com.cheemsquest.engine.skilltree.Talent.GALAXY_BRAIN;
+import static com.cheemsquest.engine.skilltree.Talent.LUCKY_TAIL;
+import static com.cheemsquest.engine.skilltree.Talent.MANA_NAP;
+import static com.cheemsquest.engine.skilltree.Talent.MUCH_ZAP_STORM;
+import static com.cheemsquest.engine.skilltree.Talent.POISON_PAW;
+import static com.cheemsquest.engine.skilltree.Talent.QUICK_PAWS;
+import static com.cheemsquest.engine.skilltree.Talent.SMOKE_BORK;
+import static com.cheemsquest.engine.skilltree.Talent.SNEAKY_NIBBLE;
 import static com.cheemsquest.engine.skilltree.Talent.STONKS;
 import static com.cheemsquest.engine.skilltree.Talent.STUNNING_RESPECT;
+import static com.cheemsquest.engine.skilltree.Talent.SUCH_FIREBALL;
 import static com.cheemsquest.engine.skilltree.Talent.SUCH_WEALTH;
 import static com.cheemsquest.engine.skilltree.Talent.THICC_FUR;
 
 public final class SkillTree {
 
-    public static final SkillTree CHEEMS = rootedAt(BONK)
-            .link(BONK, BUFF_PAWS)
-            .link(BONK, EXTRA_CHONK)
-            .link(BONK, SUCH_WEALTH)
-            .link(BUFF_PAWS, BITE)
-            .link(BITE, CRITICAL_BORK)
-            .link(CRITICAL_BORK, BONKING_SPIN)
-            .link(EXTRA_CHONK, THICC_FUR)
-            .link(THICC_FUR, BONKING_SPIN)
-            .link(THICC_FUR, STUNNING_RESPECT)
-            .link(SUCH_WEALTH, STONKS)
-            .link(STONKS, BIG_BRAIN)
-            .link(BIG_BRAIN, STUNNING_RESPECT)
-            .build();
+    public static final SkillTree WARRIOR = threeBranches(BONK,
+            BUFF_PAWS, EXTRA_CHONK, SUCH_WEALTH,
+            BITE, THICC_FUR, STONKS,
+            CRITICAL_BORK, BIG_BRAIN,
+            BONKING_SPIN, STUNNING_RESPECT);
+
+    public static final SkillTree MAGE = threeBranches(BORK_BOLT,
+            GALAXY_BRAIN, EXTRA_CHONK, SUCH_WEALTH,
+            SUCH_FIREBALL, COMFY_ROBE, MANA_NAP,
+            CRITICAL_BORK, BIG_BRAIN,
+            MUCH_ZAP_STORM, BRAIN_FREEZE);
+
+    public static final SkillTree ROGUE = threeBranches(SNEAKY_NIBBLE,
+            QUICK_PAWS, EXTRA_CHONK, SUCH_WEALTH,
+            DOUBLE_NIBBLE, POISON_PAW, LUCKY_TAIL,
+            CRITICAL_BORK, BIG_BRAIN,
+            SMOKE_BORK, BACKSTAB);
 
     private final Talent root;
     private final Map<Talent, Set<Talent>> neighbours;
+    private final Map<Talent, TreeSpot> spots;
 
-    private SkillTree(Talent root, Map<Talent, Set<Talent>> neighbours) {
+    private SkillTree(Talent root, Map<Talent, Set<Talent>> neighbours, Map<Talent, TreeSpot> spots) {
         this.root = root;
         this.neighbours = neighbours;
+        this.spots = spots;
     }
 
     public static Builder rootedAt(Talent root) {
         return new Builder(root);
+    }
+
+    public static SkillTree threeBranches(Talent root,
+                                          Talent left, Talent middle, Talent right,
+                                          Talent leftSecond, Talent middleSecond, Talent rightSecond,
+                                          Talent leftThird, Talent rightThird,
+                                          Talent bottomLeft, Talent bottomRight) {
+        return rootedAt(root)
+                .link(root, left).link(root, middle).link(root, right)
+                .link(left, leftSecond).link(leftSecond, leftThird).link(leftThird, bottomLeft)
+                .link(middle, middleSecond).link(middleSecond, bottomLeft).link(middleSecond, bottomRight)
+                .link(right, rightSecond).link(rightSecond, rightThird).link(rightThird, bottomRight)
+                .place(root, 2, 0)
+                .place(left, 0, 1).place(middle, 2, 1).place(right, 4, 1)
+                .place(leftSecond, 0, 2).place(middleSecond, 2, 2).place(rightSecond, 4, 2)
+                .place(leftThird, 0, 3).place(rightThird, 4, 3)
+                .place(bottomLeft, 1, 4).place(bottomRight, 3, 4)
+                .build();
     }
 
     public Talent root() {
@@ -67,6 +105,11 @@ public final class SkillTree {
     public Set<Talent> neighbours(Talent talent) {
         requireInTree(talent);
         return Collections.unmodifiableSet(neighbours.get(talent));
+    }
+
+    public Optional<TreeSpot> spot(Talent talent) {
+        requireInTree(talent);
+        return Optional.ofNullable(spots.get(talent));
     }
 
     public Set<Talent> learnedWithRoot(Set<Talent> learned) {
@@ -122,6 +165,7 @@ public final class SkillTree {
 
         private final Talent root;
         private final Map<Talent, Set<Talent>> neighbours = new EnumMap<>(Talent.class);
+        private final Map<Talent, TreeSpot> spots = new EnumMap<>(Talent.class);
 
         private Builder(Talent root) {
             if (root == null) {
@@ -143,6 +187,18 @@ public final class SkillTree {
             return this;
         }
 
+        public Builder place(Talent talent, int column, int row) {
+            if (talent == null) {
+                throw new IllegalArgumentException("placed talent is required");
+            }
+            TreeSpot spot = new TreeSpot(column, row);
+            if (spots.containsValue(spot) && !spot.equals(spots.get(talent))) {
+                throw new IllegalArgumentException("spot " + spot + " is already taken");
+            }
+            spots.put(talent, spot);
+            return this;
+        }
+
         public SkillTree build() {
             Set<Talent> reached = EnumSet.of(root);
             Deque<Talent> queue = new ArrayDeque<>(reached);
@@ -160,7 +216,10 @@ public final class SkillTree {
             }
             Map<Talent, Set<Talent>> copy = new EnumMap<>(Talent.class);
             neighbours.forEach((talent, links) -> copy.put(talent, EnumSet.copyOf(links)));
-            return new SkillTree(root, copy);
+            if (!neighbours.keySet().containsAll(spots.keySet())) {
+                throw new IllegalArgumentException("placed talents must be linked into the tree");
+            }
+            return new SkillTree(root, copy, new EnumMap<>(spots));
         }
     }
 }

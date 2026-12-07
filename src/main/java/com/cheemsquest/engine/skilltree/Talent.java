@@ -6,28 +6,48 @@ import java.util.Arrays;
 import java.util.Optional;
 
 public enum Talent {
-    BONK("Bonk"),
-    BITE("Bite"),
-    BONKING_SPIN("Bonking Spin"),
-    STUNNING_RESPECT("Stunning Respect"),
-    STONKS("Stonks"),
+    BONK("Bonk", "reliable hit", "1.0x damage"),
+    BITE("Bite", "strong, may miss", "1.6x damage, 30% miss"),
+    BONKING_SPIN("Bonking Spin", "hits everyone", "0.6x damage to every enemy"),
+    STUNNING_RESPECT("Stunning Respect", "weak, may stun", "0.5x damage, 60% stun"),
+    STONKS("Stonks", "+10 gold on a kill", "0.8x damage, +10 gold on a kill"),
+    BORK_BOLT("Bork Bolt", "magic, ignores armor", "1.0x magic damage"),
+    SUCH_FIREBALL("Such Fireball", "big boom, may fizzle", "1.5x magic damage, 25% miss"),
+    MUCH_ZAP_STORM("Much Zap Storm", "zaps everyone", "0.6x magic damage to every enemy"),
+    BRAIN_FREEZE("Brain Freeze", "may freeze", "0.6x magic damage, 50% stun"),
+    MANA_NAP("Mana Nap", "heals a quarter", "Heals 25% of max HP"),
+    SNEAKY_NIBBLE("Sneaky Nibble", "crits often", "1.0x damage, +15% crit"),
+    DOUBLE_NIBBLE("Double Nibble", "bites twice", "Two 0.6x bites"),
+    POISON_PAW("Poison Paw", "poisons", "0.5x damage, poison for 3 turns"),
+    BACKSTAB("Backstab", "x2 on stunned or poisoned", "1.0x damage, 2.0x on a stunned or poisoned enemy"),
+    SMOKE_BORK("Smoke Bork", "may stun everyone", "0.3x damage to every enemy, 30% stun each"),
     BUFF_PAWS("Buff Paws", PassiveEffect.STRENGTH, 1),
     THICC_FUR("Thicc Fur", PassiveEffect.DEFENSE, 2),
     EXTRA_CHONK("Extra Chonk", PassiveEffect.VITALITY, 2),
     SUCH_WEALTH("Such Wealth", PassiveEffect.GOLD_PERCENT, 10),
     CRITICAL_BORK("Critical Bork", PassiveEffect.CRIT_PERCENT, 5),
-    BIG_BRAIN("Big Brain", PassiveEffect.EXPERIENCE_PERCENT, 5);
+    BIG_BRAIN("Big Brain", PassiveEffect.EXPERIENCE_PERCENT, 5),
+    GALAXY_BRAIN("Galaxy Brain", PassiveEffect.INTELLIGENCE, 2),
+    COMFY_ROBE("Comfy Robe", PassiveEffect.MAGIC_DEFENSE, 2),
+    QUICK_PAWS("Quick Paws", PassiveEffect.AGILITY, 2),
+    LUCKY_TAIL("Lucky Tail", PassiveEffect.LUCK, 3);
 
     private final String displayName;
+    private final String hint;
+    private final String detail;
     private final Passive passive;
 
-    Talent(String displayName) {
+    Talent(String displayName, String hint, String detail) {
         this.displayName = displayName;
+        this.hint = hint;
+        this.detail = detail;
         this.passive = null;
     }
 
     Talent(String displayName, PassiveEffect effect, int amount) {
         this.displayName = displayName;
+        this.hint = null;
+        this.detail = null;
         this.passive = new Passive(effect, amount);
     }
 
@@ -39,6 +59,14 @@ public enum Talent {
 
     public String displayName() {
         return displayName;
+    }
+
+    public Optional<String> hint() {
+        return Optional.ofNullable(hint);
+    }
+
+    public Optional<String> detail() {
+        return Optional.ofNullable(detail);
     }
 
     public Optional<Passive> passive() {

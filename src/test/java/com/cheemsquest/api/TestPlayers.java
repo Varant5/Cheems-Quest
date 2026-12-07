@@ -63,9 +63,13 @@ final class TestPlayers {
     }
 
     static String createCharacter(MockMvc mvc) throws Exception {
+        return createCharacter(mvc, "Cheems", "WARRIOR");
+    }
+
+    static String createCharacter(MockMvc mvc, String name, String characterClass) throws Exception {
         String body = mvc.perform(post("/api/characters")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\": \"Cheems\"}"))
+                        .content("{\"name\": \"" + name + "\", \"characterClass\": \"" + characterClass + "\"}"))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.id");

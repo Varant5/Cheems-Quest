@@ -28,7 +28,12 @@ public class SkillTreeService {
         if (encounterService.findActive(characterId).isPresent()) {
             throw new GameRuleException("No time to study mid-fight. Such danger!");
         }
-        switch (SkillTree.CHEEMS.state(talent, character.learnedTalents())) {
+        SkillTree tree = character.skillTree();
+        if (!tree.contains(talent)) {
+            throw new GameRuleException(talent.displayName() + " is not in the "
+                    + character.getCharacterClass().displayName() + " skill tree. Such confuse.");
+        }
+        switch (tree.state(talent, character.learnedTalents())) {
             case LEARNED -> throw new GameRuleException(character.getName() + " already knows "
                     + talent.displayName() + ". Much smart.");
             case LOCKED -> throw new GameRuleException(talent.displayName()

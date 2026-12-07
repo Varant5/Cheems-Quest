@@ -27,15 +27,16 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class SkillTreeTest {
 
-    private final SkillTree tree = SkillTree.CHEEMS;
+    private final SkillTree tree = SkillTree.WARRIOR;
 
     @Nested
     class CheemsLayout {
 
         @Test
-        void containsEveryTalentWithBonkAsRoot() {
+        void containsTheWarriorTalentsWithBonkAsRoot() {
             assertThat(tree.root()).isEqualTo(BONK);
-            assertThat(tree.talents()).containsExactlyInAnyOrder(Talent.values());
+            assertThat(tree.talents()).containsExactlyInAnyOrder(BONK, BUFF_PAWS, EXTRA_CHONK, SUCH_WEALTH, BITE,
+                    THICC_FUR, STONKS, CRITICAL_BORK, BIG_BRAIN, BONKING_SPIN, STUNNING_RESPECT);
         }
 
         @Test
