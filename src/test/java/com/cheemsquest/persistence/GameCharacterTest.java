@@ -224,6 +224,21 @@ class GameCharacterTest {
     }
 
     @Test
+    void forgettingAttributesKeepsDogeCoinsAndCapsHp() {
+        cheems.gainExperience(50);
+        cheems.use(cheems.addItem(COIN));
+        cheems.allocate(new Attributes(0, 0, 0, 2, 0));
+        assertThat(cheems.getCurrentHp()).isEqualTo(72);
+
+        assertThat(cheems.forgetAttributes()).isEqualTo(2);
+
+        assertThat(cheems.allocatedAttributes()).isEqualTo(Attributes.ZERO);
+        assertThat(cheems.baseAttributes().strength()).isEqualTo(6);
+        assertThat(cheems.attributePoints()).isEqualTo(2);
+        assertThat(cheems.getCurrentHp()).isEqualTo(60);
+    }
+
+    @Test
     void cannotAllocateNothingOrTooMuch() {
         cheems.gainExperience(50);
 

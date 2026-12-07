@@ -36,6 +36,27 @@ public class AttributeService {
         return AttributesView.from(character);
     }
 
+    @Transactional
+    public AttributesView reset(UUID characterId) {
+        GameCharacter character = load(characterId);
+        if (encounterService.findActive(characterId).isPresent()) {
+            throw new GameRuleException("No time to unlearn workouts mid-fight. Such danger!");
+        }
+        if (!GameRules.HOME_LOCATION.equals(character.getLocation().getCode())) {
+            throw new GameRuleException("Only the Doghouse is cozy enough to forget workouts. Go home first.");
+        }
+        if (character.allocatedAttributes().total() == 0) {
+            throw new GameRuleException("No attribute points to take back. Such untrained.");
+        }
+        int cost = AttributesView.resetCost(character);
+        if (character.getGold() < cost) {
+            throw new GameRuleException("Untraining costs " + cost + " gold. Much poor.");
+        }
+        character.spendGold(cost);
+        character.forgetAttributes();
+        return AttributesView.from(character);
+    }
+
     private GameCharacter load(UUID characterId) {
         return characters.findById(characterId)
                 .orElseThrow(() -> new NotFoundException("Character " + characterId + " not found"));

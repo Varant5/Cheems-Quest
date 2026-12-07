@@ -53,4 +53,15 @@ class AttributeController {
     AttributesView allocate(@PathVariable UUID id, @Valid @RequestBody AllocateAttributesRequest request) {
         return attributeService.allocate(id, request.points());
     }
+
+    @PostMapping("/reset")
+    @Operation(summary = "Reset attributes",
+            description = "Refunds every allocated attribute point. Only in Cheems' Doghouse, costs `resetCost` gold "
+                    + "(20 per allocated point). Doge Coin bonuses stay. Current HP is capped if max HP drops.")
+    @ApiResponse(responseCode = "200", description = "Reset, updated attributes")
+    @ApiResponse(responseCode = "409", description = "In a fight, not at home, nothing allocated or not enough gold",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    AttributesView reset(@PathVariable UUID id) {
+        return attributeService.reset(id);
+    }
 }

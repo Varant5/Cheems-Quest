@@ -172,6 +172,17 @@ public class GameCharacter {
         currentHp += stats().maxHp() - maxHpBefore;
     }
 
+    public int forgetAttributes() {
+        int forgotten = allocatedAttributes().total();
+        allocStrength = 0;
+        allocAgility = 0;
+        allocIntelligence = 0;
+        allocVitality = 0;
+        allocLuck = 0;
+        clampHp();
+        return forgotten;
+    }
+
     public Attribute mainAttribute() {
         return profile().mainAttribute();
     }

@@ -45,6 +45,18 @@ class AttributeApiTest {
                 .content(body));
     }
 
+    private ResultActions reset() throws Exception {
+        return mvc.perform(post("/api/characters/{id}/attributes/reset", id));
+    }
+
+    private void trainVitality(int gold) throws Exception {
+        TestPlayers.gainExperience(context, id, 150);
+        allocate("""
+                {"vitality": 4}
+                """).andExpect(status().isOk());
+        TestPlayers.update(context, id, cheems -> cheems.addGold(gold));
+    }
+
     @Test
     void freshCharacterHasStartingAttributesAndNoPoints() throws Exception {
         mvc.perform(get("/api/characters/{id}/attributes", id))
@@ -56,7 +68,9 @@ class AttributeApiTest {
                 .andExpect(jsonPath("$.stats.attributes.intelligence").value(1))
                 .andExpect(jsonPath("$.stats.attributes.vitality").value(5))
                 .andExpect(jsonPath("$.stats.attributes.luck").value(2))
-                .andExpect(jsonPath("$.stats.attributePoints").value(0));
+                .andExpect(jsonPath("$.stats.attributePoints").value(0))
+                .andExpect(jsonPath("$.resetCost").value(0))
+                .andExpect(jsonPath("$.resetHere").value(true));
     }
 
     @Test
@@ -120,5 +134,67 @@ class AttributeApiTest {
                 """)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value("No time to train mid-fight. Such danger!"));
+    }
+
+    @Test
+    void resetInTheDoghouseRefundsPointsForGoldAndCapsHp() throws Exception {
+        trainVitality(85);
+        mvc.perform(get("/api/characters/{id}/attributes", id))
+                .andExpect(jsonPath("$.maxHp").value(84))
+                .andExpect(jsonPath("$.hp").value(84))
+                .andExpect(jsonPath("$.resetCost").value(80));
+
+        reset()
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.stats.attributes.vitality").value(5))
+                .andExpect(jsonPath("$.stats.attributePoints").value(4))
+                .andExpect(jsonPath("$.resetCost").value(0))
+                .andExpect(jsonPath("$.maxHp").value(60))
+                .andExpect(jsonPath("$.hp").value(60));
+        mvc.perform(get("/api/characters/{id}", id))
+                .andExpect(jsonPath("$.gold").value(5));
+    }
+
+    @Test
+    void resetOnlyWorksAtHome() throws Exception {
+        trainVitality(80);
+        rng.set(0.99);
+        mvc.perform(post("/api/characters/{id}/move", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"direction\": \"NORTH\"}"))
+                .andExpect(jsonPath("$.encounter").doesNotExist());
+        mvc.perform(get("/api/characters/{id}/attributes", id))
+                .andExpect(jsonPath("$.resetHere").value(false));
+
+        reset()
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Only the Doghouse is cozy enough to forget workouts. Go home first."));
+    }
+
+    @Test
+    void resetNeedsAllocatedPointsAndEnoughGold() throws Exception {
+        reset()
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("No attribute points to take back. Such untrained."));
+
+        trainVitality(79);
+
+        reset()
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Untraining costs 80 gold. Much poor."));
+    }
+
+    @Test
+    void cannotResetMidFight() throws Exception {
+        trainVitality(80);
+        rng.set(0.5);
+        mvc.perform(post("/api/characters/{id}/move", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"direction\": \"EAST\"}"))
+                .andExpect(jsonPath("$.encounter.status").value("PLAYER_TURN"));
+
+        reset()
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("No time to unlearn workouts mid-fight. Such danger!"));
     }
 }
