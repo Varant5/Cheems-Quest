@@ -3,6 +3,7 @@ package com.cheemsquest.api;
 import com.cheemsquest.TestRandomConfiguration;
 import com.cheemsquest.TestRandomConfiguration.SettableRandom;
 import com.cheemsquest.TestcontainersConfiguration;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.context.WebApplicationContext;
+
+import java.util.List;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
@@ -85,7 +88,7 @@ class ClassSkillApiTest {
         act(id, "BORK_BOLT")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.log[0]").value("Wizard uses Bork Bolt!"))
-                .andExpect(jsonPath("$.log[1]").value("Wild Karen Doge loses 11 HP."));
+                .andExpect(jsonPath("$.log[1]").value("Wild Karen Doge loses 13 HP."));
     }
 
     @Test
@@ -99,7 +102,7 @@ class ClassSkillApiTest {
         learn(wizard, "GALAXY_BRAIN").andExpect(status().isOk());
         mvc.perform(get("/api/characters/{id}", wizard))
                 .andExpect(jsonPath("$.stats.attributes.intelligence").value(8))
-                .andExpect(jsonPath("$.stats.magicAttack").value(16));
+                .andExpect(jsonPath("$.stats.magicAttack").value(18));
     }
 
     @Test
@@ -122,5 +125,28 @@ class ClassSkillApiTest {
                 .andExpect(jsonPath("$.log[0]").value("Sneaky uses Sneaky Nibble!"));
         act(id, "BONK")
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void eachClassStartsWithItsOwnWeaponAndCannotWearOthers() throws Exception {
+        String wizard = TestPlayers.createCharacter(mvc, "Wizard", "MAGE");
+        String sneaky = TestPlayers.createCharacter(mvc, "Sneaky", "ROGUE");
+        TestPlayers.giveItem(context, wizard, "VERY_STICK");
+
+        String inventory = mvc.perform(get("/api/characters/{id}/inventory", wizard))
+                .andExpect(jsonPath("$.items[0].code").value("APPRENTICE_WAND"))
+                .andExpect(jsonPath("$.items[0].equipped").value(true))
+                .andExpect(jsonPath("$.items[0].requiredClass").value("MAGE"))
+                .andExpect(jsonPath("$.stats.magicAttack").value(14))
+                .andReturn().getResponse().getContentAsString();
+        String stick = JsonPath.<List<String>>read(inventory, "$.items[?(@.code == 'VERY_STICK')].id").getFirst();
+
+        mvc.perform(post("/api/characters/{id}/inventory/{item}/equip", wizard, stick))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Such Wizard can't use Very Stick. Much confuse."));
+        mvc.perform(get("/api/characters/{id}/inventory", sneaky))
+                .andExpect(jsonPath("$.items[0].code").value("RUSTY_DAGGER"))
+                .andExpect(jsonPath("$.stats.physicalAttack").value(12))
+                .andExpect(jsonPath("$.stats.attributes.agility").value(7));
     }
 }

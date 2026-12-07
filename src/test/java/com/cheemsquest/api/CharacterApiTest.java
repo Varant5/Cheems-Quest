@@ -80,8 +80,8 @@ class CharacterApiTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.characterClass").value("MAGE"))
                 .andExpect(jsonPath("$.maxHp").value(46))
-                .andExpect(jsonPath("$.stats.magicAttack").value(12))
-                .andExpect(jsonPath("$.stats.physicalAttack").value(4))
+                .andExpect(jsonPath("$.stats.magicAttack").value(14))
+                .andExpect(jsonPath("$.stats.physicalAttack").value(2))
                 .andExpect(jsonPath("$.stats.mainAttribute").value("INTELLIGENCE"))
                 .andExpect(jsonPath("$.stats.attributes.intelligence").value(6));
     }

@@ -39,8 +39,9 @@ public class CharacterService {
         Player player = players.findById(playerId)
                 .orElseThrow(() -> new NotFoundException("Player " + playerId + " not found"));
         Location home = encounterService.homeLocation();
-        Item starterWeapon = items.findById(GameRules.STARTER_WEAPON)
-                .orElseThrow(() -> new IllegalStateException("Starter weapon " + GameRules.STARTER_WEAPON + " is missing"));
+        String starterCode = GameRules.STARTER_WEAPONS.get(characterClass);
+        Item starterWeapon = items.findById(starterCode)
+                .orElseThrow(() -> new IllegalStateException("Starter weapon " + starterCode + " is missing"));
 
         GameCharacter character = new GameCharacter(player, characterName, characterClass, home);
         character.equip(character.addItem(starterWeapon));

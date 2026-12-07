@@ -1,5 +1,6 @@
 package com.cheemsquest.domain;
 
+import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.item.Rarity;
@@ -22,6 +23,7 @@ public record InventoryView(List<ItemView> items, int gold, int hp, int maxHp, S
             String description,
             EquipmentSlot slot,
             Rarity rarity,
+            CharacterClass requiredClass,
             BonusView bonus,
             ItemEffect effect,
             int effectPower,
@@ -33,8 +35,8 @@ public record InventoryView(List<ItemView> items, int gold, int hp, int maxHp, S
             InventorySlot first = copies.getFirst();
             Item item = first.getItem();
             return new ItemView(first.getId(), item.getCode(), item.getName(), item.getDescription(),
-                    item.getSlot(), item.getRarity(), BonusView.of(item.bonus()), item.getEffect(),
-                    item.getEffectPower(), item.getSellValue(), copies.size(), first.isEquipped());
+                    item.getSlot(), item.getRarity(), item.getRequiredClass(), BonusView.of(item.bonus()),
+                    item.getEffect(), item.getEffectPower(), item.getSellValue(), copies.size(), first.isEquipped());
         }
     }
 

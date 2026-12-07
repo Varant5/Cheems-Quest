@@ -3,6 +3,7 @@ package com.cheemsquest.persistence;
 import com.cheemsquest.engine.attribute.Attributes;
 import com.cheemsquest.engine.attribute.CombatBonus;
 import com.cheemsquest.engine.attribute.StatBonus;
+import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.item.Rarity;
@@ -87,6 +88,10 @@ public class Item {
     @Column(name = "buy_price")
     private Integer buyPrice;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "required_class", length = 16)
+    private CharacterClass requiredClass;
+
     public Item(String code, String name, String description, EquipmentSlot slot, Rarity rarity, StatBonus bonus,
                 int sellValue) {
         this.code = code;
@@ -109,6 +114,12 @@ public class Item {
         this.sellValue = sellValue;
     }
 
+    public Item(String code, String name, String description, EquipmentSlot slot, Rarity rarity, StatBonus bonus,
+                int sellValue, CharacterClass requiredClass) {
+        this(code, name, description, slot, rarity, bonus, sellValue);
+        this.requiredClass = requiredClass;
+    }
+
     public static Item consumable(String code, String name, Rarity rarity, ItemEffect effect, int effectPower,
                                   int sellValue, int buyPrice) {
         Item item = new Item(code, name, "", null, rarity, StatBonus.NONE, sellValue);
@@ -123,6 +134,10 @@ public class Item {
                 new Attributes(bonusStrength, bonusAgility, bonusIntelligence, bonusVitality, bonusLuck),
                 new CombatBonus(bonusMaxHp, bonusPhysicalAttack, bonusMagicAttack, bonusPhysicalDefense,
                         bonusMagicDefense, 0, 0));
+    }
+
+    public boolean usableBy(CharacterClass characterClass) {
+        return requiredClass == null || requiredClass == characterClass;
     }
 
     public boolean isEquipment() {

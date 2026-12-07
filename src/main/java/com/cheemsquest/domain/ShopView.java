@@ -1,5 +1,6 @@
 package com.cheemsquest.domain;
 
+import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.item.Rarity;
@@ -16,6 +17,7 @@ public record ShopView(String location, int gold, List<OfferView> offers) {
             String description,
             EquipmentSlot slot,
             Rarity rarity,
+            CharacterClass requiredClass,
             BonusView bonus,
             ItemEffect effect,
             int effectPower,
@@ -23,8 +25,8 @@ public record ShopView(String location, int gold, List<OfferView> offers) {
 
         static OfferView from(Item item) {
             return new OfferView(item.getCode(), item.getName(), item.getDescription(), item.getSlot(),
-                    item.getRarity(), BonusView.of(item.bonus()), item.getEffect(), item.getEffectPower(),
-                    item.buyPrice().orElseThrow());
+                    item.getRarity(), item.getRequiredClass(), BonusView.of(item.bonus()), item.getEffect(),
+                    item.getEffectPower(), item.buyPrice().orElseThrow());
         }
     }
 

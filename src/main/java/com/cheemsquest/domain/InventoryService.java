@@ -35,6 +35,10 @@ public class InventoryService {
         if (!slot.getItem().isEquipment()) {
             throw new GameRuleException("Cannot wear " + slot.getItem().getName() + ". Try using it instead.");
         }
+        if (!slot.getItem().usableBy(character.getCharacterClass())) {
+            throw new GameRuleException(character.getCharacterClass().displayName() + " can't use "
+                    + slot.getItem().getName() + ". Much confuse.");
+        }
         character.equip(slot);
         return InventoryView.from(character);
     }

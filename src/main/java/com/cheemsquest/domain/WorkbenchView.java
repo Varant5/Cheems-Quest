@@ -1,5 +1,6 @@
 package com.cheemsquest.domain;
 
+import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.item.Rarity;
 import com.cheemsquest.persistence.GameCharacter;
@@ -17,6 +18,7 @@ public record WorkbenchView(String location, List<RecipeView> recipes) {
             String description,
             EquipmentSlot slot,
             Rarity rarity,
+            CharacterClass requiredClass,
             BonusView bonus,
             List<IngredientView> ingredients,
             int craftable) {
@@ -27,7 +29,8 @@ public record WorkbenchView(String location, List<RecipeView> recipes) {
                     .map(ingredient -> IngredientView.of(ingredient, character))
                     .toList();
             return new RecipeView(recipe.getCode(), result.getName(), result.getDescription(), result.getSlot(),
-                    result.getRarity(), BonusView.of(result.bonus()), ingredients, recipe.maxCrafts(character));
+                    result.getRarity(), result.getRequiredClass(), BonusView.of(result.bonus()), ingredients,
+                    recipe.maxCrafts(character));
         }
     }
 

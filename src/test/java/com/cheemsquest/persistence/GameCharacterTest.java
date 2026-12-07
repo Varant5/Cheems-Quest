@@ -139,6 +139,23 @@ class GameCharacterTest {
     }
 
     @Test
+    void classItemsOnlyFitTheirClass() {
+        Item wand = new Item("STAR_WAND", "Star Wand", "", EquipmentSlot.WEAPON, Rarity.RARE,
+                new StatBonus(new Attributes(0, 0, 1, 0, 0), new CombatBonus(0, 0, 4, 0, 0, 0, 0)), 25,
+                CharacterClass.MAGE);
+        GameCharacter wizard = new GameCharacter(null, "Wizard", CharacterClass.MAGE, null);
+
+        wizard.equip(wizard.addItem(wand));
+
+        assertThat(wizard.stats().magicAttack()).isEqualTo(18);
+        assertThat(wand.usableBy(CharacterClass.WARRIOR)).isFalse();
+        assertThat(STICK.usableBy(CharacterClass.MAGE)).isTrue();
+        InventorySlot foreign = cheems.addItem(wand);
+        assertThatThrownBy(() -> cheems.equip(foreign)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(foreign.isEquipped()).isFalse();
+    }
+
+    @Test
     void cannotEquipSomeoneElsesItem() {
         GameCharacter doge = new GameCharacter(null, "Doge", CharacterClass.WARRIOR, null);
         InventorySlot dogesStick = doge.addItem(STICK);

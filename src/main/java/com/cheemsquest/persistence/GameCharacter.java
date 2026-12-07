@@ -361,6 +361,9 @@ public class GameCharacter {
         if (!slot.getItem().isEquipment()) {
             throw new IllegalArgumentException(slot.getItem().getCode() + " cannot be equipped");
         }
+        if (!slot.getItem().usableBy(characterClass)) {
+            throw new IllegalArgumentException(slot.getItem().getCode() + " is not for " + characterClass);
+        }
         EquipmentSlot target = slot.getItem().getSlot();
         inventory.stream()
                 .filter(other -> other != slot && other.isEquipped() && other.getItem().getSlot() == target)
