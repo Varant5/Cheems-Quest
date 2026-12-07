@@ -1,9 +1,9 @@
 package com.cheemsquest.engine.combat;
 
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.ConstantRandom;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusEffect;
-import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.engine.random.WeightedTable;
 import com.cheemsquest.engine.skill.Bite;
 import com.cheemsquest.engine.skill.Bonk;
@@ -22,8 +22,8 @@ class TacticalEnemyAiTest {
     private final Skill spin = new BonkingSpin();
     private final Skill drool = new ToxicDrool();
     private final Skill headbutt = new Headbutt();
-    private final Combatant shibe = new Combatant("Soggy Shibe", new Stats(28, 8, 1));
-    private final Combatant cheems = new Combatant("Cheems", new Stats(50, 20, 2));
+    private final Combatant shibe = new Combatant("Soggy Shibe", CombatStats.physical(28, 8, 1));
+    private final Combatant cheems = new Combatant("Cheems", CombatStats.physical(50, 20, 2));
 
     private static EnemyAi ai(Object... skillsAndWeights) {
         WeightedTable.Builder<Skill> table = WeightedTable.builder();
@@ -60,7 +60,7 @@ class TacticalEnemyAiTest {
     @Test
     void goesForTheFinisherWhenTheTargetIsLow() {
         EnemyAi ai = ai(bonk, 1, bite, 1);
-        Combatant hurt = new Combatant("Cheems", new Stats(50, 20, 2), 15);
+        Combatant hurt = new Combatant("Cheems", CombatStats.physical(50, 20, 2), 15);
 
         assertThat(ai.chooseSkill(shibe, cheems, new ConstantRandom(0.3))).isSameAs(bonk);
         assertThat(ai.chooseSkill(shibe, hurt, new ConstantRandom(0.3))).isSameAs(bite);

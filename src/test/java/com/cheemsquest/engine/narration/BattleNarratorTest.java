@@ -1,10 +1,10 @@
 package com.cheemsquest.engine.narration;
 
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.combat.BattleStatus;
 import com.cheemsquest.engine.combat.RoundResult;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.PhaseShift;
-import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusTick;
 import com.cheemsquest.engine.model.StatusType;
@@ -20,10 +20,10 @@ import static org.assertj.core.api.Assertions.tuple;
 
 class BattleNarratorTest {
 
-    private final Combatant cheems = new Combatant("Cheems", new Stats(65, 14, 3));
+    private final Combatant cheems = new Combatant("Cheems", CombatStats.physical(65, 14, 3));
 
     private static Combatant enemy(String name, int hp) {
-        return new Combatant(name, new Stats(30, 8, 1), hp);
+        return new Combatant(name, CombatStats.physical(30, 8, 1), hp);
     }
 
     @Test

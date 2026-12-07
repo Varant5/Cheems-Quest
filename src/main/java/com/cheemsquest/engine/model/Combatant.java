@@ -1,5 +1,7 @@
 package com.cheemsquest.engine.model;
 
+import com.cheemsquest.engine.attribute.CombatStats;
+
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.Iterator;
@@ -10,17 +12,17 @@ import java.util.Objects;
 public class Combatant {
 
     private final String name;
-    private final Stats stats;
+    private final CombatStats stats;
     private final Map<StatusType, StatusEffect> statuses = new EnumMap<>(StatusType.class);
     private int hp;
     private boolean lucky;
     private double critBonus;
 
-    public Combatant(String name, Stats stats) {
+    public Combatant(String name, CombatStats stats) {
         this(name, stats, stats.maxHp());
     }
 
-    public Combatant(String name, Stats stats, int hp) {
+    public Combatant(String name, CombatStats stats, int hp) {
         this.name = Objects.requireNonNull(name, "name");
         this.stats = Objects.requireNonNull(stats, "stats");
         if (hp < 0 || hp > stats.maxHp()) {
@@ -118,7 +120,7 @@ public class Combatant {
         return name;
     }
 
-    public Stats getStats() {
+    public CombatStats getStats() {
         return stats;
     }
 

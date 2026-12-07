@@ -2,10 +2,10 @@ package com.cheemsquest.engine.skill;
 
 import com.cheemsquest.engine.ConstantRandom;
 import com.cheemsquest.engine.FixedRandom;
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
-import com.cheemsquest.engine.model.Stats;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -15,8 +15,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class StatusSkillTest {
 
-    private final Combatant shibe = new Combatant("Soggy Shibe", new Stats(28, 12, 1));
-    private final Combatant cheems = new Combatant("Cheems", new Stats(50, 10, 2));
+    private final Combatant shibe = new Combatant("Soggy Shibe", CombatStats.physical(28, 12, 1));
+    private final Combatant cheems = new Combatant("Cheems", CombatStats.physical(50, 10, 2));
 
     @Test
     void toxicDroolDealsLightDamageAndPoisons() {
@@ -30,7 +30,7 @@ class StatusSkillTest {
 
     @Test
     void toxicDroolDoesNotPoisonAKnockedOutTarget() {
-        Combatant fainting = new Combatant("Cheems", new Stats(50, 10, 2), 3);
+        Combatant fainting = new Combatant("Cheems", CombatStats.physical(50, 10, 2), 3);
 
         Hit hit = new ToxicDrool().use(shibe, List.of(fainting), ConstantRandom.NEUTRAL).hits().getFirst();
 
@@ -82,7 +82,7 @@ class StatusSkillTest {
         assertThat(frozen.damage()).isEqualTo(14);
         assertThat(frozen.inflicted()).isEqualTo(StatusEffect.stun(1));
 
-        Combatant other = new Combatant("Cheems", new Stats(50, 10, 2));
+        Combatant other = new Combatant("Cheems", CombatStats.physical(50, 10, 2));
         shibe.bless();
         Hit crit = new FrostBreath().use(shibe, List.of(other), FixedRandom.of(0.5, 0.6)).hits().getFirst();
         assertThat(crit.outcome()).isEqualTo(HitOutcome.CRITICAL);
@@ -117,7 +117,7 @@ class StatusSkillTest {
 
     @Test
     void luckyStunningRespectCritsButDoesNotStunAKnockedOutTarget() {
-        Combatant fainting = new Combatant("Soggy Shibe", new Stats(28, 12, 1), 3);
+        Combatant fainting = new Combatant("Soggy Shibe", CombatStats.physical(28, 12, 1), 3);
         cheems.bless();
 
         Hit hit = new StunningRespect().use(cheems, List.of(fainting), FixedRandom.of(0.5)).hits().getFirst();
@@ -134,7 +134,7 @@ class StatusSkillTest {
         assertThat(hurt.totalDamage()).isEqualTo(7);
         assertThat(hurt.gold()).isZero();
 
-        Combatant fainting = new Combatant("Soggy Shibe", new Stats(28, 12, 1), 5);
+        Combatant fainting = new Combatant("Soggy Shibe", CombatStats.physical(28, 12, 1), 5);
         SkillResult finisher = new Stonks().use(cheems, List.of(fainting), FixedRandom.of(0.9, 0.5));
 
         assertThat(finisher.totalDamage()).isEqualTo(5);

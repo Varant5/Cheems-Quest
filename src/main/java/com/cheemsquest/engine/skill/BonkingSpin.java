@@ -35,7 +35,7 @@ public class BonkingSpin implements Skill {
                 .filter(Combatant::isAlive)
                 .map(target -> {
                     int damage = DamageFormula.compute(
-                            user.getStats().attack(), multiplier, target.getStats().defense(), rng);
+                            user.getStats().physicalAttack(), multiplier, target.getStats().physicalDefense(), rng);
                     return new Hit(target, target.takeDamage(damage), outcome);
                 })
                 .toList();

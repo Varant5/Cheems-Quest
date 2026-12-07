@@ -33,7 +33,7 @@ public class Stonks implements Skill {
 
         boolean crit = user.consumeLuck() || rng.nextDouble() < CRIT_CHANCE + user.getCritBonus();
         double multiplier = crit ? MULTIPLIER * DamageFormula.CRIT_MULTIPLIER : MULTIPLIER;
-        int damage = DamageFormula.compute(user.getStats().attack(), multiplier, target.getStats().defense(), rng);
+        int damage = DamageFormula.compute(user.getStats().physicalAttack(), multiplier, target.getStats().physicalDefense(), rng);
 
         boolean wasAlive = target.isAlive();
         int dealt = target.takeDamage(damage);

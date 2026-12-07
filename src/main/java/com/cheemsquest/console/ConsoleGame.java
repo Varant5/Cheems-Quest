@@ -1,5 +1,6 @@
 package com.cheemsquest.console;
 
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.combat.Battle;
 import com.cheemsquest.engine.combat.BattleStatus;
 import com.cheemsquest.engine.combat.EnemyAi;
@@ -7,7 +8,6 @@ import com.cheemsquest.engine.combat.RoundResult;
 import com.cheemsquest.engine.combat.WeightedEnemyAi;
 import com.cheemsquest.engine.model.BattleEvent;
 import com.cheemsquest.engine.model.Combatant;
-import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.engine.narration.BattleNarrator;
 import com.cheemsquest.engine.random.WeightedTable;
 import com.cheemsquest.engine.skill.Bite;
@@ -70,9 +70,9 @@ public final class ConsoleGame {
     }
 
     private Battle createBattle() {
-        Combatant cheems = new Combatant("Cheems", new Stats(65, 14, 3));
-        Combatant karen = new Combatant("Wild Karen Doge", new Stats(35, 9, 2));
-        Combatant smallDoge = new Combatant("Neighbor's Lil Doge", new Stats(20, 6, 0));
+        Combatant cheems = new Combatant("Cheems", CombatStats.physical(65, 14, 3));
+        Combatant karen = new Combatant("Wild Karen Doge", CombatStats.physical(35, 9, 2));
+        Combatant smallDoge = new Combatant("Neighbor's Lil Doge", CombatStats.physical(20, 6, 0));
 
         EnemyAi ai = new WeightedEnemyAi(WeightedTable.<Skill>builder()
                 .add(new Bonk(), 3)

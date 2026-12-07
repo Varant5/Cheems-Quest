@@ -41,14 +41,14 @@ public class ToxicDrool implements Skill {
 
         boolean crit = user.consumeLuck();
         double multiplier = crit ? MULTIPLIER * DamageFormula.CRIT_MULTIPLIER : MULTIPLIER;
-        int damage = DamageFormula.compute(user.getStats().attack(), multiplier, target.getStats().defense(), rng);
+        int damage = DamageFormula.compute(user.getStats().physicalAttack(), multiplier, target.getStats().physicalDefense(), rng);
         int dealt = target.takeDamage(damage);
         HitOutcome outcome = crit ? HitOutcome.CRITICAL : HitOutcome.HIT;
         if (!target.isAlive()) {
             return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome)));
         }
         StatusEffect poison = StatusEffect.poison(POISON_TURNS,
-                Math.max(MIN_POISON_DAMAGE, user.getStats().attack() / 4));
+                Math.max(MIN_POISON_DAMAGE, user.getStats().physicalAttack() / 4));
         target.afflict(poison);
         return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome, poison)));
     }

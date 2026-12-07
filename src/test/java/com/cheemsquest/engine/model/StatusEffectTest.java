@@ -1,5 +1,6 @@
 package com.cheemsquest.engine.model;
 
+import com.cheemsquest.engine.attribute.CombatStats;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -7,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class StatusEffectTest {
 
-    private final Combatant cheems = new Combatant("Cheems", new Stats(50, 10, 2));
+    private final Combatant cheems = new Combatant("Cheems", CombatStats.physical(50, 10, 2));
 
     @Test
     void poisonHurtsAtTheStartOfEachTurnUntilItWearsOff() {
@@ -34,7 +35,7 @@ class StatusEffectTest {
 
     @Test
     void poisonThatKnocksOutDoesNotAlsoStun() {
-        Combatant weak = new Combatant("Lil Doge", new Stats(20, 5, 0), 2);
+        Combatant weak = new Combatant("Lil Doge", CombatStats.physical(20, 5, 0), 2);
         weak.afflict(StatusEffect.poison(3, 5));
         weak.afflict(StatusEffect.stun(1));
 

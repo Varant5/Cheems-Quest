@@ -1,8 +1,8 @@
 package com.cheemsquest.engine.item;
 
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.ConstantRandom;
 import com.cheemsquest.engine.model.Combatant;
-import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.engine.skill.Hit;
 import com.cheemsquest.engine.skill.HitOutcome;
 import com.cheemsquest.engine.skill.Skill;
@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ItemEffectTest {
 
-    private final Combatant cheems = new Combatant("Cheems", new Stats(65, 14, 3), 20);
+    private final Combatant cheems = new Combatant("Cheems", CombatStats.physical(65, 14, 3), 20);
 
     @Test
     void healingItemHealsTheUser() {

@@ -1,10 +1,10 @@
 package com.cheemsquest.engine.combat;
 
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.ConstantRandom;
 import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.model.BattleEvent;
 import com.cheemsquest.engine.model.Combatant;
-import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusTick;
 import com.cheemsquest.engine.model.StatusType;
@@ -27,10 +27,10 @@ class BattleTest {
     private static final Skill BONK = new Bonk();
     private static final EnemyAi ALWAYS_BONK = (enemy, target, rng) -> BONK;
 
-    private final Combatant cheems = new Combatant("Cheems", new Stats(50, 20, 2));
+    private final Combatant cheems = new Combatant("Cheems", CombatStats.physical(50, 20, 2));
 
     private static Combatant karen(int hp) {
-        return new Combatant("Karen Doge", new Stats(30, 10, 0), hp);
+        return new Combatant("Karen Doge", CombatStats.physical(30, 10, 0), hp);
     }
 
     private Battle battle(Combatant player, Combatant... enemies) {
@@ -71,7 +71,7 @@ class BattleTest {
 
     @Test
     void playerDyingEndsInDefeat() {
-        Combatant fragileCheems = new Combatant("Cheems", new Stats(50, 20, 2), 5);
+        Combatant fragileCheems = new Combatant("Cheems", CombatStats.physical(50, 20, 2), 5);
         Combatant karen = karen(30);
         Battle battle = battle(fragileCheems, karen);
 
@@ -83,7 +83,7 @@ class BattleTest {
 
     @Test
     void enemiesStopAttackingOncePlayerIsDead() {
-        Combatant fragileCheems = new Combatant("Cheems", new Stats(50, 20, 2), 5);
+        Combatant fragileCheems = new Combatant("Cheems", CombatStats.physical(50, 20, 2), 5);
         Battle battle = battle(fragileCheems, karen(30), karen(30));
 
         RoundResult round = battle.act(new BonkingSpin());
@@ -160,7 +160,7 @@ class BattleTest {
 
     @Test
     void healingItemTakesTheTurnAndEnemyStillAttacks() {
-        Combatant hurt = new Combatant("Cheems", new Stats(50, 20, 2), 20);
+        Combatant hurt = new Combatant("Cheems", CombatStats.physical(50, 20, 2), 20);
         Combatant karen = karen(30);
         Battle battle = battle(hurt, karen);
 
@@ -187,7 +187,7 @@ class BattleTest {
 
     @Test
     void cannotStartWithAFaintedPlayer() {
-        Combatant fainted = new Combatant("Cheems", new Stats(50, 20, 2), 0);
+        Combatant fainted = new Combatant("Cheems", CombatStats.physical(50, 20, 2), 0);
 
         assertThatThrownBy(() -> battle(fainted, karen(30)))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -244,7 +244,7 @@ class BattleTest {
 
     @Test
     void poisonCanFinishThePlayerBeforeTheyAct() {
-        Combatant hurt = new Combatant("Cheems", new Stats(50, 20, 2), 3);
+        Combatant hurt = new Combatant("Cheems", CombatStats.physical(50, 20, 2), 3);
         hurt.afflict(StatusEffect.poison(2, 5));
         Combatant karen = karen(30);
         Battle battle = battle(hurt, karen);

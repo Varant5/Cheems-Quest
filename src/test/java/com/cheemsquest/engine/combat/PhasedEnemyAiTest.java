@@ -1,9 +1,9 @@
 package com.cheemsquest.engine.combat;
 
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.ConstantRandom;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.PhaseShift;
-import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.engine.skill.Bite;
 import com.cheemsquest.engine.skill.Bonk;
 import com.cheemsquest.engine.skill.Skill;
@@ -23,10 +23,10 @@ class PhasedEnemyAiTest {
 
     private final PhasedEnemyAi ai = new PhasedEnemyAi((enemy, target, rng) -> BONK,
             List.of(new PhasedEnemyAi.Phase(0.5, ENRAGED, (enemy, target, rng) -> BITE)));
-    private final Combatant cheems = new Combatant("Cheems", new Stats(50, 20, 2));
+    private final Combatant cheems = new Combatant("Cheems", CombatStats.physical(50, 20, 2));
 
     private static Combatant karen(int hp) {
-        return new Combatant("Karen Doge", new Stats(30, 10, 0), hp);
+        return new Combatant("Karen Doge", CombatStats.physical(30, 10, 0), hp);
     }
 
     @Test

@@ -1,8 +1,8 @@
 package com.cheemsquest.engine.skill;
 
 import com.cheemsquest.engine.FixedRandom;
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.model.Combatant;
-import com.cheemsquest.engine.model.Stats;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -15,10 +15,10 @@ class SkillTest {
 
     private static final double NEUTRAL_ROLL = 0.5;
 
-    private final Combatant cheems = new Combatant("Cheems", new Stats(50, 20, 2));
+    private final Combatant cheems = new Combatant("Cheems", CombatStats.physical(50, 20, 2));
 
     private static Combatant enemy(int defense) {
-        return new Combatant("Karen Doge", new Stats(100, 10, defense));
+        return new Combatant("Karen Doge", CombatStats.physical(100, 10, defense));
     }
 
     @Nested
@@ -74,7 +74,7 @@ class SkillTest {
 
         @Test
         void alwaysDealsAtLeastOneDamage() {
-            Combatant weakling = new Combatant("Baby Cheems", new Stats(10, 1, 0));
+            Combatant weakling = new Combatant("Baby Cheems", CombatStats.physical(10, 1, 0));
             Combatant tank = enemy(50);
 
             SkillResult result = bonk.use(weakling, List.of(tank), FixedRandom.of(0.9, NEUTRAL_ROLL));
@@ -84,7 +84,7 @@ class SkillTest {
 
         @Test
         void reportsOnlyDamageActuallyDealt() {
-            Combatant almostDead = new Combatant("Karen Doge", new Stats(100, 10, 0), 5);
+            Combatant almostDead = new Combatant("Karen Doge", CombatStats.physical(100, 10, 0), 5);
 
             SkillResult result = bonk.use(cheems, List.of(almostDead), FixedRandom.of(0.9, NEUTRAL_ROLL));
 
@@ -149,7 +149,7 @@ class SkillTest {
         void hitsEveryLivingEnemy() {
             Combatant armored = enemy(4);
             Combatant naked = enemy(0);
-            Combatant dead = new Combatant("Dead Doge", new Stats(10, 1, 0), 0);
+            Combatant dead = new Combatant("Dead Doge", CombatStats.physical(10, 1, 0), 0);
 
             SkillResult result = spin.use(cheems, List.of(armored, dead, naked),
                     FixedRandom.of(NEUTRAL_ROLL, NEUTRAL_ROLL));
