@@ -3,7 +3,6 @@ package com.cheemsquest.domain;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.item.Rarity;
-import com.cheemsquest.engine.model.StatBonus;
 import com.cheemsquest.persistence.GameCharacter;
 import com.cheemsquest.persistence.Item;
 
@@ -17,14 +16,15 @@ public record ShopView(String location, int gold, List<OfferView> offers) {
             String description,
             EquipmentSlot slot,
             Rarity rarity,
-            StatBonus bonus,
+            BonusView bonus,
             ItemEffect effect,
             int effectPower,
             int price) {
 
         static OfferView from(Item item) {
             return new OfferView(item.getCode(), item.getName(), item.getDescription(), item.getSlot(),
-                    item.getRarity(), item.bonus(), item.getEffect(), item.getEffectPower(), item.buyPrice().orElseThrow());
+                    item.getRarity(), BonusView.of(item.bonus()), item.getEffect(), item.getEffectPower(),
+                    item.buyPrice().orElseThrow());
         }
     }
 

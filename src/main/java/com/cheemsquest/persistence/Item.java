@@ -1,9 +1,11 @@
 package com.cheemsquest.persistence;
 
+import com.cheemsquest.engine.attribute.Attributes;
+import com.cheemsquest.engine.attribute.CombatBonus;
+import com.cheemsquest.engine.attribute.GearBonus;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.item.Rarity;
-import com.cheemsquest.engine.model.StatBonus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -44,11 +46,32 @@ public class Item {
     @Column(name = "bonus_max_hp", nullable = false)
     private int bonusMaxHp;
 
-    @Column(name = "bonus_attack", nullable = false)
-    private int bonusAttack;
+    @Column(name = "bonus_physical_attack", nullable = false)
+    private int bonusPhysicalAttack;
 
-    @Column(name = "bonus_defense", nullable = false)
-    private int bonusDefense;
+    @Column(name = "bonus_magic_attack", nullable = false)
+    private int bonusMagicAttack;
+
+    @Column(name = "bonus_physical_defense", nullable = false)
+    private int bonusPhysicalDefense;
+
+    @Column(name = "bonus_magic_defense", nullable = false)
+    private int bonusMagicDefense;
+
+    @Column(name = "bonus_strength", nullable = false)
+    private int bonusStrength;
+
+    @Column(name = "bonus_agility", nullable = false)
+    private int bonusAgility;
+
+    @Column(name = "bonus_intelligence", nullable = false)
+    private int bonusIntelligence;
+
+    @Column(name = "bonus_vitality", nullable = false)
+    private int bonusVitality;
+
+    @Column(name = "bonus_luck", nullable = false)
+    private int bonusLuck;
 
     @Enumerated(EnumType.STRING)
     @Column(length = 16)
@@ -64,30 +87,42 @@ public class Item {
     @Column(name = "buy_price")
     private Integer buyPrice;
 
-    public Item(String code, String name, String description, EquipmentSlot slot, Rarity rarity, StatBonus bonus,
+    public Item(String code, String name, String description, EquipmentSlot slot, Rarity rarity, GearBonus bonus,
                 int sellValue) {
         this.code = code;
         this.name = name;
         this.description = description;
         this.slot = slot;
         this.rarity = rarity;
-        this.bonusMaxHp = bonus.maxHp();
-        this.bonusAttack = bonus.attack();
-        this.bonusDefense = bonus.defense();
+        Attributes attributes = bonus.attributes();
+        CombatBonus combat = bonus.combat();
+        this.bonusMaxHp = combat.maxHp();
+        this.bonusPhysicalAttack = combat.physicalAttack();
+        this.bonusMagicAttack = combat.magicAttack();
+        this.bonusPhysicalDefense = combat.physicalDefense();
+        this.bonusMagicDefense = combat.magicDefense();
+        this.bonusStrength = attributes.strength();
+        this.bonusAgility = attributes.agility();
+        this.bonusIntelligence = attributes.intelligence();
+        this.bonusVitality = attributes.vitality();
+        this.bonusLuck = attributes.luck();
         this.sellValue = sellValue;
     }
 
     public static Item consumable(String code, String name, Rarity rarity, ItemEffect effect, int effectPower,
                                   int sellValue, int buyPrice) {
-        Item item = new Item(code, name, "", null, rarity, StatBonus.NONE, sellValue);
+        Item item = new Item(code, name, "", null, rarity, GearBonus.NONE, sellValue);
         item.effect = effect;
         item.effectPower = effectPower;
         item.buyPrice = buyPrice;
         return item;
     }
 
-    public StatBonus bonus() {
-        return new StatBonus(bonusMaxHp, bonusAttack, bonusDefense);
+    public GearBonus bonus() {
+        return new GearBonus(
+                new Attributes(bonusStrength, bonusAgility, bonusIntelligence, bonusVitality, bonusLuck),
+                new CombatBonus(bonusMaxHp, bonusPhysicalAttack, bonusMagicAttack, bonusPhysicalDefense,
+                        bonusMagicDefense, 0, 0));
     }
 
     public boolean isEquipment() {

@@ -1,9 +1,10 @@
 package com.cheemsquest.persistence;
 
+import com.cheemsquest.engine.attribute.CombatBonus;
+import com.cheemsquest.engine.attribute.GearBonus;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.item.Rarity;
-import com.cheemsquest.engine.model.StatBonus;
 import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.engine.skilltree.Talent;
@@ -15,11 +16,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class GameCharacterTest {
 
     private static final Item STICK = new Item("VERY_STICK", "Very Stick", "", EquipmentSlot.WEAPON, Rarity.COMMON,
-            new StatBonus(0, 2, 0), 2);
+            GearBonus.of(new CombatBonus(0, 2, 0, 0, 0, 0, 0)), 2);
     private static final Item BONK = new Item("LEGENDARY_BONK", "Legendary Bonk", "", EquipmentSlot.WEAPON,
-            Rarity.LEGENDARY, new StatBonus(0, 8, 0), 150);
+            Rarity.LEGENDARY, GearBonus.of(new CombatBonus(0, 8, 0, 0, 0, 0, 0)), 150);
     private static final Item HELMET = new Item("STONKS_HELMET", "Stonks Helmet", "", EquipmentSlot.HEAD, Rarity.EPIC,
-            new StatBonus(10, 0, 3), 40);
+            GearBonus.of(new CombatBonus(10, 0, 0, 3, 0, 0, 0)), 40);
     private static final Item BURGER = Item.consumable("CHEEMSBURGER", "Cheemsburger", Rarity.COMMON, ItemEffect.HEAL,
             30, 5, 15);
     private static final Item COIN = Item.consumable("DOGE_COIN", "Doge Coin", Rarity.LEGENDARY,

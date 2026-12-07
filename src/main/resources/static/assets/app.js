@@ -1572,12 +1572,17 @@ function renderCombatItems() {
     }));
 }
 
+const BONUS_LABELS = [
+    ["maxHp", "HP"], ["physicalAttack", "ATK"], ["magicAttack", "MATK"],
+    ["physicalDefense", "DEF"], ["magicDefense", "MDEF"],
+    ["strength", "STR"], ["agility", "AGI"], ["intelligence", "INT"], ["vitality", "VIT"], ["luck", "LUK"]
+];
+
 function bonusText(bonus) {
-    const parts = [];
-    if (bonus.maxHp) parts.push(`+${bonus.maxHp} HP`);
-    if (bonus.attack) parts.push(`+${bonus.attack} ATK`);
-    if (bonus.defense) parts.push(`+${bonus.defense} DEF`);
-    return parts.join(" ");
+    return BONUS_LABELS
+        .filter(([stat]) => bonus[stat])
+        .map(([stat, label]) => `${bonus[stat] > 0 ? "+" : ""}${bonus[stat]} ${label}`)
+        .join(" ");
 }
 
 function renderInventory(inventory) {
@@ -1679,7 +1684,7 @@ function statCompare(item, items) {
         return null;
     }
     const worn = items.find((other) => other.equipped && other.slot === item.slot);
-    const diffs = [["maxHp", "HP"], ["attack", "ATK"], ["defense", "DEF"]]
+    const diffs = BONUS_LABELS
         .map(([stat, label]) => [label, item.bonus[stat] - (worn ? worn.bonus[stat] : 0)])
         .filter(([, diff]) => diff !== 0);
     return el("div", {className: "compare"},

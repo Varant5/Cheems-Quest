@@ -1,5 +1,7 @@
 package com.cheemsquest.persistence;
 
+import com.cheemsquest.engine.attribute.CombatBonus;
+import com.cheemsquest.engine.attribute.GearBonus;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.model.StatBonus;
 import com.cheemsquest.engine.model.Stats;
@@ -129,15 +131,17 @@ public class GameCharacter {
         return new Stats(baseMaxHp, baseAttack, baseDefense);
     }
 
-    public StatBonus equipmentBonus() {
+    public GearBonus equipmentBonus() {
         return inventory.stream()
                 .filter(InventorySlot::isEquipped)
                 .map(slot -> slot.getItem().bonus())
-                .reduce(StatBonus.NONE, StatBonus::plus);
+                .reduce(GearBonus.NONE, GearBonus::plus);
     }
 
     public Stats stats() {
-        return baseStats().plus(equipmentBonus()).plus(SkillTree.CHEEMS.statBonus(learnedTalents()));
+        CombatBonus gear = equipmentBonus().combat();
+        StatBonus legacyGear = new StatBonus(gear.maxHp(), gear.physicalAttack(), gear.physicalDefense());
+        return baseStats().plus(legacyGear).plus(SkillTree.CHEEMS.statBonus(learnedTalents()));
     }
 
     public Set<Talent> learnedTalents() {
