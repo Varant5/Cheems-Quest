@@ -21,11 +21,14 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 
 ## Features
 
-- **Turn-based combat** with five skills, critical hits, misses, multi-enemy fights and status effects (poison, stun).
+- **Turn-based combat** with five skills, physical and magic damage, dodging, critical hits, multi-enemy fights and status effects (poison, stun).
 - **Tactical enemy AI**: weighted skill tables per enemy, adjusted to the fight. Enemies do not re-poison a poisoned Cheems and go for a finishing bite when HP runs low. Bosses switch to a new skill set when their HP drops below a threshold.
-- **World map** of eight locations in two regions, with random encounters (packs of up to three enemies, while bosses always fight alone), exits gated by level, quest or item, fog of war over unexplored places, and a safe home where Cheems naps to full HP.
+- **World map** of eight locations in two regions, with random encounters (packs of up to three enemies from level 3, two before that, while bosses always fight alone), exits gated by level, quest or item, fog of war over unexplored places, and a safe home where Cheems naps to full HP.
 - **Seeded dungeons**: Bonk Mines are dug anew for every run from a shareable seed (same seed, same tunnels). Pick a path through layers of fights, elite packs, treasure and rest rooms down to a boss, with loot that is only yours if you get out alive.
-- **Progression**: experience, levels, stat growth and a branching skill tree. Every level after the first gives a skill point for a new active skill or a passive bonus.
+- **Progression**: experience, levels, five attributes and a branching skill tree. Every level after the first gives
+  two attribute points to spend on strength, agility, intelligence, vitality or luck, and a skill point for a new
+  active skill or a passive bonus. Both can be reset in the doghouse for gold.
+- **Balance tested by simulation**: thousands of simulated fights per level check that every area is winnable but not free.
 - **Items and equipment** in four slots, with rarities from COMMON to LEGENDARY.
 - **Weighted loot tables** with a drop chance per enemy, plus gold drops.
 - **Gold economy**: sell loot, buy Cheemsburgers, Lucky Dice and Doge Coins in the doghouse shop.
@@ -46,7 +49,7 @@ docker compose up --build
 
 Open <http://localhost:8080>, register and play in the browser. Move by clicking the signposts on the scene or with `WASD` / arrow keys,
 fight with learned skills on `1`-`5`, use a Cheemsburger or Lucky Dice mid-fight with `6`+, click an enemy to target it.
-Open the skill tree with `K` and the world map with `M`. Click the stall or the anvil in the doghouse to shop and craft.
+Open the skill tree with `K`, the attributes with `C` and the world map with `M`. Click the stall or the anvil in the doghouse to shop and craft.
 
 Prefer raw HTTP? Swagger UI lives at <http://localhost:8080/swagger-ui.html>: register, click **Authorize**,
 paste the token and call the endpoints directly.
@@ -68,7 +71,10 @@ TOKEN=eyJraWQiOi...
 curl -s -X POST localhost:8080/api/characters \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"name": "Cheems"}'
-# {"id":"6b2f1290-...","name":"Cheems","level":1,"hp":65,"maxHp":65,"attack":16,"defense":3,
+# {"id":"6b2f1290-...","name":"Cheems","level":1,"hp":60,"maxHp":60,
+#  "stats":{"physicalAttack":12,"magicAttack":2,"physicalDefense":1,"magicDefense":0,"dodgePercent":3,"critPercent":10,
+#   "attributes":{"strength":5,"agility":3,"intelligence":1,"vitality":5,"luck":2},
+#   "mainAttribute":"STRENGTH","attributePoints":0},
 #  "location":{"code":"CHEEMS_DOGHOUSE","exits":[{"direction":"NORTH","target":null,"name":"???",
 #   "discovered":false,"requirements":[]}, ...], ...}}
 
@@ -84,10 +90,10 @@ curl -s -X POST localhost:8080/api/characters/$ID/encounter/action \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"skill": "BONK"}'
 # {"events":[{"type":"SKILL","skill":"BONK","actor":-1,"target":null,"amount":0,"text":"Cheems uses Bonk!", ...},
-#            {"type":"HIT","actor":-1,"target":0,"amount":15,"text":"Neighbor's Lil Doge loses 15 HP.", ...}, ...],
-#  "log":["Cheems uses Bonk!","Neighbor's Lil Doge loses 15 HP.",
-#         "Neighbor's Lil Doge uses Bite!","Cheems loses 6 HP."],
-#  "status":"PLAYER_TURN","hp":59, ...}
+#            {"type":"HIT","actor":-1,"target":0,"amount":12,"text":"Neighbor's Lil Doge loses 12 HP.", ...}, ...],
+#  "log":["Cheems uses Bonk!","Neighbor's Lil Doge loses 12 HP.",
+#         "Neighbor's Lil Doge uses Bite!","Cheems loses 9 HP."],
+#  "status":"PLAYER_TURN","hp":51, ...}
 ```
 
 ## API
@@ -103,6 +109,9 @@ curl -s -X POST localhost:8080/api/characters/$ID/encounter/action \
 | POST | `/api/characters/{id}/move` | Move `NORTH`, `SOUTH`, `EAST` or `WEST`, may start a fight |
 | GET | `/api/characters/{id}/encounter` | Current fight |
 | POST | `/api/characters/{id}/encounter/action` | Use a learned skill such as `BONK` or `STONKS` (optionally on a `target`), or a consumable `item` |
+| GET | `/api/characters/{id}/attributes` | Attributes with and without gear, free points and combat stats |
+| POST | `/api/characters/{id}/attributes/allocate` | Spend attribute points, e.g. `{"strength": 1, "vitality": 1}` |
+| POST | `/api/characters/{id}/attributes/reset` | Take back all attribute points in the doghouse for 20 gold per point |
 | GET | `/api/characters/{id}/skill-tree` | Talents with their state, links and free skill points |
 | POST | `/api/characters/{id}/skill-tree/learn` | Spend a skill point on a talent next to a learned one |
 | POST | `/api/characters/{id}/skill-tree/reset` | Forget all talents in the doghouse for 25 gold per spent point |
@@ -139,7 +148,7 @@ flowchart LR
         domain[domain<br/>services, event listeners] --> persistence
         domain --> engine
         persistence[persistence<br/>JPA entities, repositories]
-        engine[engine<br/>pure Java: combat, skills,<br/>skill tree, AI, loot, progression]
+        engine[engine<br/>pure Java: combat, attributes,<br/>skills, skill tree, AI, loot, progression]
         console[console<br/>terminal client] --> engine
     end
 
@@ -160,6 +169,13 @@ The layers are enforced by [ArchUnit tests](src/test/java/com/cheemsquest/Archit
   any learned one, so loops give several paths to the strongest skills, and the builder rejects talents that cannot
   be reached. Only learned talents are stored: free points are derived from the level, and passives feed into stats
   and rewards.
+- **Attributes are a pure function away from combat.** A character stores only the points it spent and the Doge Coins
+  it ate. `ScalingProfile` turns attributes plus gear and talent bonuses into `CombatStats`, the only numbers the
+  battle engine sees, so character classes will just be different profiles. Free points, like skill points,
+  are derived from the level.
+- **Balance as a test.** `BalanceSimulationTest` loads the real enemies and items from the Flyway seeds, builds a typical
+  Cheems for each level and plays 30 000 seeded fights in half a second. Every scenario has a target win-rate band,
+  so a seed change that makes Buff Doge trivial or a basement pack deadly fails the build.
 - **State pattern for battles.** A sealed `BattleState` hierarchy (`PlayerTurn`, `EnemyTurn`, `Victory`, `Defeat`)
   rejects illegal moves such as acting after the fight is over.
 - **Stateless encounters.** The battle is rebuilt from the database on every request and saved with optimistic
@@ -209,16 +225,16 @@ sequenceDiagram
 Gated exits only open when Cheems reaches a level, finishes a quest or carries an item. {Bonk Mines} is the dungeon entered from Echo Cave.
 The way back is always open.
 
-| Enemy | HP | Found in | Drops |
-|---|---|---|---|
-| Neighbor's Lil Doge | 20 | Wow Forest, Karen's Basement, Much Swamp | Very Stick, Spiky Collar |
-| Wild Karen Doge | 35 | Karen's Basement, Wow Forest | Karen's Wig, Spiky Collar |
-| Soggy Shibe | 28 | Much Swamp, Bonk Pass | Soggy Raincoat, Spiky Collar |
-| Buff Doge | 120 | Buff Doge Tower | Buff Harness, Stonks Helmet, Legendary Bonk |
-| Mountain Goat Doge | 55 | Bonk Pass, Echo Cave, Bonk Mines | Headlamp Hat, Spiky Collar |
-| Cave Bat Shibe | 42 | Echo Cave, Bonk Mines | Bat Fang Necklace, Headlamp Hat |
-| Abominable Snow Doge (boss) | 150 | Bonk Peak | Yeti Fur Coat, Frost Bone |
-| Gold Digger Doge (boss) | 130 | bottom of Bonk Mines | 70 to 110 gold |
+| Enemy | HP | Fights with | Found in | Drops |
+|---|---|---|---|---|
+| Neighbor's Lil Doge | 20 | bites and bonks | Wow Forest, Karen's Basement, Much Swamp | Very Stick, Spiky Collar |
+| Wild Karen Doge | 35 | bonks, the occasional bite | Karen's Basement, Wow Forest | Karen's Wig, Spiky Collar |
+| Soggy Shibe | 32 | magic Toxic Drool that poisons | Much Swamp, Bonk Pass | Soggy Raincoat, Spiky Collar |
+| Buff Doge | 115 | heavy bonks | Buff Doge Tower | Buff Harness, Stonks Helmet, Legendary Bonk |
+| Mountain Goat Doge | 60 | stunning headbutts, thick hide | Bonk Pass, Echo Cave, Bonk Mines | Headlamp Hat, Spiky Collar |
+| Cave Bat Shibe | 45 | magic drool, dodges 15% of hits | Echo Cave, Bonk Mines | Bat Fang Necklace, Headlamp Hat |
+| Abominable Snow Doge (boss) | 150 | magic Frost Breath once below half HP | Bonk Peak | Yeti Fur Coat, Frost Bone |
+| Gold Digger Doge (boss) | 170 | bonks and spins | bottom of Bonk Mines | 70 to 110 gold |
 
 | Quest | Objective | Requires | Reward |
 |---|---|---|---|
@@ -238,7 +254,7 @@ Only the next layer and the boss are visible. Everything else stays dark until C
 
 | Room | What happens |
 |---|---|
-| ⚔️ Fight | A pack from the mine's spawn table. Enemies get +10% HP, ATK and EXP per layer |
+| ⚔️ Fight | A pack from the mine's spawn table. Enemies get +10% HP, attack and EXP per layer |
 | 💀 Elite | Same, plus another +50% |
 | 💰 Treasure | Gold and an item, rolled from the room's own seed |
 | 🔥 Rest | Heals 30% of max HP. The only place to leave the mines safely |
@@ -277,6 +293,36 @@ Crystals come from the Bonk Mines: treasure rooms and a 25% chance after every e
 The Golden Pendant is in the Gold Digger Doge's hoard (50%). Materials found in the mines go into the bag like
 any other loot.
 
+## Attributes
+
+Cheems starts with 5 strength, 3 agility, 1 intelligence, 5 vitality and 2 luck, and gets two free points per level
+after the first. Gear and talents can add attributes too. Every combat number comes from them:
+
+| Attribute | Gives |
+|---|---|
+| Strength (main) | +2 physical attack each, +1 physical defense per 3 |
+| Agility | +1% chance to dodge a hit each, up to 30% |
+| Intelligence | +2 magic attack each, +1 magic defense per 3 |
+| Vitality | +6 max HP each, on top of a base 30 |
+| Luck | +1% crit chance each (base 8%, up to 50%), +1% gold and loot chance per 2 |
+
+Physical skills such as Bonk and Bite hit physical attack against physical defense, while magic ones such as
+Toxic Drool and Frost Breath use the magic pair, so a thick coat does little against a frosty breath. A Doge Coin
+from the shop adds a permanent point to the main attribute. Untraining in the doghouse costs 20 gold per point
+and keeps the Doge Coins.
+
+Enemy stats are tuned with the balance simulation. A typical build (strength and vitality in turns, the talents on
+the left of the tree, gear found along the way) wins:
+
+| Fight | Level | Win rate |
+|---|---|---|
+| Wild Karen Doge | 1 | 100% |
+| Karen + Lil Doge | 1 | 85% |
+| Buff Doge | 3 | 56% |
+| 2 Mountain Goat Doges | 4 | 57% |
+| Gold Digger Doge | 5 | 75% |
+| Abominable Snow Doge | 5 | 51% |
+
 ## Skill tree
 
 Cheems starts with Bonk and earns one skill point per level. A talent can be learned when it is linked to one
@@ -297,17 +343,19 @@ resets the tree for 25 gold per spent point.
 
 | Talent | Type | Effect |
 |---|---|---|
-| Bonk | skill | Reliable hit, 10% crit. Known from the start |
+| Bonk | skill | Reliable hit. Known from the start |
 | Bite | skill | 1.6x damage, 30% miss |
 | Bonking Spin | skill | 0.6x damage to every enemy |
 | Stunning Respect | skill | 0.5x damage, 60% chance to stun for a turn |
-| Stonks | skill | 0.8x damage, may crit, +10 gold when it lands the finishing blow |
-| Buff Paws | passive | +2 ATK |
-| Thicc Fur | passive | +2 DEF |
-| Extra Chonk | passive | +10 max HP |
+| Stonks | skill | 0.8x damage, +10 gold when it lands the finishing blow |
+| Buff Paws | passive | +1 strength |
+| Thicc Fur | passive | +2 physical defense |
+| Extra Chonk | passive | +2 vitality |
 | Such Wealth | passive | +10% gold from fights |
-| Critical Bork | passive | +5% crit chance for Bonk and Stonks |
+| Critical Bork | passive | +5% crit chance |
 | Big Brain | passive | +5% EXP |
+
+Every damaging skill can crit, using the crit chance from luck and talents.
 
 ## Tech stack
 
@@ -353,7 +401,7 @@ src/main/java/com/cheemsquest
 ├── api          REST controllers, request DTOs, security and OpenAPI config
 ├── domain       services, Spring event listeners, views
 ├── persistence  JPA entities and repositories
-├── engine       pure Java game logic (combat, dungeon, skill, loot, progression, ...)
+├── engine       pure Java game logic (attribute, combat, dungeon, skill, loot, progression, ...)
 └── console      terminal client built on the engine
 src/main/resources/db/migration   Flyway schema and world data
 src/main/resources/static         browser client (index.html, assets/app.js, assets/app.css)
