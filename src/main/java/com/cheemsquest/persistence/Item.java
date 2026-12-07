@@ -74,7 +74,7 @@ public class Item {
     private int bonusLuck;
 
     @Enumerated(EnumType.STRING)
-    @Column(length = 16)
+    @Column(length = 32)
     private ItemEffect effect;
 
     @Column(name = "effect_power", nullable = false)

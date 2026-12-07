@@ -44,6 +44,6 @@ class ItemEffectTest {
 
     @Test
     void permanentUpgradesAreNotForBattle() {
-        assertThat(ItemEffect.PERMANENT_ATTACK.inBattle("DOGE_COIN", "Doge Coin", 10)).isEmpty();
+        assertThat(ItemEffect.PERMANENT_MAIN_ATTRIBUTE.inBattle("DOGE_COIN", "Doge Coin", 10)).isEmpty();
     }
 }

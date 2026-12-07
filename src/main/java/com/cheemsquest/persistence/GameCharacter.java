@@ -303,7 +303,7 @@ public class GameCharacter {
                 currentHp = Math.min(stats().maxHp(), currentHp + item.getEffectPower());
                 yield currentHp - before;
             }
-            case PERMANENT_ATTACK -> {
+            case PERMANENT_MAIN_ATTRIBUTE -> {
                 mainAttributeBonus += item.getEffectPower();
                 yield item.getEffectPower();
             }

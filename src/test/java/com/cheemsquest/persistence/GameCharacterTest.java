@@ -26,7 +26,7 @@ class GameCharacterTest {
     private static final Item BURGER = Item.consumable("CHEEMSBURGER", "Cheemsburger", Rarity.COMMON, ItemEffect.HEAL,
             30, 5, 15);
     private static final Item COIN = Item.consumable("DOGE_COIN", "Doge Coin", Rarity.LEGENDARY,
-            ItemEffect.PERMANENT_ATTACK, 1, 200, 500);
+            ItemEffect.PERMANENT_MAIN_ATTRIBUTE, 1, 200, 500);
     private static final Item BELT = new Item("POWER_BELT", "Power Belt", "", EquipmentSlot.BODY, Rarity.RARE,
             new GearBonus(new Attributes(2, 0, 0, 1, 0), CombatBonus.NONE), 30);
     private static final CombatStats FRESH = new CombatStats(60, 10, 2, 1, 0, 3, 10);

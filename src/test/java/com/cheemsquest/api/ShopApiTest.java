@@ -22,6 +22,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -90,7 +91,10 @@ class ShopApiTest {
                 .andExpect(jsonPath("$.offers[0].price").value(15))
                 .andExpect(jsonPath("$.offers[0].effect").value("HEAL"))
                 .andExpect(jsonPath("$.offers[0].effectPower").value(30))
-                .andExpect(jsonPath("$.offers[2].price").value(500));
+                .andExpect(jsonPath("$.offers[2].price").value(500))
+                .andExpect(jsonPath("$.offers[2].effect").value("PERMANENT_MAIN_ATTRIBUTE"))
+                .andExpect(jsonPath("$.offers[2].effectPower").value(1))
+                .andExpect(jsonPath("$.offers[2].description", containsString("+1 to your main attribute")));
     }
 
     @Test

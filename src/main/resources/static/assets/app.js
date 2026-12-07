@@ -50,7 +50,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 const SCENE_DEBUG = new URLSearchParams(window.location.search).get("debug") === "scene";
 const ITEM_FALLBACK_ICONS = {
     WEAPON: "🗡️", HEAD: "🎩", NECK: "📿", BODY: "🧥",
-    HEAL: "🍔", GUARANTEED_CRIT: "🎲", PERMANENT_ATTACK: "🪙", MATERIAL: "💎"
+    HEAL: "🍔", GUARANTEED_CRIT: "🎲", PERMANENT_MAIN_ATTRIBUTE: "🪙", MATERIAL: "💎"
 };
 const HERO_AVATARS ={regular: "assets/img/hero/cheems.webp", legendary: "assets/img/hero/hero_baseball.webp"};
 const ROOMS = {
@@ -1578,6 +1578,11 @@ const BONUS_LABELS = [
     ["strength", "STR"], ["agility", "AGI"], ["intelligence", "INT"], ["vitality", "VIT"], ["luck", "LUCK"]
 ];
 
+function mainAttributeLabel() {
+    const key = state.character.stats.mainAttribute.toLowerCase();
+    return BONUS_LABELS.find(([stat]) => stat === key)[1];
+}
+
 function bonusText(bonus) {
     return BONUS_LABELS
         .filter(([stat]) => bonus[stat])
@@ -1796,7 +1801,7 @@ function showPanel(panel) {
 function effectText(item) {
     switch (item.effect) {
         case "HEAL": return `heals ${item.effectPower} HP`;
-        case "PERMANENT_ATTACK": return `+${item.effectPower} ATK forever`;
+        case "PERMANENT_MAIN_ATTRIBUTE": return `+${item.effectPower} ${mainAttributeLabel()} forever`;
         case "GUARANTEED_CRIT": return "next attack crits";
         default: return "";
     }
@@ -1895,14 +1900,16 @@ async function craftItem(recipe) {
 
 async function useItem(item) {
     await guarded(async () => {
-        const before = {hp: state.character.hp, attack: state.character.stats.physicalAttack};
+        const main = state.character.stats.mainAttribute.toLowerCase();
+        const before = {hp: state.character.hp, main: state.character.stats.attributes[main]};
         const inventory = await api("POST", `/characters/${state.character.id}/inventory/${item.id}/use`);
         renderInventory(inventory);
         const name = state.character.name;
         if (item.effect === "HEAL") {
             log(`${name} eats ${item.name} and heals ${inventory.hp - before.hp} HP. Much yum.`, "good");
-        } else if (item.effect === "PERMANENT_ATTACK") {
-            log(`${name} invests in ${item.name}. ATK ${before.attack} → ${inventory.stats.physicalAttack}. To the moon!`, "level");
+        } else if (item.effect === "PERMANENT_MAIN_ATTRIBUTE") {
+            const after = inventory.stats.attributes[main];
+            log(`${name} invests in ${item.name}. ${mainAttributeLabel()} ${before.main} → ${after}. To the moon!`, "level");
         } else {
             log(`${name} uses ${item.name}.`, "loot");
         }
