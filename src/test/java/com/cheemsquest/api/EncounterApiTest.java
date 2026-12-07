@@ -102,30 +102,28 @@ class EncounterApiTest {
         rng.set(0.5);
         move("EAST");
 
-        // Cheems has 14 + 2 (Very Stick) attack. Bonk: 16 - 2 = 14. Karen's Bonk: 9 - 3 = 6.
         act("BONK")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PLAYER_TURN"))
                 .andExpect(jsonPath("$.log", contains(
                         "Cheems uses Bonk!",
-                        "Wild Karen Doge loses 14 HP.",
+                        "Wild Karen Doge loses 10 HP.",
                         "Wild Karen Doge uses Bonk!",
-                        "Cheems loses 6 HP.")))
-                .andExpect(jsonPath("$.hp").value(59))
-                .andExpect(jsonPath("$.encounter.enemies[0].hp").value(21))
+                        "Cheems loses 8 HP.")))
+                .andExpect(jsonPath("$.hp").value(52))
+                .andExpect(jsonPath("$.encounter.enemies[0].hp").value(25))
                 .andExpect(jsonPath("$.events[*].type", contains("SKILL", "HIT", "SKILL", "HIT")))
                 .andExpect(jsonPath("$.events[*].actor", contains(-1, -1, 0, 0)))
                 .andExpect(jsonPath("$.events[*].skill", contains("BONK", "BONK", "BONK", "BONK")))
                 .andExpect(jsonPath("$.events[1].target").value(0))
-                .andExpect(jsonPath("$.events[1].amount").value(14))
+                .andExpect(jsonPath("$.events[1].amount").value(10))
                 .andExpect(jsonPath("$.events[3].target").value(-1))
-                .andExpect(jsonPath("$.events[3].text").value("Cheems loses 6 HP."));
+                .andExpect(jsonPath("$.events[3].text").value("Cheems loses 8 HP."));
 
         act("BONK")
-                .andExpect(jsonPath("$.hp").value(53))
-                .andExpect(jsonPath("$.encounter.enemies[0].hp").value(7));
+                .andExpect(jsonPath("$.hp").value(44))
+                .andExpect(jsonPath("$.encounter.enemies[0].hp").value(15));
 
-        // Bite: round(16 * 1.6) - 2 = 24.
         act("BITE")
                 .andExpect(jsonPath("$.status").value("VICTORY"))
                 .andExpect(jsonPath("$.log", hasItem("Wild Karen Doge is down!")))
@@ -133,7 +131,7 @@ class EncounterApiTest {
                 .andExpect(jsonPath("$.log", hasItem(containsString("VICTORY!"))))
                 .andExpect(jsonPath("$.log[-2]").value("Cheems gains 20 EXP."))
                 .andExpect(jsonPath("$.log[-1]").value("Cheems finds 8 gold."))
-                .andExpect(jsonPath("$.hp").value(53));
+                .andExpect(jsonPath("$.hp").value(44));
 
         mvc.perform(get("/api/characters/{id}/encounter", id))
                 .andExpect(status().isNotFound());
@@ -177,11 +175,12 @@ class EncounterApiTest {
         rng.set(0.5);
         move("EAST");
         act("BONK");
+        act("BONK");
 
         act("STONKS")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PLAYER_TURN"))
-                .andExpect(jsonPath("$.log", hasItem("Wild Karen Doge loses 11 HP.")))
+                .andExpect(jsonPath("$.log", hasItem("Wild Karen Doge loses 8 HP.")))
                 .andExpect(jsonPath("$.log", not(hasItem(containsString("Much profit")))));
 
         act("STONKS")
@@ -202,11 +201,11 @@ class EncounterApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.log", contains(
                         "Cheems uses Stunning Respect!",
-                        "Wild Karen Doge loses 6 HP.",
+                        "Wild Karen Doge loses 4 HP.",
                         "Wild Karen Doge is stunned! Such dizzy.",
                         "Wild Karen Doge is stunned and can't move.")))
-                .andExpect(jsonPath("$.hp").value(65))
-                .andExpect(jsonPath("$.encounter.enemies[0].hp").value(29));
+                .andExpect(jsonPath("$.hp").value(60))
+                .andExpect(jsonPath("$.encounter.enemies[0].hp").value(31));
     }
 
     @Test
@@ -233,7 +232,7 @@ class EncounterApiTest {
         move("WEST")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("You enter Cheems' Doghouse. Much nap. HP fully restored."))
-                .andExpect(jsonPath("$.hp").value(65));
+                .andExpect(jsonPath("$.hp").value(60));
     }
 
     @Test
@@ -243,7 +242,6 @@ class EncounterApiTest {
             cheems.updateHp(1);
         });
         move("NORTH");
-        // 0.2: always an encounter, no crits, 94% damage. Buff Doge hits for 12, Cheems has 1 HP.
         rng.set(0.2);
         move("NORTH")
                 .andExpect(jsonPath("$.encounter.enemies[0].code").value("BUFF_DOGE"));
@@ -258,7 +256,7 @@ class EncounterApiTest {
         assertThat(status).isEqualTo("DEFEAT");
         assertThat(JsonPath.<String>read(lastBody, "$.log[-1]")).contains("faints and wakes up in Cheems' Doghouse");
         mvc.perform(get("/api/characters/{id}", id))
-                .andExpect(jsonPath("$.hp").value(81))
+                .andExpect(jsonPath("$.hp").value(60))
                 .andExpect(jsonPath("$.location.code").value("CHEEMS_DOGHOUSE"));
     }
 

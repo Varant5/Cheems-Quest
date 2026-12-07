@@ -27,9 +27,16 @@ class ProgressionTest {
         assertThat(Progression.skillPointsForLevel(level)).isEqualTo(points);
     }
 
+    @ParameterizedTest
+    @CsvSource({"1, 0", "2, 2", "11, 20"})
+    void twoAttributePointsPerLevelAfterTheFirst(int level, int points) {
+        assertThat(Progression.attributePointsForLevel(level)).isEqualTo(points);
+    }
+
     @Test
     void rejectsInvalidInput() {
         assertThatThrownBy(() -> Progression.skillPointsForLevel(0)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> Progression.attributePointsForLevel(0)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> Progression.experienceForLevel(0)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> Progression.levelFor(-1)).isInstanceOf(IllegalArgumentException.class);
     }

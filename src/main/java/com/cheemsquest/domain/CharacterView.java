@@ -1,6 +1,5 @@
 package com.cheemsquest.domain;
 
-import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.persistence.GameCharacter;
 
 import java.util.Set;
@@ -14,14 +13,12 @@ public record CharacterView(
         int experienceForNextLevel,
         int hp,
         int maxHp,
-        int attack,
-        int defense,
+        StatsView stats,
         int gold,
         int skillPoints,
         LocationView location) {
 
     static CharacterView from(GameCharacter character, Set<String> completedQuestCodes) {
-        Stats stats = character.stats();
         return new CharacterView(
                 character.getId(),
                 character.getName(),
@@ -29,9 +26,8 @@ public record CharacterView(
                 character.getExperience(),
                 character.experienceForNextLevel(),
                 character.getCurrentHp(),
-                stats.maxHp(),
-                stats.attack(),
-                stats.defense(),
+                character.stats().maxHp(),
+                StatsView.of(character),
                 character.getGold(),
                 character.skillPoints(),
                 LocationView.of(character, completedQuestCodes));

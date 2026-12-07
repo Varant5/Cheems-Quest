@@ -85,7 +85,8 @@ class SkillTreeApiTest {
         TestPlayers.gainExperience(context, id, 50);
         mvc.perform(get("/api/characters/{id}", id))
                 .andExpect(jsonPath("$.skillPoints").value(1))
-                .andExpect(jsonPath("$.attack").value(18));
+                .andExpect(jsonPath("$.stats.attributePoints").value(2))
+                .andExpect(jsonPath("$.stats.physicalAttack").value(12));
 
         learn("BUFF_PAWS")
                 .andExpect(status().isOk())
@@ -94,7 +95,7 @@ class SkillTreeApiTest {
                 .andExpect(jsonPath("$.talents[?(@.code == 'BITE')].state", containsInAnyOrder("AVAILABLE")));
         mvc.perform(get("/api/characters/{id}", id))
                 .andExpect(jsonPath("$.skillPoints").value(0))
-                .andExpect(jsonPath("$.attack").value(20));
+                .andExpect(jsonPath("$.stats.physicalAttack").value(14));
     }
 
     @Test
@@ -104,8 +105,8 @@ class SkillTreeApiTest {
         learn("EXTRA_CHONK").andExpect(status().isOk());
 
         mvc.perform(get("/api/characters/{id}", id))
-                .andExpect(jsonPath("$.maxHp").value(83))
-                .andExpect(jsonPath("$.hp").value(73));
+                .andExpect(jsonPath("$.maxHp").value(70))
+                .andExpect(jsonPath("$.hp").value(60));
     }
 
     @Test
@@ -173,7 +174,7 @@ class SkillTreeApiTest {
         learn("EXTRA_CHONK");
         TestPlayers.update(context, id, cheems -> {
             cheems.addGold(gold);
-            cheems.updateHp(91);
+            cheems.updateHp(70);
         });
     }
 
@@ -191,9 +192,9 @@ class SkillTreeApiTest {
                 .andExpect(jsonPath("$.talents[?(@.state == 'LEARNED')].code", containsInAnyOrder("BONK")));
         mvc.perform(get("/api/characters/{id}", id))
                 .andExpect(jsonPath("$.gold").value(10))
-                .andExpect(jsonPath("$.attack").value(20))
-                .andExpect(jsonPath("$.maxHp").value(81))
-                .andExpect(jsonPath("$.hp").value(81));
+                .andExpect(jsonPath("$.stats.physicalAttack").value(12))
+                .andExpect(jsonPath("$.maxHp").value(60))
+                .andExpect(jsonPath("$.hp").value(60));
     }
 
     @Test

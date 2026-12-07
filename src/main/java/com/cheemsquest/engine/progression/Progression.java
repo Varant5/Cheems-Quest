@@ -1,10 +1,8 @@
 package com.cheemsquest.engine.progression;
 
-import com.cheemsquest.engine.model.StatBonus;
-
 public final class Progression {
 
-    public static final StatBonus LEVEL_UP_BONUS = new StatBonus(8, 2, 1);
+    public static final int ATTRIBUTE_POINTS_PER_LEVEL = 2;
 
     private Progression() {
     }
@@ -21,6 +19,13 @@ public final class Progression {
             throw new IllegalArgumentException("level must be at least 1, got " + level);
         }
         return level - 1;
+    }
+
+    public static int attributePointsForLevel(int level) {
+        if (level < 1) {
+            throw new IllegalArgumentException("level must be at least 1, got " + level);
+        }
+        return ATTRIBUTE_POINTS_PER_LEVEL * (level - 1);
     }
 
     public static int levelFor(int experience) {

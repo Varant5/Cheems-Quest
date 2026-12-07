@@ -1,10 +1,11 @@
 package com.cheemsquest.persistence;
 
-import com.cheemsquest.engine.attribute.CombatBonus;
+import com.cheemsquest.engine.attribute.Attribute;
+import com.cheemsquest.engine.attribute.Attributes;
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.attribute.GearBonus;
+import com.cheemsquest.engine.attribute.ScalingProfile;
 import com.cheemsquest.engine.item.EquipmentSlot;
-import com.cheemsquest.engine.model.StatBonus;
-import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.engine.progression.Progression;
 import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.engine.skilltree.PassiveEffect;
@@ -65,16 +66,27 @@ public class GameCharacter {
     private int experience;
 
     @Getter(AccessLevel.NONE)
-    @Column(name = "max_hp", nullable = false)
-    private int baseMaxHp;
+    @Column(name = "alloc_strength", nullable = false)
+    private int allocStrength;
 
     @Getter(AccessLevel.NONE)
-    @Column(name = "attack", nullable = false)
-    private int baseAttack;
+    @Column(name = "alloc_agility", nullable = false)
+    private int allocAgility;
 
     @Getter(AccessLevel.NONE)
-    @Column(name = "defense", nullable = false)
-    private int baseDefense;
+    @Column(name = "alloc_intelligence", nullable = false)
+    private int allocIntelligence;
+
+    @Getter(AccessLevel.NONE)
+    @Column(name = "alloc_vitality", nullable = false)
+    private int allocVitality;
+
+    @Getter(AccessLevel.NONE)
+    @Column(name = "alloc_luck", nullable = false)
+    private int allocLuck;
+
+    @Column(name = "main_attribute_bonus", nullable = false)
+    private int mainAttributeBonus;
 
     @Column(name = "current_hp", nullable = false)
     private int currentHp;
@@ -107,28 +119,47 @@ public class GameCharacter {
     @OrderBy("acquiredAt")
     private List<InventorySlot> inventory = new ArrayList<>();
 
-    public GameCharacter(Player player, String name, Stats stats, Location startLocation) {
+    public GameCharacter(Player player, String name, Location startLocation) {
         this.player = player;
         this.name = name;
         this.level = 1;
         this.experience = 0;
-        this.baseMaxHp = stats.maxHp();
-        this.baseAttack = stats.attack();
-        this.baseDefense = stats.defense();
-        this.currentHp = stats.maxHp();
         this.location = startLocation;
         this.createdAt = Instant.now();
         if (startLocation != null) {
             visitedLocations.add(startLocation.getCode());
         }
+        this.currentHp = stats().maxHp();
     }
 
     public Set<String> visitedLocationCodes() {
         return Set.copyOf(visitedLocations);
     }
 
-    public Stats baseStats() {
-        return new Stats(baseMaxHp, baseAttack, baseDefense);
+    public ScalingProfile profile() {
+        return ScalingProfile.CHEEMS;
+    }
+
+    public Attributes allocatedAttributes() {
+        return new Attributes(allocStrength, allocAgility, allocIntelligence, allocVitality, allocLuck);
+    }
+
+    public Attributes baseAttributes() {
+        return profile().startingAttributes()
+                .plus(allocatedAttributes())
+                .plus(profile().mainAttribute(), mainAttributeBonus);
+    }
+
+    public Attributes attributes() {
+        return baseAttributes().plus(equipmentBonus().attributes());
+    }
+
+    public int attributePoints() {
+        return Progression.attributePointsForLevel(level) - allocatedAttributes().total();
+    }
+
+    public Attribute mainAttribute() {
+        return profile().mainAttribute();
     }
 
     public GearBonus equipmentBonus() {
@@ -138,10 +169,9 @@ public class GameCharacter {
                 .reduce(GearBonus.NONE, GearBonus::plus);
     }
 
-    public Stats stats() {
-        CombatBonus gear = equipmentBonus().combat();
-        StatBonus legacyGear = new StatBonus(gear.maxHp(), gear.physicalAttack(), gear.physicalDefense());
-        return baseStats().plus(legacyGear).plus(SkillTree.CHEEMS.statBonus(learnedTalents()));
+    public CombatStats stats() {
+        return profile().combatStats(attributes(),
+                equipmentBonus().combat().plus(SkillTree.CHEEMS.combatBonus(learnedTalents())));
     }
 
     public Set<Talent> learnedTalents() {
@@ -274,7 +304,7 @@ public class GameCharacter {
                 yield currentHp - before;
             }
             case PERMANENT_ATTACK -> {
-                baseAttack += item.getEffectPower();
+                mainAttributeBonus += item.getEffectPower();
                 yield item.getEffectPower();
             }
             case GUARANTEED_CRIT -> throw new IllegalArgumentException(item.getCode() + " only works in a fight");
@@ -334,10 +364,6 @@ public class GameCharacter {
 
         int levelsGained = level - previousLevel;
         if (levelsGained > 0) {
-            Stats grown = baseStats().plus(Progression.LEVEL_UP_BONUS.times(levelsGained));
-            baseMaxHp = grown.maxHp();
-            baseAttack = grown.attack();
-            baseDefense = grown.defense();
             restoreHp();
         }
         return levelsGained;

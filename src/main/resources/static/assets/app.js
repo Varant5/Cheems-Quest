@@ -358,8 +358,8 @@ function renderCharacter() {
     const floor = experienceForLevel(c.level);
     $("#exp-text").textContent = `${c.experience} / ${c.experienceForNextLevel}`;
     setBar("#exp-bar", c.experience - floor, c.experienceForNextLevel - floor);
-    $("#atk").textContent = c.attack;
-    $("#def").textContent = c.defense;
+    $("#atk").textContent = c.stats.physicalAttack;
+    $("#def").textContent = c.stats.physicalDefense;
     $("#gold").textContent = c.gold;
     $("#skill-points").textContent = c.skillPoints;
     $("#skill-points").hidden = !c.skillPoints;
@@ -1575,7 +1575,7 @@ function renderCombatItems() {
 const BONUS_LABELS = [
     ["maxHp", "HP"], ["physicalAttack", "ATK"], ["magicAttack", "MATK"],
     ["physicalDefense", "DEF"], ["magicDefense", "MDEF"],
-    ["strength", "STR"], ["agility", "AGI"], ["intelligence", "INT"], ["vitality", "VIT"], ["luck", "LUK"]
+    ["strength", "STR"], ["agility", "AGI"], ["intelligence", "INT"], ["vitality", "VIT"], ["luck", "LUCK"]
 ];
 
 function bonusText(bonus) {
@@ -1588,7 +1588,7 @@ function bonusText(bonus) {
 function renderInventory(inventory) {
     state.inventory = inventory;
     Object.assign(state.character, {
-        hp: inventory.hp, maxHp: inventory.maxHp, attack: inventory.attack, defense: inventory.defense,
+        hp: inventory.hp, maxHp: inventory.maxHp, stats: inventory.stats,
         gold: inventory.gold
     });
     renderCharacter();
@@ -1895,14 +1895,14 @@ async function craftItem(recipe) {
 
 async function useItem(item) {
     await guarded(async () => {
-        const before = {hp: state.character.hp, attack: state.character.attack};
+        const before = {hp: state.character.hp, attack: state.character.stats.physicalAttack};
         const inventory = await api("POST", `/characters/${state.character.id}/inventory/${item.id}/use`);
         renderInventory(inventory);
         const name = state.character.name;
         if (item.effect === "HEAL") {
             log(`${name} eats ${item.name} and heals ${inventory.hp - before.hp} HP. Much yum.`, "good");
         } else if (item.effect === "PERMANENT_ATTACK") {
-            log(`${name} invests in ${item.name}. ATK ${before.attack} → ${inventory.attack}. To the moon!`, "level");
+            log(`${name} invests in ${item.name}. ATK ${before.attack} → ${inventory.stats.physicalAttack}. To the moon!`, "level");
         } else {
             log(`${name} uses ${item.name}.`, "loot");
         }

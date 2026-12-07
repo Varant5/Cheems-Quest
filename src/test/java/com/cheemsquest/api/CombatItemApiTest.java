@@ -28,7 +28,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Roll 0.5: Wild Karen Doge (35 HP, 9 ATK, 2 DEF) always Bonks Cheems (3 DEF) for 6.
 @SpringBootTest
 @Import({TestcontainersConfiguration.class, TestRandomConfiguration.class})
 class CombatItemApiTest {
@@ -93,8 +92,8 @@ class CombatItemApiTest {
                         "Cheems uses Cheemsburger!",
                         "Cheems heals 30 HP. Much yum.",
                         "Wild Karen Doge uses Bonk!",
-                        "Cheems loses 6 HP.")))
-                .andExpect(jsonPath("$.hp").value(44))
+                        "Cheems loses 8 HP.")))
+                .andExpect(jsonPath("$.hp").value(42))
                 .andExpect(jsonPath("$.encounter.enemies[0].hp").value(35))
                 .andExpect(jsonPath("$.events[*].skill", contains("CHEEMSBURGER", "CHEEMSBURGER", "BONK", "BONK")));
 
@@ -114,11 +113,10 @@ class CombatItemApiTest {
         mvc.perform(get("/api/characters/{id}/encounter", id))
                 .andExpect(jsonPath("$.lucky").value(true));
 
-        // Bonk: 16 * 1.5 - 2 = 22.
         action("{\"skill\": \"BONK\"}")
-                .andExpect(jsonPath("$.log[1]").value("CRITICAL! Wild Karen Doge loses 22 HP."))
+                .andExpect(jsonPath("$.log[1]").value("CRITICAL! Wild Karen Doge loses 16 HP."))
                 .andExpect(jsonPath("$.encounter.lucky").value(false))
-                .andExpect(jsonPath("$.encounter.enemies[0].hp").value(13));
+                .andExpect(jsonPath("$.encounter.enemies[0].hp").value(19));
     }
 
     @Test

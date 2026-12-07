@@ -3,7 +3,6 @@ package com.cheemsquest.domain;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.item.Rarity;
-import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.persistence.GameCharacter;
 import com.cheemsquest.persistence.InventorySlot;
 import com.cheemsquest.persistence.Item;
@@ -14,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-public record InventoryView(List<ItemView> items, int gold, int hp, int maxHp, int attack, int defense) {
+public record InventoryView(List<ItemView> items, int gold, int hp, int maxHp, StatsView stats) {
 
     public record ItemView(
             UUID id,
@@ -49,8 +48,7 @@ public record InventoryView(List<ItemView> items, int gold, int hp, int maxHp, i
                     .add(slot);
         }
         List<ItemView> items = stacks.values().stream().map(ItemView::of).toList();
-        Stats stats = character.stats();
-        return new InventoryView(items, character.getGold(), character.getCurrentHp(), stats.maxHp(), stats.attack(),
-                stats.defense());
+        return new InventoryView(items, character.getGold(), character.getCurrentHp(), character.stats().maxHp(),
+                StatsView.of(character));
     }
 }

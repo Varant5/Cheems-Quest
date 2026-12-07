@@ -14,13 +14,6 @@ class CombatantTest {
     private static final CombatStats STATS = CombatStats.basic(30, 10, 2);
 
     @ParameterizedTest
-    @CsvSource({"0, 5, 1", "-5, 5, 1", "30, -1, 0", "30, 5, -1"})
-    void statsRejectInvalidValues(int maxHp, int attack, int defense) {
-        assertThatThrownBy(() -> new Stats(maxHp, attack, defense))
-                .isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @ParameterizedTest
     @ValueSource(ints = {-1, 31})
     void hpMustFitBetweenZeroAndMax(int hp) {
         assertThatThrownBy(() -> new Combatant("Karen Doge", STATS, hp))

@@ -1,6 +1,6 @@
 package com.cheemsquest.engine.skilltree;
 
-import com.cheemsquest.engine.model.StatBonus;
+import com.cheemsquest.engine.attribute.CombatBonus;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -147,8 +147,8 @@ class SkillTreeTest {
         void statPassivesAddUp() {
             Set<Talent> learned = Set.of(BUFF_PAWS, EXTRA_CHONK, THICC_FUR, BITE);
 
-            assertThat(tree.statBonus(learned)).isEqualTo(new StatBonus(10, 2, 2));
-            assertThat(tree.statBonus(Set.of())).isEqualTo(StatBonus.NONE);
+            assertThat(tree.combatBonus(learned)).isEqualTo(new CombatBonus(10, 2, 0, 2, 0, 0, 0));
+            assertThat(tree.combatBonus(Set.of())).isEqualTo(CombatBonus.NONE);
         }
 
         @Test
@@ -162,9 +162,15 @@ class SkillTreeTest {
         }
 
         @ParameterizedTest
-        @EnumSource(value = PassiveEffect.class, names = {"GOLD_PERCENT", "CRIT_PERCENT", "EXPERIENCE_PERCENT"})
-        void percentEffectsGiveNoStats(PassiveEffect effect) {
-            assertThat(new Passive(effect, 5).statBonus()).isEqualTo(StatBonus.NONE);
+        @EnumSource(value = PassiveEffect.class, names = {"GOLD_PERCENT", "EXPERIENCE_PERCENT"})
+        void rewardEffectsGiveNoStats(PassiveEffect effect) {
+            assertThat(new Passive(effect, 5).combatBonus()).isEqualTo(CombatBonus.NONE);
+        }
+
+        @Test
+        void critPassiveRaisesCritPercent() {
+            assertThat(new Passive(PassiveEffect.CRIT_PERCENT, 5).combatBonus())
+                    .isEqualTo(new CombatBonus(0, 0, 0, 0, 0, 0, 5));
         }
 
         @Test

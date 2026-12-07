@@ -1,11 +1,13 @@
 package com.cheemsquest.persistence;
 
+import com.cheemsquest.engine.attribute.Attribute;
+import com.cheemsquest.engine.attribute.Attributes;
 import com.cheemsquest.engine.attribute.CombatBonus;
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.attribute.GearBonus;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.item.Rarity;
-import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.engine.skilltree.Talent;
 import org.junit.jupiter.api.Test;
@@ -24,11 +26,14 @@ class GameCharacterTest {
     private static final Item BURGER = Item.consumable("CHEEMSBURGER", "Cheemsburger", Rarity.COMMON, ItemEffect.HEAL,
             30, 5, 15);
     private static final Item COIN = Item.consumable("DOGE_COIN", "Doge Coin", Rarity.LEGENDARY,
-            ItemEffect.PERMANENT_ATTACK, 10, 200, 500);
+            ItemEffect.PERMANENT_ATTACK, 1, 200, 500);
+    private static final Item BELT = new Item("POWER_BELT", "Power Belt", "", EquipmentSlot.BODY, Rarity.RARE,
+            new GearBonus(new Attributes(2, 0, 0, 1, 0), CombatBonus.NONE), 30);
+    private static final CombatStats FRESH = new CombatStats(60, 10, 2, 1, 0, 3, 10);
     private static final Item DICE = Item.consumable("LUCKY_DICE", "Lucky Dice", Rarity.RARE,
             ItemEffect.GUARANTEED_CRIT, 0, 15, 40);
 
-    private final GameCharacter cheems = new GameCharacter(null, "Cheems", new Stats(65, 14, 3), null);
+    private final GameCharacter cheems = new GameCharacter(null, "Cheems", null);
 
     @Test
     void experienceBelowThresholdKeepsLevel() {
@@ -41,15 +46,16 @@ class GameCharacterTest {
     }
 
     @Test
-    void levelUpRaisesStatsAndRestoresHp() {
+    void levelUpGrantsAttributePointsAndRestoresHp() {
         cheems.updateHp(10);
 
         int levels = cheems.gainExperience(50);
 
         assertThat(levels).isEqualTo(1);
         assertThat(cheems.getLevel()).isEqualTo(2);
-        assertThat(cheems.stats()).isEqualTo(new Stats(73, 16, 4));
-        assertThat(cheems.getCurrentHp()).isEqualTo(73);
+        assertThat(cheems.attributePoints()).isEqualTo(2);
+        assertThat(cheems.stats()).isEqualTo(FRESH);
+        assertThat(cheems.getCurrentHp()).isEqualTo(60);
         assertThat(cheems.experienceForNextLevel()).isEqualTo(150);
     }
 
@@ -59,7 +65,7 @@ class GameCharacterTest {
 
         assertThat(levels).isEqualTo(3);
         assertThat(cheems.getLevel()).isEqualTo(4);
-        assertThat(cheems.stats()).isEqualTo(new Stats(89, 20, 6));
+        assertThat(cheems.attributePoints()).isEqualTo(6);
     }
 
     @Test
@@ -67,7 +73,7 @@ class GameCharacterTest {
         cheems.addItem(STICK);
 
         assertThat(cheems.getInventory()).singleElement().satisfies(slot -> assertThat(slot.isEquipped()).isFalse());
-        assertThat(cheems.stats()).isEqualTo(new Stats(65, 14, 3));
+        assertThat(cheems.stats()).isEqualTo(FRESH);
     }
 
     @Test
@@ -75,8 +81,16 @@ class GameCharacterTest {
         cheems.equip(cheems.addItem(STICK));
         cheems.equip(cheems.addItem(HELMET));
 
-        assertThat(cheems.stats()).isEqualTo(new Stats(75, 16, 6));
-        assertThat(cheems.baseStats()).isEqualTo(new Stats(65, 14, 3));
+        assertThat(cheems.stats()).isEqualTo(new CombatStats(70, 12, 2, 4, 0, 3, 10));
+        assertThat(cheems.baseAttributes()).isEqualTo(cheems.profile().startingAttributes());
+    }
+
+    @Test
+    void gearAttributesFeedTheScaling() {
+        cheems.equip(cheems.addItem(BELT));
+
+        assertThat(cheems.attributes()).isEqualTo(new Attributes(7, 3, 1, 6, 2));
+        assertThat(cheems.stats()).isEqualTo(new CombatStats(66, 14, 2, 2, 0, 3, 10));
     }
 
     @Test
@@ -89,18 +103,18 @@ class GameCharacterTest {
 
         assertThat(stick.isEquipped()).isFalse();
         assertThat(bone.isEquipped()).isTrue();
-        assertThat(cheems.stats().attack()).isEqualTo(22);
+        assertThat(cheems.stats().physicalAttack()).isEqualTo(18);
     }
 
     @Test
     void unequippingHpItemCapsCurrentHp() {
         cheems.equip(cheems.addItem(HELMET));
         cheems.restoreHp();
-        assertThat(cheems.getCurrentHp()).isEqualTo(75);
+        assertThat(cheems.getCurrentHp()).isEqualTo(70);
 
         cheems.unequip(cheems.getInventory().getFirst());
 
-        assertThat(cheems.getCurrentHp()).isEqualTo(65);
+        assertThat(cheems.getCurrentHp()).isEqualTo(60);
     }
 
     @Test
@@ -109,13 +123,12 @@ class GameCharacterTest {
 
         cheems.gainExperience(50);
 
-        assertThat(cheems.baseStats().maxHp()).isEqualTo(73);
-        assertThat(cheems.getCurrentHp()).isEqualTo(83);
+        assertThat(cheems.getCurrentHp()).isEqualTo(70);
     }
 
     @Test
     void cannotEquipSomeoneElsesItem() {
-        GameCharacter doge = new GameCharacter(null, "Doge", new Stats(50, 10, 1), null);
+        GameCharacter doge = new GameCharacter(null, "Doge", null);
         InventorySlot dogesStick = doge.addItem(STICK);
 
         assertThatThrownBy(() -> cheems.equip(dogesStick)).isInstanceOf(IllegalArgumentException.class);
@@ -136,7 +149,7 @@ class GameCharacterTest {
         assertThat(cheems.getInventory()).first().isSameAs(worn);
         assertThat(cheems.getInventory()).extracting(slot -> slot.getItem().getCode())
                 .containsExactly("VERY_STICK", "STONKS_HELMET");
-        assertThat(cheems.stats().attack()).isEqualTo(16);
+        assertThat(cheems.stats().physicalAttack()).isEqualTo(12);
     }
 
     @Test
@@ -175,21 +188,25 @@ class GameCharacterTest {
 
     @Test
     void burgerHealsUpToMaxHpAndIsConsumed() {
-        cheems.updateHp(50);
+        cheems.updateHp(45);
         InventorySlot burger = cheems.addItem(BURGER);
 
         int healed = cheems.use(burger);
 
         assertThat(healed).isEqualTo(15);
-        assertThat(cheems.getCurrentHp()).isEqualTo(65);
+        assertThat(cheems.getCurrentHp()).isEqualTo(60);
         assertThat(cheems.getInventory()).isEmpty();
     }
 
     @Test
-    void dogeCoinRaisesBaseAttackForever() {
+    void dogeCoinRaisesTheMainAttributeForever() {
         cheems.use(cheems.addItem(COIN));
 
-        assertThat(cheems.baseStats().attack()).isEqualTo(24);
+        assertThat(cheems.mainAttribute()).isEqualTo(Attribute.STRENGTH);
+        assertThat(cheems.getMainAttributeBonus()).isEqualTo(1);
+        assertThat(cheems.baseAttributes().strength()).isEqualTo(6);
+        assertThat(cheems.stats().physicalAttack()).isEqualTo(12);
+        assertThat(cheems.attributePoints()).isZero();
         assertThat(cheems.getInventory()).isEmpty();
     }
 
@@ -225,7 +242,7 @@ class GameCharacterTest {
         assertThat(cheems.skillPoints()).isZero();
         assertThat(cheems.learnedTalents()).containsExactlyInAnyOrder(Talent.BUFF_PAWS, Talent.BITE);
         assertThat(cheems.knows(SkillType.BITE)).isTrue();
-        assertThat(cheems.stats()).isEqualTo(new Stats(81, 20, 5));
+        assertThat(cheems.stats()).isEqualTo(new CombatStats(60, 12, 2, 1, 0, 3, 10));
     }
 
     @Test
@@ -233,13 +250,13 @@ class GameCharacterTest {
         cheems.gainExperience(150);
         cheems.learn(Talent.EXTRA_CHONK);
         cheems.learn(Talent.THICC_FUR);
-        cheems.updateHp(91);
+        cheems.updateHp(70);
 
         assertThat(cheems.forgetTalents()).isEqualTo(2);
 
         assertThat(cheems.learnedTalents()).isEmpty();
         assertThat(cheems.skillPoints()).isEqualTo(2);
-        assertThat(cheems.getCurrentHp()).isEqualTo(81);
+        assertThat(cheems.getCurrentHp()).isEqualTo(60);
     }
 
     @Test

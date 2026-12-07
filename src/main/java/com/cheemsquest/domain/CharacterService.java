@@ -41,7 +41,7 @@ public class CharacterService {
         Item starterWeapon = items.findById(GameRules.STARTER_WEAPON)
                 .orElseThrow(() -> new IllegalStateException("Starter weapon " + GameRules.STARTER_WEAPON + " is missing"));
 
-        GameCharacter character = new GameCharacter(player, characterName, GameRules.STARTING_STATS, home);
+        GameCharacter character = new GameCharacter(player, characterName, home);
         character.equip(character.addItem(starterWeapon));
         return CharacterView.from(characters.save(character), Set.of());
     }

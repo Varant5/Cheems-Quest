@@ -97,10 +97,10 @@ class InventoryApiTest {
                 .andExpect(jsonPath("$.items[0].quantity").value(1))
                 .andExpect(jsonPath("$.items[0].sellValue").value(2))
                 .andExpect(jsonPath("$.gold").value(0))
-                .andExpect(jsonPath("$.attack").value(16));
+                .andExpect(jsonPath("$.stats.physicalAttack").value(12));
 
         mvc.perform(get("/api/characters/{id}", id))
-                .andExpect(jsonPath("$.attack").value(16))
+                .andExpect(jsonPath("$.stats.physicalAttack").value(12))
                 .andExpect(jsonPath("$.gold").value(0));
     }
 
@@ -111,11 +111,11 @@ class InventoryApiTest {
         mvc.perform(post("/api/characters/{id}/inventory/{item}/unequip", id, stick))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].equipped").value(false))
-                .andExpect(jsonPath("$.attack").value(14));
+                .andExpect(jsonPath("$.stats.physicalAttack").value(10));
 
         mvc.perform(post("/api/characters/{id}/inventory/{item}/equip", id, stick))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.attack").value(16));
+                .andExpect(jsonPath("$.stats.physicalAttack").value(12));
     }
 
     @Test

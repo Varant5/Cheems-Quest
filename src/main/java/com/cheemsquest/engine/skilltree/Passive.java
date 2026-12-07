@@ -1,6 +1,6 @@
 package com.cheemsquest.engine.skilltree;
 
-import com.cheemsquest.engine.model.StatBonus;
+import com.cheemsquest.engine.attribute.CombatBonus;
 
 public record Passive(PassiveEffect effect, int amount) {
 
@@ -20,12 +20,13 @@ public record Passive(PassiveEffect effect, int amount) {
         return (amount * percent + 99) / 100;
     }
 
-    public StatBonus statBonus() {
+    public CombatBonus combatBonus() {
         return switch (effect) {
-            case ATTACK -> new StatBonus(0, amount, 0);
-            case DEFENSE -> new StatBonus(0, 0, amount);
-            case MAX_HP -> new StatBonus(amount, 0, 0);
-            case GOLD_PERCENT, CRIT_PERCENT, EXPERIENCE_PERCENT -> StatBonus.NONE;
+            case ATTACK -> new CombatBonus(0, amount, 0, 0, 0, 0, 0);
+            case DEFENSE -> new CombatBonus(0, 0, 0, amount, 0, 0, 0);
+            case MAX_HP -> new CombatBonus(amount, 0, 0, 0, 0, 0, 0);
+            case CRIT_PERCENT -> new CombatBonus(0, 0, 0, 0, 0, 0, amount);
+            case GOLD_PERCENT, EXPERIENCE_PERCENT -> CombatBonus.NONE;
         };
     }
 }

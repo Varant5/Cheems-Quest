@@ -4,7 +4,6 @@ import com.cheemsquest.TestcontainersConfiguration;
 import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.dungeon.DungeonBlueprint;
 import com.cheemsquest.engine.dungeon.RoomType;
-import com.cheemsquest.engine.model.Stats;
 import com.cheemsquest.engine.random.WeightedTable;
 import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.engine.world.Direction;
@@ -127,7 +126,7 @@ class PersistenceTest {
     void savesAndReloadsCharacter() {
         Player player = players.save(new Player("cheems_fan", "{noop}secret"));
         Location doghouse = locations.getReferenceById("CHEEMS_DOGHOUSE");
-        GameCharacter cheems = characters.save(new GameCharacter(player, "Cheems", new Stats(65, 14, 3), doghouse));
+        GameCharacter cheems = characters.save(new GameCharacter(player, "Cheems", doghouse));
         em.flush();
         em.clear();
 
@@ -135,7 +134,7 @@ class PersistenceTest {
 
         assertThat(reloaded.getName()).isEqualTo("Cheems");
         assertThat(reloaded.getLevel()).isEqualTo(1);
-        assertThat(reloaded.getCurrentHp()).isEqualTo(65);
+        assertThat(reloaded.getCurrentHp()).isEqualTo(60);
         assertThat(reloaded.getLocation().getCode()).isEqualTo("CHEEMS_DOGHOUSE");
         assertThat(reloaded.visitedLocationCodes()).containsExactly("CHEEMS_DOGHOUSE");
         assertThat(reloaded.getPlayer().getUsername()).isEqualTo("cheems_fan");

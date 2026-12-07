@@ -75,7 +75,7 @@ class EnemyDefeatedEventTest {
         GameCharacter cheems = cheems();
         assertThat(cheems.getLevel()).isEqualTo(3);
         assertThat(cheems.getExperience()).isEqualTo(160);
-        assertThat(cheems.stats().maxHp()).isEqualTo(81);
+        assertThat(cheems.attributePoints()).isEqualTo(4);
         assertThat(cheems.getInventory()).extracting(slot -> slot.getItem().getCode())
                 .containsExactly("VERY_STICK", "LEGENDARY_BONK");
         assertThat(cheems.getGold()).isEqualTo(58);

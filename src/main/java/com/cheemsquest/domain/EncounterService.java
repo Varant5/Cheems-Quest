@@ -1,7 +1,5 @@
 package com.cheemsquest.domain;
 
-import com.cheemsquest.engine.attribute.CombatBonus;
-import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.combat.Battle;
 import com.cheemsquest.engine.combat.BattleStatus;
 import com.cheemsquest.engine.combat.EnemyAi;
@@ -15,7 +13,6 @@ import com.cheemsquest.engine.narration.Beat;
 import com.cheemsquest.engine.random.WeightedTable;
 import com.cheemsquest.engine.skill.Skill;
 import com.cheemsquest.engine.skill.SkillType;
-import com.cheemsquest.engine.skilltree.PassiveEffect;
 import com.cheemsquest.engine.world.EncounterGroup;
 import com.cheemsquest.persistence.DungeonRun;
 import com.cheemsquest.persistence.Encounter;
@@ -101,9 +98,7 @@ public class EncounterService {
 
     private ActionView playRound(GameCharacter character, Encounter encounter, Skill skill, Integer targetPosition) {
         UUID characterId = character.getId();
-        int critPercent = GameRules.PLAYER_CRIT_PERCENT + character.percentBonus(PassiveEffect.CRIT_PERCENT);
-        CombatStats playerStats = character.stats().toCombatStats().plus(new CombatBonus(0, 0, 0, 0, 0, 0, critPercent));
-        Combatant player = new Combatant(character.getName(), playerStats, character.getCurrentHp());
+        Combatant player = new Combatant(character.getName(), character.stats(), character.getCurrentHp());
         if (encounter.isPlayerLucky()) {
             player.bless();
         }

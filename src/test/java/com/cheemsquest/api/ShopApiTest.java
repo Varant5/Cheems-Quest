@@ -161,17 +161,18 @@ class ShopApiTest {
     }
 
     @Test
-    void dogeCoinGivesPermanentAttack() throws Exception {
+    void dogeCoinRaisesTheMainAttribute() throws Exception {
         update(cheems -> cheems.addGold(500));
         buy("DOGE_COIN", 1);
 
         use("DOGE_COIN")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.attack").value(26))
+                .andExpect(jsonPath("$.stats.attributes.strength").value(6))
+                .andExpect(jsonPath("$.stats.physicalAttack").value(14))
                 .andExpect(jsonPath("$.gold").value(0));
 
         mvc.perform(get("/api/characters/{id}", id))
-                .andExpect(jsonPath("$.attack").value(26));
+                .andExpect(jsonPath("$.stats.physicalAttack").value(14));
     }
 
     @Test
