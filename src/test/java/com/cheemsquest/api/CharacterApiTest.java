@@ -79,11 +79,11 @@ class CharacterApiTest {
                 """)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.characterClass").value("MAGE"))
-                .andExpect(jsonPath("$.maxHp").value(46))
-                .andExpect(jsonPath("$.stats.magicAttack").value(14))
+                .andExpect(jsonPath("$.maxHp").value(62))
+                .andExpect(jsonPath("$.stats.magicAttack").value(12))
                 .andExpect(jsonPath("$.stats.physicalAttack").value(2))
                 .andExpect(jsonPath("$.stats.mainAttribute").value("INTELLIGENCE"))
-                .andExpect(jsonPath("$.stats.attributes.intelligence").value(6));
+                .andExpect(jsonPath("$.stats.attributes.intelligence").value(5));
     }
 
     @Test
@@ -101,13 +101,13 @@ class CharacterApiTest {
                 .andExpect(jsonPath("$[*].code", contains("WARRIOR", "MAGE", "ROGUE")))
                 .andExpect(jsonPath("$[1].name").value("Such Wizard"))
                 .andExpect(jsonPath("$[1].mainAttribute").value("INTELLIGENCE"))
-                .andExpect(jsonPath("$[1].startingAttributes.intelligence").value(6))
-                .andExpect(jsonPath("$[1].startingStats.magicAttack").value(12))
+                .andExpect(jsonPath("$[1].startingAttributes.intelligence").value(5))
+                .andExpect(jsonPath("$[1].startingStats.magicAttack").value(10))
                 .andExpect(jsonPath("$[0].attributeEffects.STRENGTH").value("+2 ATK each, +1 DEF per 3"))
                 .andExpect(jsonPath("$[1].attributeEffects.STRENGTH").value("+2 ATK each, +1 DEF per 3"))
-                .andExpect(jsonPath("$[2].attributeEffects.AGILITY").value("+1 ATK each, +1% dodge each (max 30%)"))
+                .andExpect(jsonPath("$[2].attributeEffects.AGILITY").value("+2 ATK each, +1% dodge each (max 30%)"))
                 .andExpect(jsonPath("$[0].attributeEffects.AGILITY").value("+1% dodge each (max 30%)"))
-                .andExpect(jsonPath("$[1].attributeEffects.VITALITY").value("+5 max HP each"));
+                .andExpect(jsonPath("$[1].attributeEffects.VITALITY").value("+6 max HP each"));
     }
 
     @Test

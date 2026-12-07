@@ -88,7 +88,7 @@ class ClassSkillApiTest {
         act(id, "BORK_BOLT")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.log[0]").value("Wizard uses Bork Bolt!"))
-                .andExpect(jsonPath("$.log[1]").value("Wild Karen Doge loses 13 HP."));
+                .andExpect(jsonPath("$.log[1]").value("Wild Karen Doge loses 11 HP."));
     }
 
     @Test
@@ -101,8 +101,8 @@ class ClassSkillApiTest {
                 .andExpect(jsonPath("$.detail").value("Buff Paws is not in the Such Wizard skill tree. Such confuse."));
         learn(wizard, "GALAXY_BRAIN").andExpect(status().isOk());
         mvc.perform(get("/api/characters/{id}", wizard))
-                .andExpect(jsonPath("$.stats.attributes.intelligence").value(8))
-                .andExpect(jsonPath("$.stats.magicAttack").value(18));
+                .andExpect(jsonPath("$.stats.attributes.intelligence").value(6))
+                .andExpect(jsonPath("$.stats.magicAttack").value(14));
     }
 
     @Test
@@ -137,7 +137,7 @@ class ClassSkillApiTest {
                 .andExpect(jsonPath("$.items[0].code").value("APPRENTICE_WAND"))
                 .andExpect(jsonPath("$.items[0].equipped").value(true))
                 .andExpect(jsonPath("$.items[0].requiredClass").value("MAGE"))
-                .andExpect(jsonPath("$.stats.magicAttack").value(14))
+                .andExpect(jsonPath("$.stats.magicAttack").value(12))
                 .andReturn().getResponse().getContentAsString();
         String stick = JsonPath.<List<String>>read(inventory, "$.items[?(@.code == 'VERY_STICK')].id").getFirst();
 
@@ -146,7 +146,7 @@ class ClassSkillApiTest {
                 .andExpect(jsonPath("$.detail").value("Such Wizard can't use Very Stick. Much confuse."));
         mvc.perform(get("/api/characters/{id}/inventory", sneaky))
                 .andExpect(jsonPath("$.items[0].code").value("RUSTY_DAGGER"))
-                .andExpect(jsonPath("$.stats.physicalAttack").value(12))
-                .andExpect(jsonPath("$.stats.attributes.agility").value(7));
+                .andExpect(jsonPath("$.stats.physicalAttack").value(13))
+                .andExpect(jsonPath("$.stats.attributes.agility").value(5));
     }
 }

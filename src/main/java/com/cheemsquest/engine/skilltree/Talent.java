@@ -17,9 +17,9 @@ public enum Talent {
     BRAIN_FREEZE("Brain Freeze", "may freeze", "0.6x magic damage, 50% stun"),
     MANA_NAP("Mana Nap", "heals a quarter", "Heals 25% of max HP"),
     SNEAKY_NIBBLE("Sneaky Nibble", "crits often", "1.0x damage, +15% crit"),
-    DOUBLE_NIBBLE("Double Nibble", "bites twice", "Two 0.6x bites"),
+    DOUBLE_NIBBLE("Double Nibble", "bites twice", "Two 0.65x bites"),
     POISON_PAW("Poison Paw", "poisons", "0.5x damage, poison for 3 turns"),
-    BACKSTAB("Backstab", "x2 on stunned or poisoned", "1.0x damage, 2.0x on a stunned or poisoned enemy"),
+    BACKSTAB("Backstab", "hurts stunned or poisoned", "1.0x damage, 1.7x on a stunned or poisoned enemy"),
     SMOKE_BORK("Smoke Bork", "may stun everyone", "0.3x damage to every enemy, 30% stun each"),
     BUFF_PAWS("Buff Paws", PassiveEffect.STRENGTH, 1),
     THICC_FUR("Thicc Fur", PassiveEffect.DEFENSE, 2),
@@ -27,9 +27,9 @@ public enum Talent {
     SUCH_WEALTH("Such Wealth", PassiveEffect.GOLD_PERCENT, 10),
     CRITICAL_BORK("Critical Bork", PassiveEffect.CRIT_PERCENT, 5),
     BIG_BRAIN("Big Brain", PassiveEffect.EXPERIENCE_PERCENT, 5),
-    GALAXY_BRAIN("Galaxy Brain", PassiveEffect.INTELLIGENCE, 2),
+    GALAXY_BRAIN("Galaxy Brain", PassiveEffect.INTELLIGENCE, 1),
     COMFY_ROBE("Comfy Robe", PassiveEffect.MAGIC_DEFENSE, 2),
-    QUICK_PAWS("Quick Paws", PassiveEffect.AGILITY, 2),
+    QUICK_PAWS("Quick Paws", PassiveEffect.AGILITY, 1),
     LUCKY_TAIL("Lucky Tail", PassiveEffect.LUCK, 3);
 
     private final String displayName;

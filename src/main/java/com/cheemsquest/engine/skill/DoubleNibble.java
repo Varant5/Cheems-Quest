@@ -8,7 +8,7 @@ import java.util.random.RandomGenerator;
 
 public class DoubleNibble implements Skill {
 
-    static final double MULTIPLIER = 0.6;
+    static final double MULTIPLIER = 0.65;
     static final int BITES = 2;
 
     @Override

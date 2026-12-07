@@ -22,13 +22,13 @@ public record ScalingProfile(
 
     public static final ScalingProfile MAGE = new ScalingProfile(
             Attribute.INTELLIGENCE,
-            new Attributes(1, 2, 6, 4, 3),
-            26, 5, 2, 0, 2);
+            new Attributes(1, 2, 5, 5, 3),
+            32, 6, 2, 0, 2);
 
     public static final ScalingProfile ROGUE = new ScalingProfile(
             Attribute.AGILITY,
-            new Attributes(3, 6, 1, 4, 2),
-            30, 6, 1, 1, 2);
+            new Attributes(2, 4, 1, 5, 4),
+            28, 6, 1, 2, 2);
 
     public ScalingProfile {
         if (mainAttribute == null || startingAttributes == null) {

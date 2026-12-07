@@ -74,8 +74,8 @@ class GameCharacterTest {
         GameCharacter wizard = new GameCharacter(null, "Wizard", CharacterClass.MAGE, null);
 
         assertThat(wizard.mainAttribute()).isEqualTo(Attribute.INTELLIGENCE);
-        assertThat(wizard.stats()).isEqualTo(new CombatStats(46, 2, 12, 0, 2, 2, 11));
-        assertThat(wizard.getCurrentHp()).isEqualTo(46);
+        assertThat(wizard.stats()).isEqualTo(new CombatStats(62, 2, 10, 0, 1, 2, 11));
+        assertThat(wizard.getCurrentHp()).isEqualTo(62);
         assertThatThrownBy(() -> new GameCharacter(null, "Nobody", null, null))
                 .isInstanceOf(NullPointerException.class);
     }
@@ -147,7 +147,7 @@ class GameCharacterTest {
 
         wizard.equip(wizard.addItem(wand));
 
-        assertThat(wizard.stats().magicAttack()).isEqualTo(18);
+        assertThat(wizard.stats().magicAttack()).isEqualTo(16);
         assertThat(wand.usableBy(CharacterClass.WARRIOR)).isFalse();
         assertThat(STICK.usableBy(CharacterClass.MAGE)).isTrue();
         InventorySlot foreign = cheems.addItem(wand);

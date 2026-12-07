@@ -100,9 +100,9 @@ class ClassTreeTest {
     @Test
     void newPassivesRaiseAttributesAndMagicDefense() {
         assertThat(GALAXY_BRAIN.passive().orElseThrow().statBonus())
-                .isEqualTo(new StatBonus(Attributes.ZERO.plus(Attribute.INTELLIGENCE, 2), CombatBonus.NONE));
+                .isEqualTo(new StatBonus(Attributes.ZERO.plus(Attribute.INTELLIGENCE, 1), CombatBonus.NONE));
         assertThat(QUICK_PAWS.passive().orElseThrow().statBonus())
-                .isEqualTo(new StatBonus(Attributes.ZERO.plus(Attribute.AGILITY, 2), CombatBonus.NONE));
+                .isEqualTo(new StatBonus(Attributes.ZERO.plus(Attribute.AGILITY, 1), CombatBonus.NONE));
         assertThat(LUCKY_TAIL.passive().orElseThrow().statBonus())
                 .isEqualTo(new StatBonus(Attributes.ZERO.plus(Attribute.LUCK, 3), CombatBonus.NONE));
         assertThat(COMFY_ROBE.passive().orElseThrow().statBonus())
@@ -111,7 +111,7 @@ class ClassTreeTest {
 
     @Test
     void activeTalentsDescribeThemselves() {
-        assertThat(BACKSTAB.hint()).contains("x2 on stunned or poisoned");
+        assertThat(BACKSTAB.hint()).contains("hurts stunned or poisoned");
         assertThat(MANA_NAP.detail()).contains("Heals 25% of max HP");
         assertThat(GALAXY_BRAIN.hint()).isEmpty();
     }

@@ -37,18 +37,18 @@ class CharacterClassTest {
     @Test
     void mageTradesHpForMagic() {
         assertThat(CharacterClass.MAGE.mainAttribute()).isEqualTo(Attribute.INTELLIGENCE);
-        assertThat(start(CharacterClass.MAGE)).isEqualTo(new CombatStats(46, 2, 12, 0, 2, 2, 11));
+        assertThat(start(CharacterClass.MAGE)).isEqualTo(new CombatStats(62, 2, 10, 0, 1, 2, 11));
     }
 
     @Test
     void rogueHitsWithAgilityAndDodgesMore() {
         assertThat(CharacterClass.ROGUE.mainAttribute()).isEqualTo(Attribute.AGILITY);
-        assertThat(start(CharacterClass.ROGUE)).isEqualTo(new CombatStats(54, 9, 2, 1, 0, 6, 10));
+        assertThat(start(CharacterClass.ROGUE)).isEqualTo(new CombatStats(58, 10, 2, 0, 0, 4, 12));
     }
 
     @Test
     void agilityRaisesRogueAttackButNotWarriorAttack() {
-        assertThat(withExtraAgility(CharacterClass.ROGUE, 2).physicalAttack()).isEqualTo(11);
+        assertThat(withExtraAgility(CharacterClass.ROGUE, 2).physicalAttack()).isEqualTo(14);
         assertThat(withExtraAgility(CharacterClass.WARRIOR, 2).physicalAttack()).isEqualTo(10);
     }
 }

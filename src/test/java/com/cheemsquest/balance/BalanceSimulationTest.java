@@ -4,13 +4,15 @@ import com.cheemsquest.TestcontainersConfiguration;
 import com.cheemsquest.engine.attribute.Attribute;
 import com.cheemsquest.engine.attribute.Attributes;
 import com.cheemsquest.engine.attribute.CombatStats;
+import com.cheemsquest.engine.attribute.DamageType;
 import com.cheemsquest.engine.attribute.ScalingProfile;
 import com.cheemsquest.engine.attribute.StatBonus;
 import com.cheemsquest.engine.combat.Battle;
 import com.cheemsquest.engine.combat.BattleStatus;
 import com.cheemsquest.engine.combat.PerEnemyAi;
+import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.model.Combatant;
-import com.cheemsquest.engine.skill.Skill;
+import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.engine.skilltree.SkillTree;
 import com.cheemsquest.engine.skilltree.Talent;
@@ -25,9 +27,11 @@ import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
@@ -38,17 +42,30 @@ class BalanceSimulationTest {
 
     private static final int FIGHTS = 2_000;
     private static final int MAX_ROUNDS = 100;
-    private static final List<Talent> TALENT_PATH = List.of(
-            Talent.BUFF_PAWS, Talent.BITE, Talent.EXTRA_CHONK, Talent.CRITICAL_BORK, Talent.THICC_FUR);
-    private static final List<Attribute> POINT_PATTERN = List.of(Attribute.STRENGTH, Attribute.VITALITY);
 
-    private static final List<String> STARTER = List.of("VERY_STICK");
-    private static final List<String> BASEMENT_LOOT = List.of("VERY_STICK", "KARENS_WIG", "SOGGY_RAINCOAT",
-            "SPIKY_COLLAR");
-    private static final List<String> TOWER_LOOT = List.of("SPIKY_STICK", "STONKS_HELMET", "BUFF_HARNESS",
-            "SPIKY_COLLAR");
-    private static final List<String> MOUNTAIN_LOOT = List.of("SPIKY_STICK", "STONKS_HELMET", "BUFF_HARNESS",
-            "BAT_FANG_NECKLACE");
+    enum Stage {
+        STARTER, BASEMENT, TOWER, MOUNTAIN
+    }
+
+    @FunctionalInterface
+    interface Tactics {
+        SkillType choose(Set<Talent> known, Combatant player, Combatant target, int livingFoes);
+    }
+
+    record Build(CharacterClass characterClass, List<Attribute> pointPattern, List<Talent> talentPath,
+                 Map<Stage, List<String>> gear, Tactics tactics) {
+    }
+
+    record Scenario(String name, int level, Stage stage, List<String> foes, int powerPercent,
+                    double minWin, double maxWin) {
+
+        Scenario(String name, int level, Stage stage, List<String> foes, double minWin, double maxWin) {
+            this(name, level, stage, foes, 100, minWin, maxWin);
+        }
+    }
+
+    record Outcome(Scenario scenario, Build build, CombatStats player, double winRate, double hpLeft) {
+    }
 
     @Autowired
     private EnemyRepository enemies;
@@ -56,60 +73,87 @@ class BalanceSimulationTest {
     @Autowired
     private ItemRepository items;
 
-    record Scenario(String name, int level, List<String> gear, List<String> foes, int powerPercent,
-                    double minWin, double maxWin) {
-
-        Scenario(String name, int level, List<String> gear, List<String> foes, double minWin, double maxWin) {
-            this(name, level, gear, foes, 100, minWin, maxWin);
-        }
-    }
-
-    record Outcome(Scenario scenario, CombatStats player, double winRate, double rounds, double hpLeft) {
-    }
-
     static List<Scenario> scenarios() {
         return List.of(
-                new Scenario("Forest: Lil Doge", 1, STARTER, List.of("LIL_DOGE"), 0.97, 1.0),
-                new Scenario("Basement: Karen", 1, STARTER, List.of("KAREN_DOGE"), 0.95, 1.0),
-                new Scenario("Basement: Karen + Lil Doge", 1, STARTER, List.of("KAREN_DOGE", "LIL_DOGE"), 0.7, 0.97),
-                new Scenario("Basement: 2 Karens", 2, STARTER, List.of("KAREN_DOGE", "KAREN_DOGE"), 0.6, 0.97),
-                new Scenario("Basement: 3 Karens", 3, BASEMENT_LOOT, List.of("KAREN_DOGE", "KAREN_DOGE", "KAREN_DOGE"),
-                        0.6, 1.0),
-                new Scenario("Swamp: Soggy Shibe", 2, BASEMENT_LOOT, List.of("SOGGY_SHIBE"), 0.95, 1.0),
-                new Scenario("Swamp: 2 Soggy Shibes", 2, BASEMENT_LOOT, List.of("SOGGY_SHIBE", "SOGGY_SHIBE"), 0.75, 1.0),
-                new Scenario("Tower: Buff Doge", 3, BASEMENT_LOOT, List.of("BUFF_DOGE"), 0.4, 0.75),
-                new Scenario("Pass: Mountain Goat", 4, TOWER_LOOT, List.of("MOUNTAIN_GOAT_DOGE"), 0.95, 1.0),
-                new Scenario("Pass: 2 Mountain Goats", 4, TOWER_LOOT,
+                new Scenario("Forest: Lil Doge", 1, Stage.STARTER, List.of("LIL_DOGE"), 0.97, 1.0),
+                new Scenario("Basement: Karen", 1, Stage.STARTER, List.of("KAREN_DOGE"), 0.95, 1.0),
+                new Scenario("Basement: Karen + Lil Doge", 1, Stage.STARTER, List.of("KAREN_DOGE", "LIL_DOGE"),
+                        0.7, 0.97),
+                new Scenario("Basement: 2 Karens", 2, Stage.STARTER, List.of("KAREN_DOGE", "KAREN_DOGE"), 0.6, 0.97),
+                new Scenario("Basement: 3 Karens", 3, Stage.BASEMENT,
+                        List.of("KAREN_DOGE", "KAREN_DOGE", "KAREN_DOGE"), 0.6, 1.0),
+                new Scenario("Swamp: Soggy Shibe", 2, Stage.BASEMENT, List.of("SOGGY_SHIBE"), 0.95, 1.0),
+                new Scenario("Swamp: 2 Soggy Shibes", 2, Stage.BASEMENT, List.of("SOGGY_SHIBE", "SOGGY_SHIBE"),
+                        0.75, 1.0),
+                new Scenario("Tower: Buff Doge", 3, Stage.BASEMENT, List.of("BUFF_DOGE"), 0.4, 0.75),
+                new Scenario("Pass: Mountain Goat", 4, Stage.TOWER, List.of("MOUNTAIN_GOAT_DOGE"), 0.95, 1.0),
+                new Scenario("Pass: 2 Mountain Goats", 4, Stage.TOWER,
                         List.of("MOUNTAIN_GOAT_DOGE", "MOUNTAIN_GOAT_DOGE"), 0.45, 0.9),
-                new Scenario("Cave: Cave Bat", 4, TOWER_LOOT, List.of("CAVE_BAT_SHIBE"), 0.95, 1.0),
-                new Scenario("Cave: 2 Cave Bats", 4, TOWER_LOOT, List.of("CAVE_BAT_SHIBE", "CAVE_BAT_SHIBE"), 0.6, 0.95),
-                new Scenario("Mines elite: Cave Bat +60%", 4, TOWER_LOOT, List.of("CAVE_BAT_SHIBE"), 160, 0.7, 0.97),
-                new Scenario("Mines boss: Gold Digger", 5, MOUNTAIN_LOOT, List.of("GOLD_DIGGER_DOGE"), 0.5, 0.85),
-                new Scenario("Peak boss: Snow Doge", 5, MOUNTAIN_LOOT, List.of("SNOW_DOGE"), 0.4, 0.75));
+                new Scenario("Cave: Cave Bat", 4, Stage.TOWER, List.of("CAVE_BAT_SHIBE"), 0.95, 1.0),
+                new Scenario("Cave: 2 Cave Bats", 4, Stage.TOWER, List.of("CAVE_BAT_SHIBE", "CAVE_BAT_SHIBE"),
+                        0.6, 0.95),
+                new Scenario("Mines elite: Cave Bat +60%", 4, Stage.TOWER, List.of("CAVE_BAT_SHIBE"), 160, 0.7, 0.97),
+                new Scenario("Mines boss: Gold Digger", 5, Stage.MOUNTAIN, List.of("GOLD_DIGGER_DOGE"), 0.5, 0.85),
+                new Scenario("Peak boss: Snow Doge", 5, Stage.MOUNTAIN, List.of("SNOW_DOGE"), 0.4, 0.75));
+    }
+
+    static List<Build> builds() {
+        return List.of(
+                new Build(CharacterClass.WARRIOR,
+                        List.of(Attribute.STRENGTH, Attribute.VITALITY),
+                        List.of(Talent.BUFF_PAWS, Talent.BITE, Talent.EXTRA_CHONK, Talent.CRITICAL_BORK,
+                                Talent.THICC_FUR),
+                        gear(List.of("VERY_STICK"),
+                                List.of("VERY_STICK", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR"),
+                                List.of("SPIKY_STICK", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR"),
+                                List.of("SPIKY_STICK", "STONKS_HELMET", "BUFF_HARNESS", "BAT_FANG_NECKLACE")),
+                        BalanceSimulationTest::warriorTactics),
+                new Build(CharacterClass.MAGE,
+                        List.of(Attribute.INTELLIGENCE, Attribute.VITALITY),
+                        List.of(Talent.GALAXY_BRAIN, Talent.SUCH_FIREBALL, Talent.SUCH_WEALTH, Talent.MANA_NAP,
+                                Talent.EXTRA_CHONK),
+                        gear(List.of("APPRENTICE_WAND"),
+                                List.of("STAR_WAND", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR"),
+                                List.of("STAR_WAND", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR"),
+                                List.of("STAR_WAND", "STONKS_HELMET", "COMFY_WIZARD_ROBE", "SPIKY_COLLAR")),
+                        BalanceSimulationTest::mageTactics),
+                new Build(CharacterClass.ROGUE,
+                        List.of(Attribute.AGILITY, Attribute.VITALITY),
+                        List.of(Talent.QUICK_PAWS, Talent.DOUBLE_NIBBLE, Talent.EXTRA_CHONK, Talent.POISON_PAW,
+                                Talent.BACKSTAB),
+                        gear(List.of("RUSTY_DAGGER"),
+                                List.of("SNEAKY_DAGGER", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR"),
+                                List.of("SNEAKY_DAGGER", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR"),
+                                List.of("SNEAKY_DAGGER", "STONKS_HELMET", "SHADOW_CLOAK", "BAT_FANG_NECKLACE")),
+                        BalanceSimulationTest::rogueTactics));
     }
 
     @Test
-    void everyFightIsWinnableButNotFree() {
-        List<Outcome> outcomes = scenarios().stream().map(this::simulate).toList();
+    void everyClassWinsEveryFightButNotForFree() {
+        List<Outcome> outcomes = new ArrayList<>();
+        for (Scenario scenario : scenarios()) {
+            for (Build build : builds()) {
+                outcomes.add(simulate(scenario, build));
+            }
+        }
         String report = report(outcomes);
         System.out.println(report);
 
         SoftAssertions softly = new SoftAssertions();
         for (Outcome outcome : outcomes) {
             softly.assertThat(outcome.winRate())
-                    .as("%s win rate%n%s", outcome.scenario().name(), report)
+                    .as("%s as %s%n%s", outcome.scenario().name(), outcome.build().characterClass(), report)
                     .isBetween(outcome.scenario().minWin(), outcome.scenario().maxWin());
         }
         softly.assertAll();
     }
 
-    Outcome simulate(Scenario scenario) {
-        CombatStats playerStats = playerStats(scenario);
-        Set<Talent> talents = talents(scenario.level());
+    Outcome simulate(Scenario scenario, Build build) {
+        Set<Talent> known = talents(build, scenario.level());
+        CombatStats playerStats = playerStats(scenario, build, known);
         List<Enemy> foes = scenario.foes().stream().map(code -> enemies.findById(code).orElseThrow()).toList();
-        Random rng = new Random(scenario.name().hashCode());
+        Random rng = new Random((scenario.name() + build.characterClass()).hashCode());
         int wins = 0;
-        long rounds = 0;
         long hpLeft = 0;
         for (int fight = 0; fight < FIGHTS; fight++) {
             Combatant player = new Combatant("Cheems", playerStats);
@@ -125,37 +169,48 @@ class BalanceSimulationTest {
             int round = 0;
             while (battle.getStatus() == BattleStatus.PLAYER_TURN && round < MAX_ROUNDS) {
                 Combatant target = weakest(combatants);
-                battle.act(chooseSkill(talents, player, target), target);
+                int living = (int) combatants.stream().filter(Combatant::isAlive).count();
+                SkillType skill = build.tactics().choose(known, player, target, living);
+                battle.act(skill.skill(), target);
                 round++;
             }
             if (battle.getStatus() == BattleStatus.VICTORY) {
                 wins++;
                 hpLeft += player.getHp() * 100L / playerStats.maxHp();
             }
-            rounds += round;
         }
-        return new Outcome(scenario, playerStats, wins / (double) FIGHTS, rounds / (double) FIGHTS,
-                wins == 0 ? 0 : hpLeft / (double) wins);
+        return new Outcome(scenario, build, playerStats, wins / (double) FIGHTS, wins == 0 ? 0 : hpLeft / (double) wins);
     }
 
-    private CombatStats playerStats(Scenario scenario) {
-        ScalingProfile profile = ScalingProfile.WARRIOR;
+    private CombatStats playerStats(Scenario scenario, Build build, Set<Talent> known) {
+        ScalingProfile profile = build.characterClass().profile();
         Attributes attributes = profile.startingAttributes();
         int points = 2 * (scenario.level() - 1);
         for (int i = 0; i < points; i++) {
-            attributes = attributes.plus(POINT_PATTERN.get(i % POINT_PATTERN.size()), 1);
+            attributes = attributes.plus(build.pointPattern().get(i % build.pointPattern().size()), 1);
         }
-        StatBonus bonus = SkillTree.WARRIOR.statBonus(talents(scenario.level()));
-        for (String code : scenario.gear()) {
+        StatBonus bonus = build.characterClass().skillTree().statBonus(known);
+        for (String code : build.gear().get(scenario.stage())) {
             bonus = bonus.plus(items.findById(code).orElseThrow().bonus());
         }
         return profile.combatStats(attributes.plus(bonus.attributes()), bonus.combat());
     }
 
-    private static Set<Talent> talents(int level) {
-        Set<Talent> learned = EnumSet.noneOf(Talent.class);
-        learned.addAll(TALENT_PATH.subList(0, Math.min(level - 1, TALENT_PATH.size())));
+    private static Set<Talent> talents(Build build, int level) {
+        SkillTree tree = build.characterClass().skillTree();
+        Set<Talent> learned = EnumSet.of(tree.root());
+        learned.addAll(build.talentPath().subList(0, Math.min(level - 1, build.talentPath().size())));
         return learned;
+    }
+
+    private static Map<Stage, List<String>> gear(List<String> starter, List<String> basement, List<String> tower,
+                                                 List<String> mountain) {
+        Map<Stage, List<String>> gear = new EnumMap<>(Stage.class);
+        gear.put(Stage.STARTER, starter);
+        gear.put(Stage.BASEMENT, basement);
+        gear.put(Stage.TOWER, tower);
+        gear.put(Stage.MOUNTAIN, mountain);
+        return gear;
     }
 
     private static Combatant weakest(List<Combatant> foes) {
@@ -164,23 +219,55 @@ class BalanceSimulationTest {
                 .orElseThrow();
     }
 
-    private static Skill chooseSkill(Set<Talent> talents, Combatant player, Combatant target) {
-        int biteDamage = (int) (player.getStats().physicalAttack() * 1.6) - target.getStats().physicalDefense();
-        if (talents.contains(Talent.BITE) && target.getHp() <= biteDamage) {
-            return SkillType.BITE.skill();
+    private static int estimate(Combatant player, Combatant target, double multiplier, DamageType type) {
+        return (int) (player.getStats().attack(type) * multiplier) - target.getStats().defense(type);
+    }
+
+    static SkillType warriorTactics(Set<Talent> known, Combatant player, Combatant target, int livingFoes) {
+        if (known.contains(Talent.BITE) && target.getHp() <= estimate(player, target, 1.6, DamageType.PHYSICAL)) {
+            return SkillType.BITE;
         }
-        return SkillType.BONK.skill();
+        return SkillType.BONK;
+    }
+
+    static SkillType mageTactics(Set<Talent> known, Combatant player, Combatant target, int livingFoes) {
+        boolean finishing = target.getHp() <= estimate(player, target, 1.0, DamageType.MAGIC);
+        if (known.contains(Talent.MANA_NAP) && !finishing && player.getHp() * 100 < player.getStats().maxHp() * 35) {
+            return SkillType.MANA_NAP;
+        }
+        if (known.contains(Talent.MUCH_ZAP_STORM) && livingFoes >= 2) {
+            return SkillType.MUCH_ZAP_STORM;
+        }
+        if (known.contains(Talent.SUCH_FIREBALL) && !finishing) {
+            return SkillType.SUCH_FIREBALL;
+        }
+        return SkillType.BORK_BOLT;
+    }
+
+    static SkillType rogueTactics(Set<Talent> known, Combatant player, Combatant target, int livingFoes) {
+        boolean weakened = target.has(StatusType.POISON) || target.has(StatusType.STUN);
+        if (known.contains(Talent.BACKSTAB) && weakened) {
+            return SkillType.BACKSTAB;
+        }
+        int nibble = estimate(player, target, 1.2, DamageType.PHYSICAL);
+        if (known.contains(Talent.POISON_PAW) && !weakened && target.getHp() > 2 * nibble) {
+            return SkillType.POISON_PAW;
+        }
+        return known.contains(Talent.DOUBLE_NIBBLE) ? SkillType.DOUBLE_NIBBLE : SkillType.SNEAKY_NIBBLE;
     }
 
     static String report(List<Outcome> outcomes) {
-        StringBuilder table = new StringBuilder("\n| Scenario | Lvl | Cheems HP/ATK/DEF | Win | Target | Rounds | HP left |\n")
-                .append("|---|---|---|---|---|---|---|\n");
-        for (Outcome outcome : outcomes) {
-            CombatStats p = outcome.player();
-            table.append(String.format(Locale.ROOT, "| %s | %d | %d/%d/%d | %.0f%% | %.0f-%.0f%% | %.1f | %.0f%% |%n",
-                    outcome.scenario().name(), outcome.scenario().level(), p.maxHp(), p.physicalAttack(),
-                    p.physicalDefense(), outcome.winRate() * 100, outcome.scenario().minWin() * 100,
-                    outcome.scenario().maxWin() * 100, outcome.rounds(), outcome.hpLeft()));
+        StringBuilder table = new StringBuilder("\n| Scenario | Lvl | Warrior | Mage | Rogue | Target |\n")
+                .append("|---|---|---|---|---|---|\n");
+        for (Scenario scenario : scenarios()) {
+            List<Outcome> row = outcomes.stream().filter(outcome -> outcome.scenario().equals(scenario)).toList();
+            table.append(String.format(Locale.ROOT, "| %s | %d |", scenario.name(), scenario.level()));
+            for (Outcome outcome : row) {
+                table.append(String.format(Locale.ROOT, " %.0f%% (%.0f%% HP) |", outcome.winRate() * 100,
+                        outcome.hpLeft()));
+            }
+            table.append(String.format(Locale.ROOT, " %.0f-%.0f%% |%n", scenario.minWin() * 100,
+                    scenario.maxWin() * 100));
         }
         return table.toString();
     }

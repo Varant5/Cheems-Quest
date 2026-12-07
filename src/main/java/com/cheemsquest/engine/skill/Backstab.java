@@ -9,7 +9,7 @@ import java.util.random.RandomGenerator;
 public class Backstab implements Skill {
 
     static final double MULTIPLIER = 1.0;
-    static final double COMBO_MULTIPLIER = 2.0;
+    static final double COMBO_MULTIPLIER = 1.7;
 
     @Override
     public String code() {

@@ -50,9 +50,9 @@ class RogueSkillTest {
 
         SkillResult result = new DoubleNibble().use(rogue, List.of(target), FixedRandom.of(NEUTRAL_ROLL, NEUTRAL_ROLL));
 
-        assertThat(result.hits()).extracting(Hit::damage).containsExactly(10, 10);
-        assertThat(result.totalDamage()).isEqualTo(20);
-        assertThat(target.getHp()).isEqualTo(80);
+        assertThat(result.hits()).extracting(Hit::damage).containsExactly(11, 11);
+        assertThat(result.totalDamage()).isEqualTo(22);
+        assertThat(target.getHp()).isEqualTo(78);
     }
 
     @Test
@@ -62,7 +62,7 @@ class RogueSkillTest {
         SkillResult result = new DoubleNibble().use(rogue, List.of(slippery), FixedRandom.of(0.4, 0.6, NEUTRAL_ROLL));
 
         assertThat(result.hits()).extracting(Hit::outcome).containsExactly(HitOutcome.MISS, HitOutcome.HIT);
-        assertThat(slippery.getHp()).isEqualTo(90);
+        assertThat(slippery.getHp()).isEqualTo(89);
     }
 
     @Test
@@ -88,7 +88,7 @@ class RogueSkillTest {
     }
 
     @Test
-    void backstabDoublesDamageOnWeakenedTargets() {
+    void backstabHitsWeakenedTargetsMuchHarder() {
         Combatant fresh = karen();
         Combatant poisoned = karen();
         poisoned.afflict(StatusEffect.poison(2, 3));
@@ -100,8 +100,8 @@ class RogueSkillTest {
         int dizzy = new Backstab().use(rogue, List.of(stunned), FixedRandom.of(NEUTRAL_ROLL)).totalDamage();
 
         assertThat(normal).isEqualTo(18);
-        assertThat(sneaky).isEqualTo(38);
-        assertThat(dizzy).isEqualTo(38);
+        assertThat(sneaky).isEqualTo(32);
+        assertThat(dizzy).isEqualTo(32);
     }
 
     @Test
