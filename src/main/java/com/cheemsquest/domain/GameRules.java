@@ -10,6 +10,7 @@ final class GameRules {
     static final String STARTER_WEAPON = "VERY_STICK";
     static final int RESPEC_COST_PER_POINT = 25;
     static final int DUNGEON_REST_HEAL_PERCENT = 30;
+    static final int PLAYER_CRIT_PERCENT = 10;
 
     private GameRules() {
     }

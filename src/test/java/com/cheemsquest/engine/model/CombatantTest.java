@@ -11,7 +11,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class CombatantTest {
 
-    private static final CombatStats STATS = CombatStats.physical(30, 10, 2);
+    private static final CombatStats STATS = CombatStats.basic(30, 10, 2);
 
     @ParameterizedTest
     @CsvSource({"0, 5, 1", "-5, 5, 1", "30, -1, 0", "30, 5, -1"})
@@ -81,17 +81,5 @@ class CombatantTest {
         assertThat(cheems.consumeLuck()).isTrue();
         assertThat(cheems.isLucky()).isFalse();
         assertThat(cheems.consumeLuck()).isFalse();
-    }
-
-    @Test
-    void critBonusStartsAtZeroAndMustBeAChance() {
-        Combatant cheems = new Combatant("Cheems", STATS);
-        assertThat(cheems.getCritBonus()).isZero();
-
-        cheems.setCritBonus(0.05);
-
-        assertThat(cheems.getCritBonus()).isEqualTo(0.05);
-        assertThatThrownBy(() -> cheems.setCritBonus(-0.1)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> cheems.setCritBonus(1.1)).isInstanceOf(IllegalArgumentException.class);
     }
 }

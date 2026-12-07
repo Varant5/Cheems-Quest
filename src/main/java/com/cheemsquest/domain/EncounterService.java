@@ -1,5 +1,7 @@
 package com.cheemsquest.domain;
 
+import com.cheemsquest.engine.attribute.CombatBonus;
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.combat.Battle;
 import com.cheemsquest.engine.combat.BattleStatus;
 import com.cheemsquest.engine.combat.EnemyAi;
@@ -99,11 +101,12 @@ public class EncounterService {
 
     private ActionView playRound(GameCharacter character, Encounter encounter, Skill skill, Integer targetPosition) {
         UUID characterId = character.getId();
-        Combatant player = new Combatant(character.getName(), character.stats().toCombatStats(), character.getCurrentHp());
+        int critPercent = GameRules.PLAYER_CRIT_PERCENT + character.percentBonus(PassiveEffect.CRIT_PERCENT);
+        CombatStats playerStats = character.stats().toCombatStats().plus(new CombatBonus(0, 0, 0, 0, 0, 0, critPercent));
+        Combatant player = new Combatant(character.getName(), playerStats, character.getCurrentHp());
         if (encounter.isPlayerLucky()) {
             player.bless();
         }
-        player.setCritBonus(character.percentBonus(PassiveEffect.CRIT_PERCENT) / 100.0);
         encounter.statusesOf(Encounter.PLAYER).forEach(player::afflict);
         List<String> labels = EncounterView.enemyLabels(encounter);
         List<Combatant> foes = IntStream.range(0, encounter.getEnemies().size())

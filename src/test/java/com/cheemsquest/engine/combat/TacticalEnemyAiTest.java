@@ -22,8 +22,8 @@ class TacticalEnemyAiTest {
     private final Skill spin = new BonkingSpin();
     private final Skill drool = new ToxicDrool();
     private final Skill headbutt = new Headbutt();
-    private final Combatant shibe = new Combatant("Soggy Shibe", CombatStats.physical(28, 8, 1));
-    private final Combatant cheems = new Combatant("Cheems", CombatStats.physical(50, 20, 2));
+    private final Combatant shibe = new Combatant("Soggy Shibe", CombatStats.basic(28, 8, 1));
+    private final Combatant cheems = new Combatant("Cheems", CombatStats.basic(50, 20, 2));
 
     private static EnemyAi ai(Object... skillsAndWeights) {
         WeightedTable.Builder<Skill> table = WeightedTable.builder();
@@ -60,7 +60,7 @@ class TacticalEnemyAiTest {
     @Test
     void goesForTheFinisherWhenTheTargetIsLow() {
         EnemyAi ai = ai(bonk, 1, bite, 1);
-        Combatant hurt = new Combatant("Cheems", CombatStats.physical(50, 20, 2), 15);
+        Combatant hurt = new Combatant("Cheems", CombatStats.basic(50, 20, 2), 15);
 
         assertThat(ai.chooseSkill(shibe, cheems, new ConstantRandom(0.3))).isSameAs(bonk);
         assertThat(ai.chooseSkill(shibe, hurt, new ConstantRandom(0.3))).isSameAs(bite);

@@ -1,5 +1,6 @@
 package com.cheemsquest.engine.skill;
 
+import com.cheemsquest.engine.attribute.DamageType;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
@@ -34,20 +35,21 @@ public class FrostBreath implements Skill {
     }
 
     @Override
+    public DamageType damageType() {
+        return DamageType.MAGIC;
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
 
-        boolean crit = user.consumeLuck();
-        double multiplier = crit ? MULTIPLIER * DamageFormula.CRIT_MULTIPLIER : MULTIPLIER;
-        int damage = DamageFormula.compute(user.getStats().physicalAttack(), multiplier, target.getStats().physicalDefense(), rng);
-        int dealt = target.takeDamage(damage);
-        HitOutcome outcome = crit ? HitOutcome.CRITICAL : HitOutcome.HIT;
-        if (!target.isAlive() || rng.nextDouble() >= FREEZE_CHANCE) {
-            return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome)));
+        Hit hit = DamageFormula.strike(user, target, MULTIPLIER, damageType(), user.consumeLuck(), rng);
+        if (!hit.outcome().dealsDamage() || !target.isAlive() || rng.nextDouble() >= FREEZE_CHANCE) {
+            return new SkillResult(this, user, List.of(hit));
         }
         StatusEffect freeze = StatusEffect.stun(1);
         target.afflict(freeze);
-        return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome, freeze)));
+        return new SkillResult(this, user, List.of(hit.inflicting(freeze)));
     }
 }

@@ -20,10 +20,10 @@ import static org.assertj.core.api.Assertions.tuple;
 
 class BattleNarratorTest {
 
-    private final Combatant cheems = new Combatant("Cheems", CombatStats.physical(65, 14, 3));
+    private final Combatant cheems = new Combatant("Cheems", CombatStats.basic(65, 14, 3));
 
     private static Combatant enemy(String name, int hp) {
-        return new Combatant(name, CombatStats.physical(30, 8, 1), hp);
+        return new Combatant(name, CombatStats.basic(30, 8, 1), hp);
     }
 
     @Test

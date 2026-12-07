@@ -9,6 +9,10 @@ public record Hit(Combatant target, int damage, HitOutcome outcome, StatusEffect
         this(target, damage, outcome, null);
     }
 
+    public Hit inflicting(StatusEffect effect) {
+        return new Hit(target, damage, outcome, effect);
+    }
+
     public static Hit miss(Combatant target) {
         return new Hit(target, 0, HitOutcome.MISS);
     }

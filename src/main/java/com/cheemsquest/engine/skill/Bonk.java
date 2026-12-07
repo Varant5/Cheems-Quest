@@ -8,7 +8,6 @@ import java.util.random.RandomGenerator;
 public class Bonk implements Skill {
 
     static final double MULTIPLIER = 1.0;
-    static final double CRIT_CHANCE = 0.10;
 
     @Override
     public String code() {
@@ -28,14 +27,7 @@ public class Bonk implements Skill {
     @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
-        Combatant target = targets.getFirst();
-
-        boolean crit = user.consumeLuck() || rng.nextDouble() < CRIT_CHANCE + user.getCritBonus();
-        double multiplier = crit ? MULTIPLIER * DamageFormula.CRIT_MULTIPLIER : MULTIPLIER;
-        int damage = DamageFormula.compute(user.getStats().physicalAttack(), multiplier, target.getStats().physicalDefense(), rng);
-
-        int dealt = target.takeDamage(damage);
-        HitOutcome outcome = crit ? HitOutcome.CRITICAL : HitOutcome.HIT;
-        return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome)));
+        Hit hit = DamageFormula.strike(user, targets.getFirst(), MULTIPLIER, damageType(), user.consumeLuck(), rng);
+        return new SkillResult(this, user, List.of(hit));
     }
 }

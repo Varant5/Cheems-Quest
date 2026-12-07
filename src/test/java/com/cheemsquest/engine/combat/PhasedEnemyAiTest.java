@@ -23,10 +23,10 @@ class PhasedEnemyAiTest {
 
     private final PhasedEnemyAi ai = new PhasedEnemyAi((enemy, target, rng) -> BONK,
             List.of(new PhasedEnemyAi.Phase(0.5, ENRAGED, (enemy, target, rng) -> BITE)));
-    private final Combatant cheems = new Combatant("Cheems", CombatStats.physical(50, 20, 2));
+    private final Combatant cheems = new Combatant("Cheems", CombatStats.basic(50, 20, 2));
 
     private static Combatant karen(int hp) {
-        return new Combatant("Karen Doge", CombatStats.physical(30, 10, 0), hp);
+        return new Combatant("Karen Doge", CombatStats.basic(30, 10, 0), hp);
     }
 
     @Test

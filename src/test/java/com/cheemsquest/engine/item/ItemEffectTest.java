@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ItemEffectTest {
 
-    private final Combatant cheems = new Combatant("Cheems", CombatStats.physical(65, 14, 3), 20);
+    private final Combatant cheems = new Combatant("Cheems", CombatStats.basic(65, 14, 3), 20);
 
     @Test
     void healingItemHealsTheUser() {

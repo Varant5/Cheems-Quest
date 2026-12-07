@@ -20,8 +20,8 @@ class WeightedEnemyAiTest {
     private final Skill bonk = new Bonk();
     private final Skill bite = new Bite();
     private final Skill spin = new BonkingSpin();
-    private final Combatant karen = new Combatant("Karen Doge", CombatStats.physical(30, 10, 0));
-    private final Combatant cheems = new Combatant("Cheems", CombatStats.physical(50, 20, 2));
+    private final Combatant karen = new Combatant("Karen Doge", CombatStats.basic(30, 10, 0));
+    private final Combatant cheems = new Combatant("Cheems", CombatStats.basic(50, 20, 2));
 
     @Test
     void uniformAiSpreadsRollsEvenlyAcrossSkills() {
@@ -45,7 +45,7 @@ class WeightedEnemyAiTest {
 
     @Test
     void battleUsesSkillChosenByAi() {
-        Combatant karen = new Combatant("Karen Doge", CombatStats.physical(100, 10, 0));
+        Combatant karen = new Combatant("Karen Doge", CombatStats.basic(100, 10, 0));
         EnemyAi alwaysBite = WeightedEnemyAi.uniform(bite);
         // Cheems Bonk: no crit, neutral roll. Karen: AI roll, then Bite misses.
         Battle battle = new Battle(cheems, List.of(karen), alwaysBite, FixedRandom.of(0.5, 0.5, 0.0, 0.1));

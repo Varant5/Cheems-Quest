@@ -39,9 +39,6 @@ public class Bite implements Skill {
         if (!lucky && rng.nextDouble() < MISS_CHANCE) {
             return new SkillResult(this, user, List.of(Hit.miss(target)));
         }
-        double multiplier = lucky ? MULTIPLIER * DamageFormula.CRIT_MULTIPLIER : MULTIPLIER;
-        int damage = DamageFormula.compute(user.getStats().physicalAttack(), multiplier, target.getStats().physicalDefense(), rng);
-        int dealt = target.takeDamage(damage);
-        return new SkillResult(this, user, List.of(new Hit(target, dealt, lucky ? HitOutcome.CRITICAL : HitOutcome.HIT)));
+        return new SkillResult(this, user, List.of(DamageFormula.strike(user, target, MULTIPLIER, damageType(), lucky, rng)));
     }
 }

@@ -38,16 +38,12 @@ public class Headbutt implements Skill {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
 
-        boolean crit = user.consumeLuck();
-        double multiplier = crit ? MULTIPLIER * DamageFormula.CRIT_MULTIPLIER : MULTIPLIER;
-        int damage = DamageFormula.compute(user.getStats().physicalAttack(), multiplier, target.getStats().physicalDefense(), rng);
-        int dealt = target.takeDamage(damage);
-        HitOutcome outcome = crit ? HitOutcome.CRITICAL : HitOutcome.HIT;
-        if (!target.isAlive() || rng.nextDouble() >= STUN_CHANCE) {
-            return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome)));
+        Hit hit = DamageFormula.strike(user, target, MULTIPLIER, damageType(), user.consumeLuck(), rng);
+        if (!hit.outcome().dealsDamage() || !target.isAlive() || rng.nextDouble() >= STUN_CHANCE) {
+            return new SkillResult(this, user, List.of(hit));
         }
         StatusEffect stun = StatusEffect.stun(1);
         target.afflict(stun);
-        return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome, stun)));
+        return new SkillResult(this, user, List.of(hit.inflicting(stun)));
     }
 }

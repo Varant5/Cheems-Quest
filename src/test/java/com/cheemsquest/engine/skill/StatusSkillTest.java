@@ -15,8 +15,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class StatusSkillTest {
 
-    private final Combatant shibe = new Combatant("Soggy Shibe", CombatStats.physical(28, 12, 1));
-    private final Combatant cheems = new Combatant("Cheems", CombatStats.physical(50, 10, 2));
+    private final Combatant shibe = new Combatant("Soggy Shibe", CombatStats.basic(28, 12, 1));
+    private final Combatant cheems = new Combatant("Cheems", CombatStats.basic(50, 10, 2));
 
     @Test
     void toxicDroolDealsLightDamageAndPoisons() {
@@ -30,7 +30,7 @@ class StatusSkillTest {
 
     @Test
     void toxicDroolDoesNotPoisonAKnockedOutTarget() {
-        Combatant fainting = new Combatant("Cheems", CombatStats.physical(50, 10, 2), 3);
+        Combatant fainting = new Combatant("Cheems", CombatStats.basic(50, 10, 2), 3);
 
         Hit hit = new ToxicDrool().use(shibe, List.of(fainting), ConstantRandom.NEUTRAL).hits().getFirst();
 
@@ -82,7 +82,7 @@ class StatusSkillTest {
         assertThat(frozen.damage()).isEqualTo(14);
         assertThat(frozen.inflicted()).isEqualTo(StatusEffect.stun(1));
 
-        Combatant other = new Combatant("Cheems", CombatStats.physical(50, 10, 2));
+        Combatant other = new Combatant("Cheems", CombatStats.basic(50, 10, 2));
         shibe.bless();
         Hit crit = new FrostBreath().use(shibe, List.of(other), FixedRandom.of(0.5, 0.6)).hits().getFirst();
         assertThat(crit.outcome()).isEqualTo(HitOutcome.CRITICAL);
@@ -117,7 +117,7 @@ class StatusSkillTest {
 
     @Test
     void luckyStunningRespectCritsButDoesNotStunAKnockedOutTarget() {
-        Combatant fainting = new Combatant("Soggy Shibe", CombatStats.physical(28, 12, 1), 3);
+        Combatant fainting = new Combatant("Soggy Shibe", CombatStats.basic(28, 12, 1), 3);
         cheems.bless();
 
         Hit hit = new StunningRespect().use(cheems, List.of(fainting), FixedRandom.of(0.5)).hits().getFirst();
@@ -129,13 +129,13 @@ class StatusSkillTest {
 
     @Test
     void stonksPaysOnlyForTheFinishingBlow() {
-        SkillResult hurt = new Stonks().use(cheems, List.of(shibe), FixedRandom.of(0.9, 0.5));
+        SkillResult hurt = new Stonks().use(cheems, List.of(shibe), FixedRandom.of(0.5));
 
         assertThat(hurt.totalDamage()).isEqualTo(7);
         assertThat(hurt.gold()).isZero();
 
-        Combatant fainting = new Combatant("Soggy Shibe", CombatStats.physical(28, 12, 1), 5);
-        SkillResult finisher = new Stonks().use(cheems, List.of(fainting), FixedRandom.of(0.9, 0.5));
+        Combatant fainting = new Combatant("Soggy Shibe", CombatStats.basic(28, 12, 1), 5);
+        SkillResult finisher = new Stonks().use(cheems, List.of(fainting), FixedRandom.of(0.5));
 
         assertThat(finisher.totalDamage()).isEqualTo(5);
         assertThat(finisher.gold()).isEqualTo(10);
@@ -143,22 +143,14 @@ class StatusSkillTest {
 
     @Test
     void stonksCanCrit() {
-        Hit rolled = new Stonks().use(cheems, List.of(shibe), FixedRandom.of(0.05, 0.5)).hits().getFirst();
+        Combatant sharp = new Combatant("Cheems", new CombatStats(50, 10, 10, 2, 2, 0, 10));
+        Hit rolled = new Stonks().use(sharp, List.of(shibe), FixedRandom.of(0.05, 0.5)).hits().getFirst();
         cheems.bless();
         Hit lucky = new Stonks().use(cheems, List.of(shibe), FixedRandom.of(0.5)).hits().getFirst();
 
         assertThat(rolled.outcome()).isEqualTo(HitOutcome.CRITICAL);
         assertThat(rolled.damage()).isEqualTo(11);
         assertThat(lucky.outcome()).isEqualTo(HitOutcome.CRITICAL);
-    }
-
-    @Test
-    void stonksUsesTheCritBonus() {
-        cheems.setCritBonus(0.05);
-
-        Hit hit = new Stonks().use(cheems, List.of(shibe), FixedRandom.of(0.12, 0.5)).hits().getFirst();
-
-        assertThat(hit.outcome()).isEqualTo(HitOutcome.CRITICAL);
     }
 
     @Test

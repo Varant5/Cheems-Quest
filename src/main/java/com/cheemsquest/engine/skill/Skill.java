@@ -1,5 +1,6 @@
 package com.cheemsquest.engine.skill;
 
+import com.cheemsquest.engine.attribute.DamageType;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusType;
 
@@ -28,5 +29,9 @@ public interface Skill {
 
     default boolean finisher() {
         return false;
+    }
+
+    default DamageType damageType() {
+        return DamageType.PHYSICAL;
     }
 }

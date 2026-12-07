@@ -21,8 +21,22 @@ public record CombatStats(
         }
     }
 
-    public static CombatStats physical(int maxHp, int attack, int defense) {
-        return new CombatStats(maxHp, attack, 0, defense, 0, 0, 0);
+    public static CombatStats basic(int maxHp, int attack, int defense) {
+        return new CombatStats(maxHp, attack, attack, defense, defense, 0, 0);
+    }
+
+    public int attack(DamageType type) {
+        return switch (type) {
+            case PHYSICAL -> physicalAttack;
+            case MAGIC -> magicAttack;
+        };
+    }
+
+    public int defense(DamageType type) {
+        return switch (type) {
+            case PHYSICAL -> physicalDefense;
+            case MAGIC -> magicDefense;
+        };
     }
 
     public CombatStats plus(CombatBonus bonus) {

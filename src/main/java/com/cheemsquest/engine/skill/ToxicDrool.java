@@ -1,5 +1,6 @@
 package com.cheemsquest.engine.skill;
 
+import com.cheemsquest.engine.attribute.DamageType;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
@@ -35,21 +36,22 @@ public class ToxicDrool implements Skill {
     }
 
     @Override
+    public DamageType damageType() {
+        return DamageType.MAGIC;
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
 
-        boolean crit = user.consumeLuck();
-        double multiplier = crit ? MULTIPLIER * DamageFormula.CRIT_MULTIPLIER : MULTIPLIER;
-        int damage = DamageFormula.compute(user.getStats().physicalAttack(), multiplier, target.getStats().physicalDefense(), rng);
-        int dealt = target.takeDamage(damage);
-        HitOutcome outcome = crit ? HitOutcome.CRITICAL : HitOutcome.HIT;
-        if (!target.isAlive()) {
-            return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome)));
+        Hit hit = DamageFormula.strike(user, target, MULTIPLIER, damageType(), user.consumeLuck(), rng);
+        if (!hit.outcome().dealsDamage() || !target.isAlive()) {
+            return new SkillResult(this, user, List.of(hit));
         }
         StatusEffect poison = StatusEffect.poison(POISON_TURNS,
-                Math.max(MIN_POISON_DAMAGE, user.getStats().physicalAttack() / 4));
+                Math.max(MIN_POISON_DAMAGE, user.getStats().attack(damageType()) / 4));
         target.afflict(poison);
-        return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome, poison)));
+        return new SkillResult(this, user, List.of(hit.inflicting(poison)));
     }
 }

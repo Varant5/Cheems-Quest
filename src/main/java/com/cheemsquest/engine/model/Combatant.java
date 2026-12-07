@@ -16,7 +16,6 @@ public class Combatant {
     private final Map<StatusType, StatusEffect> statuses = new EnumMap<>(StatusType.class);
     private int hp;
     private boolean lucky;
-    private double critBonus;
 
     public Combatant(String name, CombatStats stats) {
         this(name, stats, stats.maxHp());
@@ -99,17 +98,6 @@ public class Combatant {
         boolean wasLucky = lucky;
         lucky = false;
         return wasLucky;
-    }
-
-    public void setCritBonus(double critBonus) {
-        if (critBonus < 0 || critBonus > 1) {
-            throw new IllegalArgumentException("crit bonus must be in [0, 1], got " + critBonus);
-        }
-        this.critBonus = critBonus;
-    }
-
-    public double getCritBonus() {
-        return critBonus;
     }
 
     public boolean isAlive() {

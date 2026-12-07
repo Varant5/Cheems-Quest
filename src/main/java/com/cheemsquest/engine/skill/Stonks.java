@@ -8,7 +8,6 @@ import java.util.random.RandomGenerator;
 public class Stonks implements Skill {
 
     static final double MULTIPLIER = 0.8;
-    static final double CRIT_CHANCE = 0.10;
     static final int GOLD_ON_KILL = 10;
 
     @Override
@@ -31,14 +30,9 @@ public class Stonks implements Skill {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
 
-        boolean crit = user.consumeLuck() || rng.nextDouble() < CRIT_CHANCE + user.getCritBonus();
-        double multiplier = crit ? MULTIPLIER * DamageFormula.CRIT_MULTIPLIER : MULTIPLIER;
-        int damage = DamageFormula.compute(user.getStats().physicalAttack(), multiplier, target.getStats().physicalDefense(), rng);
-
         boolean wasAlive = target.isAlive();
-        int dealt = target.takeDamage(damage);
+        Hit hit = DamageFormula.strike(user, target, MULTIPLIER, damageType(), user.consumeLuck(), rng);
         int gold = wasAlive && !target.isAlive() ? GOLD_ON_KILL : 0;
-        HitOutcome outcome = crit ? HitOutcome.CRITICAL : HitOutcome.HIT;
-        return new SkillResult(this, user, List.of(new Hit(target, dealt, outcome)), gold);
+        return new SkillResult(this, user, List.of(hit), gold);
     }
 }

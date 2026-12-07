@@ -18,7 +18,7 @@ public record Stats(int maxHp, int attack, int defense) {
     }
 
     public CombatStats toCombatStats() {
-        return CombatStats.physical(maxHp, attack, defense);
+        return CombatStats.basic(maxHp, attack, defense);
     }
 
     public Stats scaled(int percent) {

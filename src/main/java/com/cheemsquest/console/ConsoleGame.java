@@ -70,9 +70,9 @@ public final class ConsoleGame {
     }
 
     private Battle createBattle() {
-        Combatant cheems = new Combatant("Cheems", CombatStats.physical(65, 14, 3));
-        Combatant karen = new Combatant("Wild Karen Doge", CombatStats.physical(35, 9, 2));
-        Combatant smallDoge = new Combatant("Neighbor's Lil Doge", CombatStats.physical(20, 6, 0));
+        Combatant cheems = new Combatant("Cheems", CombatStats.basic(65, 14, 3));
+        Combatant karen = new Combatant("Wild Karen Doge", CombatStats.basic(35, 9, 2));
+        Combatant smallDoge = new Combatant("Neighbor's Lil Doge", CombatStats.basic(20, 6, 0));
 
         EnemyAi ai = new WeightedEnemyAi(WeightedTable.<Skill>builder()
                 .add(new Bonk(), 3)

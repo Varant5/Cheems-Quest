@@ -29,15 +29,9 @@ public class BonkingSpin implements Skill {
         targeting().validate(targets);
 
         boolean lucky = user.consumeLuck();
-        double multiplier = lucky ? MULTIPLIER * DamageFormula.CRIT_MULTIPLIER : MULTIPLIER;
-        HitOutcome outcome = lucky ? HitOutcome.CRITICAL : HitOutcome.HIT;
         List<Hit> hits = targets.stream()
                 .filter(Combatant::isAlive)
-                .map(target -> {
-                    int damage = DamageFormula.compute(
-                            user.getStats().physicalAttack(), multiplier, target.getStats().physicalDefense(), rng);
-                    return new Hit(target, target.takeDamage(damage), outcome);
-                })
+                .map(target -> DamageFormula.strike(user, target, MULTIPLIER, damageType(), lucky, rng))
                 .toList();
         return new SkillResult(this, user, hits);
     }

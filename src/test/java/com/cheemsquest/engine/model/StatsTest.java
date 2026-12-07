@@ -15,8 +15,8 @@ class StatsTest {
     }
 
     @Test
-    void convertsToPhysicalCombatStats() {
-        assertThat(new Stats(42, 15, 2).toCombatStats()).isEqualTo(new CombatStats(42, 15, 0, 2, 0, 0, 0));
+    void convertsToCombatStatsWithTheSameValuesForBothDamageTypes() {
+        assertThat(new Stats(42, 15, 2).toCombatStats()).isEqualTo(new CombatStats(42, 15, 15, 2, 2, 0, 0));
     }
 
     @Test
