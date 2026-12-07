@@ -3,6 +3,7 @@ package com.cheemsquest.domain;
 import com.cheemsquest.TestRandomConfiguration;
 import com.cheemsquest.TestRandomConfiguration.SettableRandom;
 import com.cheemsquest.TestcontainersConfiguration;
+import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.quest.QuestStatus;
 import com.cheemsquest.persistence.GameCharacter;
 import com.cheemsquest.persistence.GameCharacterRepository;
@@ -48,7 +49,7 @@ class EnemyDefeatedEventTest {
     void createCharacter() {
         rng.reset();
         PlayerView player = authService.register("event_tester", "much-secret-very-safe");
-        characterId = characterService.create(player.id(), "Cheems").id();
+        characterId = characterService.create(player.id(), "Cheems", CharacterClass.WARRIOR).id();
     }
 
     private GameLog defeat(String enemyCode, String enemyName, int exp) {

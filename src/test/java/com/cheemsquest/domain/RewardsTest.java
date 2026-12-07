@@ -1,6 +1,7 @@
 package com.cheemsquest.domain;
 
 import com.cheemsquest.engine.attribute.Attributes;
+import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.skilltree.Talent;
 import com.cheemsquest.persistence.GameCharacter;
 import org.junit.jupiter.api.Test;
@@ -9,7 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class RewardsTest {
 
-    private final GameCharacter cheems = new GameCharacter(null, "Cheems", null);
+    private final GameCharacter cheems = new GameCharacter(null, "Cheems", CharacterClass.WARRIOR, null);
     private final GameLog log = new GameLog();
 
     private void trainLuck(int points) {

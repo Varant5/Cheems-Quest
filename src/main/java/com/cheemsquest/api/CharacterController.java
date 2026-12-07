@@ -36,13 +36,14 @@ class CharacterController {
     private final CharacterService characterService;
 
     @PostMapping
-    @Operation(summary = "Create a character", description = "The character starts in Cheems' Doghouse.")
+    @Operation(summary = "Create a character",
+            description = "The character starts in Cheems' Doghouse. The class can never change.")
     @ApiResponse(responseCode = "201", description = "Character created")
-    @ApiResponse(responseCode = "400", description = "Invalid name",
+    @ApiResponse(responseCode = "400", description = "Invalid name or class",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     ResponseEntity<CharacterView> create(@AuthenticationPrincipal Jwt jwt,
                                          @Valid @RequestBody CreateCharacterRequest request) {
-        CharacterView character = characterService.create(playerId(jwt), request.name());
+        CharacterView character = characterService.create(playerId(jwt), request.name(), request.classOrDefault());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(character.id())

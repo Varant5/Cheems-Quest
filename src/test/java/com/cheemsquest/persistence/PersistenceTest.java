@@ -4,6 +4,7 @@ import com.cheemsquest.TestcontainersConfiguration;
 import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.dungeon.DungeonBlueprint;
 import com.cheemsquest.engine.dungeon.RoomType;
+import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.random.WeightedTable;
 import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.engine.world.Direction;
@@ -126,7 +127,7 @@ class PersistenceTest {
     void savesAndReloadsCharacter() {
         Player player = players.save(new Player("cheems_fan", "{noop}secret"));
         Location doghouse = locations.getReferenceById("CHEEMS_DOGHOUSE");
-        GameCharacter cheems = characters.save(new GameCharacter(player, "Cheems", doghouse));
+        GameCharacter cheems = characters.save(new GameCharacter(player, "Cheems", CharacterClass.WARRIOR, doghouse));
         em.flush();
         em.clear();
 

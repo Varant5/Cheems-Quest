@@ -5,6 +5,7 @@ import com.cheemsquest.engine.attribute.Attributes;
 import com.cheemsquest.engine.attribute.CombatBonus;
 import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.attribute.StatBonus;
+import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.item.Rarity;
@@ -33,7 +34,7 @@ class GameCharacterTest {
     private static final Item DICE = Item.consumable("LUCKY_DICE", "Lucky Dice", Rarity.RARE,
             ItemEffect.GUARANTEED_CRIT, 0, 15, 40);
 
-    private final GameCharacter cheems = new GameCharacter(null, "Cheems", null);
+    private final GameCharacter cheems = new GameCharacter(null, "Cheems", CharacterClass.WARRIOR, null);
 
     @Test
     void experienceBelowThresholdKeepsLevel() {
@@ -66,6 +67,17 @@ class GameCharacterTest {
         assertThat(levels).isEqualTo(3);
         assertThat(cheems.getLevel()).isEqualTo(4);
         assertThat(cheems.attributePoints()).isEqualTo(6);
+    }
+
+    @Test
+    void classDecidesTheScaling() {
+        GameCharacter wizard = new GameCharacter(null, "Wizard", CharacterClass.MAGE, null);
+
+        assertThat(wizard.mainAttribute()).isEqualTo(Attribute.INTELLIGENCE);
+        assertThat(wizard.stats()).isEqualTo(new CombatStats(46, 2, 12, 0, 2, 2, 11));
+        assertThat(wizard.getCurrentHp()).isEqualTo(46);
+        assertThatThrownBy(() -> new GameCharacter(null, "Nobody", null, null))
+                .isInstanceOf(NullPointerException.class);
     }
 
     @Test
@@ -128,7 +140,7 @@ class GameCharacterTest {
 
     @Test
     void cannotEquipSomeoneElsesItem() {
-        GameCharacter doge = new GameCharacter(null, "Doge", null);
+        GameCharacter doge = new GameCharacter(null, "Doge", CharacterClass.WARRIOR, null);
         InventorySlot dogesStick = doge.addItem(STICK);
 
         assertThatThrownBy(() -> cheems.equip(dogesStick)).isInstanceOf(IllegalArgumentException.class);

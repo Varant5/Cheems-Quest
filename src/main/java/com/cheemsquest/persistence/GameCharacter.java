@@ -5,6 +5,7 @@ import com.cheemsquest.engine.attribute.Attributes;
 import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.attribute.ScalingProfile;
 import com.cheemsquest.engine.attribute.StatBonus;
+import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.progression.Progression;
 import com.cheemsquest.engine.skill.SkillType;
@@ -36,6 +37,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -58,6 +60,10 @@ public class GameCharacter {
 
     @Column(nullable = false, length = 32)
     private String name;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "character_class", nullable = false, length = 16)
+    private CharacterClass characterClass;
 
     @Column(nullable = false)
     private int level;
@@ -119,9 +125,10 @@ public class GameCharacter {
     @OrderBy("acquiredAt")
     private List<InventorySlot> inventory = new ArrayList<>();
 
-    public GameCharacter(Player player, String name, Location startLocation) {
+    public GameCharacter(Player player, String name, CharacterClass characterClass, Location startLocation) {
         this.player = player;
         this.name = name;
+        this.characterClass = Objects.requireNonNull(characterClass, "characterClass");
         this.level = 1;
         this.experience = 0;
         this.location = startLocation;
@@ -137,7 +144,7 @@ public class GameCharacter {
     }
 
     public ScalingProfile profile() {
-        return ScalingProfile.WARRIOR;
+        return characterClass.profile();
     }
 
     public Attributes allocatedAttributes() {

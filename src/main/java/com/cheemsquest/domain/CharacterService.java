@@ -1,5 +1,6 @@
 package com.cheemsquest.domain;
 
+import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.quest.QuestStatus;
 import com.cheemsquest.engine.world.Direction;
 import com.cheemsquest.persistence.GameCharacter;
@@ -34,14 +35,14 @@ public class CharacterService {
     private final QuestProgressRepository quests;
 
     @Transactional
-    public CharacterView create(UUID playerId, String characterName) {
+    public CharacterView create(UUID playerId, String characterName, CharacterClass characterClass) {
         Player player = players.findById(playerId)
                 .orElseThrow(() -> new NotFoundException("Player " + playerId + " not found"));
         Location home = encounterService.homeLocation();
         Item starterWeapon = items.findById(GameRules.STARTER_WEAPON)
                 .orElseThrow(() -> new IllegalStateException("Starter weapon " + GameRules.STARTER_WEAPON + " is missing"));
 
-        GameCharacter character = new GameCharacter(player, characterName, home);
+        GameCharacter character = new GameCharacter(player, characterName, characterClass, home);
         character.equip(character.addItem(starterWeapon));
         return CharacterView.from(characters.save(character), Set.of());
     }
