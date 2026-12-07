@@ -1305,7 +1305,7 @@ function setEncounter(encounter) {
     }
     renderLocation();
     for (const button of document.querySelectorAll("#inventory .item-actions button")) {
-        button.disabled = Boolean(state.encounter);
+        button.disabled = Boolean(state.encounter) || button.classList.contains("locked");
     }
     if ($("#tree-dialog").open) {
         renderTree();
@@ -1855,7 +1855,7 @@ function renderInventoryPanel() {
     const isSelected = (item) => selected && itemKey(item) === itemKey(selected);
     const tile = (item, extraClass = "") => el("button", {
             type: "button",
-            className: `inv-tile${extraClass}${isSelected(item) ? " selected" : ""}`,
+            className: `inv-tile${extraClass}${isSelected(item) ? " selected" : ""}${usableByMe(item) ? "" : " foreign"}`,
             title: `${item.name} · ${itemMeta(item)}`,
             ariaLabel: item.name,
             onclick: () => selectItem(item)
@@ -1907,6 +1907,10 @@ function statCompare(item, items) {
     if (!item.slot || item.equipped) {
         return null;
     }
+    if (!usableByMe(item)) {
+        return el("div", {className: "compare"},
+            el("span", {className: "down", textContent: `Not for a ${classOf(state.character.characterClass)?.name || "Cheems"}. Sell it.`}));
+    }
     const worn = items.find((other) => other.equipped && other.slot === item.slot);
     const diffs = BONUS_LABELS
         .map(([stat, label]) => [label, item.bonus[stat] - (worn ? worn.bonus[stat] : 0)])
@@ -1941,7 +1945,14 @@ function itemDetails(item, items) {
             item.effect
                 ? button("primary", "Use", () => useItem(item))
                 : item.slot
-                    ? button(item.equipped ? "secondary" : "primary", item.equipped ? "Unequip" : "Equip", () => toggleItem(item))
+                    ? el("button", {
+                    type: "button",
+                    className: `${item.equipped ? "secondary" : "primary"}${usableByMe(item) ? "" : " locked"}`,
+                    textContent: item.equipped ? "Unequip" : "Equip",
+                    disabled: fighting || (!item.equipped && !usableByMe(item)),
+                    title: usableByMe(item) ? "" : classTag(item).slice(3),
+                    onclick: () => toggleItem(item)
+                })
                     : null,
             item.equipped ? null : button("secondary", "Sell", () => sellItem(item, 1)),
             item.quantity > 1 ? button("secondary", "Sell all", () => sellItem(item, item.quantity)) : null));
@@ -2026,12 +2037,20 @@ function effectText(item) {
     }
 }
 
+function usableByMe(item) {
+    return !item.requiredClass || item.requiredClass === state.character.characterClass;
+}
+
+function classTag(item) {
+    return item.requiredClass ? ` · ${classOf(item.requiredClass)?.name || item.requiredClass} only` : "";
+}
+
 function itemMeta(item) {
     if (item.effect) {
         return `CONSUMABLE · ${item.rarity} · ${effectText(item)}`;
     }
     return item.slot
-        ? `${item.slot} · ${item.rarity} · ${bonusText(item.bonus)}`
+        ? `${item.slot} · ${item.rarity} · ${bonusText(item.bonus)}${classTag(item)}`
         : `MATERIAL · ${item.rarity} · for the workbench`;
 }
 

@@ -2494,3 +2494,8 @@ main:has(> #game:not([hidden])) {
         height: 56px;
     }
 }
+
+.inv-tile.foreign .item-icon {
+    opacity: 0.5;
+    filter: grayscale(0.6);
+}
