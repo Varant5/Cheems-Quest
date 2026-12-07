@@ -39,6 +39,7 @@ public class Bite implements Skill {
         if (!lucky && rng.nextDouble() < MISS_CHANCE) {
             return new SkillResult(this, user, List.of(Hit.miss(target)));
         }
-        return new SkillResult(this, user, List.of(DamageFormula.strike(user, target, MULTIPLIER, damageType(), lucky, rng)));
+        Hit hit = DamageFormula.strike(user, target, MULTIPLIER, damageType(), lucky, rng);
+        return new SkillResult(this, user, List.of(hit));
     }
 }

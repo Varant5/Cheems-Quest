@@ -8,8 +8,10 @@ import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusTick;
 import com.cheemsquest.engine.skill.Hit;
 import com.cheemsquest.engine.skill.SkillResult;
+import com.cheemsquest.engine.skill.SkillType;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public final class BattleNarrator {
@@ -57,7 +59,7 @@ public final class BattleNarrator {
                         "CRITICAL! " + name + " loses " + hit.damage() + " HP.");
                 case HIT -> Beat.on(BeatType.HIT, user, target, hit.damage(), name + " loses " + hit.damage() + " HP.");
                 case HEAL -> Beat.on(BeatType.HEAL, user, target, hit.damage(),
-                        name + " heals " + hit.damage() + " HP. Much yum.");
+                        name + " heals " + hit.damage() + " HP. " + healFlavor(result));
                 case LUCK -> Beat.on(BeatType.LUCK, user, target, 0,
                         name + " feels lucky. The next attack will crit!");
             });
@@ -69,6 +71,11 @@ public final class BattleNarrator {
             }
         }
         return beats.stream().map(beat -> beat.withSkill(result.skill())).toList();
+    }
+
+    private static String healFlavor(SkillResult result) {
+        boolean skill = Arrays.stream(SkillType.values()).anyMatch(type -> type.name().equals(result.skill()));
+        return skill ? "Much rest." : "Much yum.";
     }
 
     private static String inflicted(String target, StatusEffect effect) {
