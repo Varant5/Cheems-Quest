@@ -3,6 +3,7 @@ package com.cheemsquest.api;
 import com.cheemsquest.TestRandomConfiguration;
 import com.cheemsquest.TestRandomConfiguration.SettableRandom;
 import com.cheemsquest.TestcontainersConfiguration;
+import com.cheemsquest.engine.skilltree.Talent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -83,6 +84,7 @@ class AttributeApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.stats.attributes.strength").value(6))
                 .andExpect(jsonPath("$.stats.attributes.vitality").value(6))
+                .andExpect(jsonPath("$.baseAttributes.strength").value(6))
                 .andExpect(jsonPath("$.stats.attributePoints").value(0))
                 .andExpect(jsonPath("$.stats.physicalAttack").value(14))
                 .andExpect(jsonPath("$.stats.physicalDefense").value(2))
@@ -92,6 +94,15 @@ class AttributeApiTest {
         mvc.perform(get("/api/characters/{id}", id))
                 .andExpect(jsonPath("$.stats.attributes.strength").value(6))
                 .andExpect(jsonPath("$.maxHp").value(66));
+    }
+
+    @Test
+    void baseAttributesLeaveOutTalentBonuses() throws Exception {
+        TestPlayers.grantTalents(context, id, Talent.BUFF_PAWS);
+
+        mvc.perform(get("/api/characters/{id}/attributes", id))
+                .andExpect(jsonPath("$.baseAttributes.strength").value(5))
+                .andExpect(jsonPath("$.stats.attributes.strength").value(6));
     }
 
     @Test

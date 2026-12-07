@@ -1677,12 +1677,16 @@ main:has(> #game:not([hidden])) {
 
 .hero-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: 12px;
 }
 
 .hero-actions .map-button {
+    flex: 1 1 auto;
+    justify-content: center;
     margin: 0;
+    white-space: nowrap;
 }
 
 .entrance-card .dungeon-entrance {
@@ -2249,5 +2253,150 @@ main:has(> #game:not([hidden])) {
 @media (prefers-reduced-motion: reduce) {
     .scene.quake {
         animation: none;
+    }
+}
+
+.attr-dialog {
+    width: min(94vw, 560px);
+}
+
+.attr-dialog .map-dialog-header .map-button {
+    margin-left: auto;
+}
+
+.attr-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+}
+
+.attr-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-2);
+}
+
+.attr-row.planned {
+    border-color: var(--accent);
+}
+
+.attr-icon {
+    width: 40px;
+    height: 40px;
+}
+
+.attr-name {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.attr-name strong {
+    display: inline-flex;
+    gap: 6px;
+}
+
+.attr-main {
+    font-size: 12px;
+}
+
+.attr-value {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+    text-align: right;
+}
+
+.attr-number {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.attr-plan {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.attr-buttons {
+    display: flex;
+    gap: 4px;
+}
+
+.attr-buttons .map-button {
+    width: 30px;
+    margin: 0;
+    font-weight: 700;
+}
+
+.attr-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.attr-actions .map-button {
+    margin-left: 0;
+}
+
+.attr-actions .attr-reset {
+    margin-right: auto;
+}
+
+.attr-points {
+    white-space: nowrap;
+}
+
+.attr-subtitle {
+    margin: 16px 0 6px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.combat-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+}
+
+.combat-stats div {
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: help;
+}
+
+.combat-stats dt {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.combat-stats dd {
+    margin: 0;
+    font-weight: 700;
+}
+
+@media (max-width: 520px) {
+    .attr-row {
+        grid-template-columns: auto 1fr auto;
+    }
+
+    .attr-buttons {
+        grid-column: 2 / -1;
+        justify-content: flex-end;
+    }
+
+    .combat-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

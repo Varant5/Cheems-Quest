@@ -32,6 +32,13 @@ const PASSIVE_TEXT = {
     CRIT_PERCENT: (amount) => `+${amount}% crit`,
     EXPERIENCE_PERCENT: (amount) => `+${amount}% EXP`
 };
+const ATTRIBUTES = [
+    {key: "strength", label: "STR", name: "Strength", icon: "💪", effect: "+2 ATK each, +1 DEF per 3"},
+    {key: "agility", label: "AGI", name: "Agility", icon: "🐾", effect: "+1% dodge each (max 30%)"},
+    {key: "intelligence", label: "INT", name: "Intelligence", icon: "🧠", effect: "+2 MATK each, +1 MDEF per 3"},
+    {key: "vitality", label: "VIT", name: "Vitality", icon: "❤️", effect: "+6 max HP each"},
+    {key: "luck", label: "LUCK", name: "Luck", icon: "🍀", effect: "+1% crit each, +1% gold & loot per 2"}
+];
 const FIRST_ITEM_KEY = 6;
 const STATUS_ICONS = {POISON: {icon: "☠️", label: "Poisoned"}, STUN: {icon: "💫", label: "Stunned"}};
 const OBJECTIVE_VERBS = {DEFEAT_ENEMY: "Defeat", VISIT_LOCATION: "Visit", COLLECT_ITEM: "Find", CLEAR_DUNGEON: "Clear"};
@@ -77,6 +84,8 @@ const state = {
     inventoryFilter: "all",
     selectedItem: null,
     skillTree: null,
+    attributes: null,
+    pendingPoints: {},
     dungeons: [],
     run: null,
     sceneCode: null,
@@ -274,7 +283,7 @@ async function fetchRun(id) {
 }
 
 async function enterGame(id) {
-    const [character, inventory, quests, encounter, map, skillTree, dungeons, run] = await Promise.all([
+    const [character, inventory, quests, encounter, map, skillTree, attributes, dungeons, run] = await Promise.all([
         api("GET", `/characters/${id}`),
         api("GET", `/characters/${id}/inventory`),
         api("GET", `/characters/${id}/quests`),
@@ -286,6 +295,7 @@ async function enterGame(id) {
         }),
         api("GET", `/characters/${id}/map`),
         api("GET", `/characters/${id}/skill-tree`),
+        api("GET", `/characters/${id}/attributes`),
         api("GET", "/dungeons"),
         fetchRun(id)
     ]);
@@ -296,6 +306,8 @@ async function enterGame(id) {
     state.inventoryFilter = "all";
     state.skillTree = skillTree;
     state.dungeons = dungeons;
+    state.attributes = attributes;
+    state.pendingPoints = {};
     state.run = run;
     renderSkills();
     $("#log").replaceChildren();
@@ -319,20 +331,23 @@ async function enterGame(id) {
 
 async function refreshGame() {
     const id = state.character.id;
-    const [character, inventory, quests, map, skillTree, run] = await Promise.all([
+    const [character, inventory, quests, map, skillTree, attributes, run] = await Promise.all([
         api("GET", `/characters/${id}`),
         api("GET", `/characters/${id}/inventory`),
         api("GET", `/characters/${id}/quests`),
         api("GET", `/characters/${id}/map`),
         api("GET", `/characters/${id}/skill-tree`),
+        api("GET", `/characters/${id}/attributes`),
         fetchRun(id)
     ]);
     state.character = character;
     state.map = map;
     state.skillTree = skillTree;
+    state.attributes = attributes;
     state.run = run;
     renderSkills();
     renderTree();
+    renderAttributes();
     renderCharacter();
     renderLocation();
     renderDungeon();
@@ -364,6 +379,9 @@ function renderCharacter() {
     $("#skill-points").textContent = c.skillPoints;
     $("#skill-points").hidden = !c.skillPoints;
     $("#tree-button").classList.toggle("has-points", c.skillPoints > 0);
+    $("#attr-points-badge").textContent = c.stats.attributePoints;
+    $("#attr-points-badge").hidden = !c.stats.attributePoints;
+    $("#attr-button").classList.toggle("has-points", c.stats.attributePoints > 0);
     renderHeroAvatar();
 }
 
@@ -520,6 +538,151 @@ async function learnTalent(talent) {
     await guarded(async () => {
         state.skillTree = await api("POST", `/characters/${state.character.id}/skill-tree/learn`, {talent: talent.code});
         log(`${state.character.name} learns ${talent.name}! Much smart.`, "level");
+        await refreshGame();
+    });
+}
+
+function attributeIcon(attribute) {
+    const fallback = el("span", {
+        className: "item-icon attr-icon placeholder",
+        textContent: attribute.icon,
+        ariaHidden: "true"
+    });
+    const image = el("img", {
+        className: "item-icon attr-icon",
+        src: `assets/img/attributes/${attribute.key}.webp`,
+        alt: "",
+        loading: "lazy"
+    });
+    image.onerror = () => image.replaceWith(fallback);
+    return image;
+}
+
+function pendingTotal() {
+    return Object.values(state.pendingPoints).reduce((sum, points) => sum + points, 0);
+}
+
+function planPoint(key, delta) {
+    state.pendingPoints[key] = Math.max(0, (state.pendingPoints[key] || 0) + delta);
+    renderAttributes();
+}
+
+function attributeRow(attribute, view, left, inFight) {
+    const base = view.baseAttributes[attribute.key];
+    const total = view.stats.attributes[attribute.key];
+    const bonus = total - base;
+    const planned = state.pendingPoints[attribute.key] || 0;
+    const main = view.stats.mainAttribute.toLowerCase() === attribute.key;
+    const source = bonus > 0 ? `${base} + ${bonus} from gear & talents` : "";
+    return el("li", {className: `attr-row${planned ? " planned" : ""}`},
+        attributeIcon(attribute),
+        el("div", {className: "attr-name"},
+            el("strong", {},
+                el("span", {textContent: attribute.name}),
+                main ? el("span", {className: "attr-main", title: "Main attribute: Doge Coins raise it", textContent: "⭐"}) : null),
+            el("small", {className: "muted", textContent: attribute.effect})),
+        el("div", {className: "attr-value"},
+            el("span", {className: "attr-number", textContent: String(total + planned)}),
+            planned ? el("span", {className: "attr-plan", textContent: `+${planned}`}) : null,
+            source ? el("small", {className: "muted", textContent: source}) : null),
+        el("div", {className: "attr-buttons"},
+            el("button", {
+                type: "button", className: "map-button", textContent: "−", title: `Unplan 1 ${attribute.label}`,
+                disabled: planned === 0, onclick: () => planPoint(attribute.key, -1)
+            }),
+            el("button", {
+                type: "button", className: "map-button", textContent: "+", title: `Plan 1 ${attribute.label}`,
+                disabled: inFight || left <= 0, onclick: () => planPoint(attribute.key, 1)
+            })));
+}
+
+function combatStatRows(view) {
+    const stats = view.stats;
+    const luckBonus = Math.floor(stats.attributes.luck / 2);
+    return [
+        ["HP", view.maxHp, "30 + 6 per VIT + gear"],
+        ["ATK", stats.physicalAttack, "Physical damage: 2 per STR + weapon"],
+        ["MATK", stats.magicAttack, "Magic damage: 2 per INT + gear"],
+        ["DEF", stats.physicalDefense, "Blocks physical damage: 1 per 3 STR + armor"],
+        ["MDEF", stats.magicDefense, "Blocks magic damage: 1 per 3 INT + gear"],
+        ["Dodge", `${stats.dodgePercent}%`, "Chance to dodge a hit: 1% per AGI, max 30%"],
+        ["Crit", `${stats.critPercent}%`, "Chance for 1.5x damage: 8% + 1% per LUCK + talents, max 50%"],
+        ["Luck", `+${luckBonus}%`, "Extra gold and loot chance from fights"]
+    ].map(([label, value, title]) => el("div", {title},
+        el("dt", {textContent: label}),
+        el("dd", {textContent: String(value)})));
+}
+
+function renderAttributes() {
+    const view = state.attributes;
+    if (!view) {
+        return;
+    }
+    const inFight = Boolean(state.encounter);
+    const planned = pendingTotal();
+    const left = view.stats.attributePoints - planned;
+    $("#attr-points").textContent = `${left} attribute point${left === 1 ? "" : "s"}`;
+    $("#attr-hint").textContent = inFight
+        ? "No time to train mid-fight. Finish the fight first."
+        : view.stats.attributePoints > 0
+            ? "Plan points with +, then Train. Taking them back costs gold in the Doghouse."
+            : "Level up to earn attribute points: two per level.";
+    $("#attr-list").replaceChildren(...ATTRIBUTES.map((attribute) => attributeRow(attribute, view, left, inFight)));
+    $("#attr-clear").hidden = planned === 0;
+    $("#attr-train").disabled = planned === 0 || inFight;
+    $("#attr-train").textContent = planned ? `Train (${planned})` : "Train";
+    $("#combat-stats").replaceChildren(...combatStatRows(view));
+
+    const reset = $("#attr-reset");
+    const cost = view.resetCost;
+    const affordable = state.character.gold >= cost;
+    reset.hidden = cost === 0;
+    reset.textContent = `🌀 Untrain all (${cost} gold)`;
+    reset.disabled = !view.resetHere || inFight || !affordable;
+    reset.title = !view.resetHere
+        ? "Only Cheems' Doghouse is cozy enough to forget workouts"
+        : inFight
+            ? "Not mid-fight"
+            : affordable ? "Refunds every attribute point" : "Much poor";
+}
+
+function openAttributes() {
+    if (!state.attributes) {
+        return;
+    }
+    renderAttributes();
+    $("#attr-dialog").showModal();
+}
+
+function toggleAttributes() {
+    if ($("#attr-dialog").open) {
+        $("#attr-dialog").close();
+    } else {
+        openAttributes();
+    }
+}
+
+async function trainAttributes() {
+    const plan = {...state.pendingPoints};
+    const gains = ATTRIBUTES.filter((attribute) => plan[attribute.key] > 0)
+        .map((attribute) => `+${plan[attribute.key]} ${attribute.label}`);
+    await guarded(async () => {
+        state.attributes = await api("POST", `/characters/${state.character.id}/attributes/allocate`, plan);
+        state.pendingPoints = {};
+        log(`${state.character.name} trains hard: ${gains.join(", ")}. Much gains!`, "level");
+        await refreshGame();
+    });
+}
+
+async function resetAttributes() {
+    const cost = state.attributes.resetCost;
+    if (!confirm(`Untrain every attribute point for ${cost} gold? All points come back, Doge Coins stay.`)) {
+        return;
+    }
+    await guarded(async () => {
+        state.attributes = await api("POST", `/characters/${state.character.id}/attributes/reset`);
+        state.pendingPoints = {};
+        log(`${state.character.name} skips the gym for a week and gets every point back. ${cost} gold well spent.`, "level");
         await refreshGame();
     });
 }
@@ -1092,6 +1255,9 @@ function setEncounter(encounter) {
     }
     if ($("#tree-dialog").open) {
         renderTree();
+    }
+    if ($("#attr-dialog").open) {
+        renderAttributes();
     }
     renderDungeon();
     renderCombatScene();
@@ -1916,6 +2082,14 @@ async function useItem(item) {
     });
 }
 
+function closeDialogs(...selectors) {
+    for (const selector of selectors) {
+        if ($(selector).open) {
+            $(selector).close();
+        }
+    }
+}
+
 function onKey(event) {
     if ($("#game").hidden || event.ctrlKey || event.metaKey || event.altKey || event.target.matches("input")) {
         return;
@@ -1925,11 +2099,13 @@ function onKey(event) {
     const skill = digit && digit < FIRST_ITEM_KEY ? learnedSkills()[digit - 1] : null;
     if (event.key === "k" || event.key === "K") {
         event.preventDefault();
-        if ($("#map-dialog").open) {
-            $("#map-dialog").close();
-        }
+        closeDialogs("#map-dialog", "#attr-dialog");
         toggleTree();
-    } else if ($("#tree-dialog").open) {
+    } else if (event.key === "c" || event.key === "C") {
+        event.preventDefault();
+        closeDialogs("#map-dialog", "#tree-dialog");
+        toggleAttributes();
+    } else if ($("#tree-dialog").open || $("#attr-dialog").open) {
         return;
     } else if (event.key === "m" || event.key === "M") {
         event.preventDefault();
@@ -1980,6 +2156,22 @@ async function init() {
     $("#tree-reset").addEventListener("click", resetTree);
     $("#tree-dialog-close").addEventListener("click", () => $("#tree-dialog").close());
     $("#tree-dialog").addEventListener("click", (event) => {
+        if (event.target === event.currentTarget) {
+            event.currentTarget.close();
+        }
+    });
+    $("#attr-button").addEventListener("click", openAttributes);
+    $("#attr-reset").addEventListener("click", resetAttributes);
+    $("#attr-train").addEventListener("click", trainAttributes);
+    $("#attr-clear").addEventListener("click", () => {
+        state.pendingPoints = {};
+        renderAttributes();
+    });
+    $("#attr-dialog-close").addEventListener("click", () => $("#attr-dialog").close());
+    $("#attr-dialog").addEventListener("close", () => {
+        state.pendingPoints = {};
+    });
+    $("#attr-dialog").addEventListener("click", (event) => {
         if (event.target === event.currentTarget) {
             event.currentTarget.close();
         }

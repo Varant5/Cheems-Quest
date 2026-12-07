@@ -82,6 +82,9 @@
                     <button type="button" id="tree-button" class="map-button tree-button" title="Skill tree (K)">
                         🌳 Skill tree <span id="skill-points" class="points-badge" hidden></span>
                     </button>
+                    <button type="button" id="attr-button" class="map-button tree-button" title="Attributes (C)">
+                        💪 Attributes <span id="attr-points-badge" class="points-badge" hidden></span>
+                    </button>
                     <button type="button" id="full-map-button" class="map-button" title="World map (M)">🗺 Map</button>
                 </div>
             </div>
@@ -187,6 +190,22 @@
     <div id="tree" class="tree">
         <svg id="tree-links" class="tree-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
     </div>
+</dialog>
+<dialog id="attr-dialog" class="map-dialog attr-dialog" aria-label="Attributes">
+    <div class="map-dialog-header">
+        <h2>Attributes</h2>
+        <span id="attr-points" class="tree-points attr-points"></span>
+        <button type="button" id="attr-dialog-close" class="map-button" title="Close (C / Esc)">✕</button>
+    </div>
+    <p id="attr-hint" class="muted small"></p>
+    <ul id="attr-list" class="attr-list"></ul>
+    <div class="attr-actions">
+        <button type="button" id="attr-reset" class="map-button tree-reset attr-reset" hidden></button>
+        <button type="button" id="attr-clear" class="map-button" hidden>Clear</button>
+        <button type="button" id="attr-train" class="primary attr-train" disabled>Train</button>
+    </div>
+    <h3 class="attr-subtitle">Combat stats</h3>
+    <dl id="combat-stats" class="combat-stats"></dl>
 </dialog>
 </body>
 </html>
