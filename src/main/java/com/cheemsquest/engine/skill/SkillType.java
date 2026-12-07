@@ -13,7 +13,12 @@ public enum SkillType {
     SUCH_FIREBALL(new SuchFireball(), false),
     MUCH_ZAP_STORM(new MuchZapStorm(), false),
     BRAIN_FREEZE(new BrainFreeze(), false),
-    MANA_NAP(new ManaNap(), false);
+    MANA_NAP(new ManaNap(), false),
+    SNEAKY_NIBBLE(new SneakyNibble(), false),
+    DOUBLE_NIBBLE(new DoubleNibble(), false),
+    POISON_PAW(new PoisonPaw(), false),
+    BACKSTAB(new Backstab(), false),
+    SMOKE_BORK(new SmokeBork(), false);
 
     private final Skill skill;
     private final boolean playerSkill;

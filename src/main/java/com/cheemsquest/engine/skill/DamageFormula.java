@@ -22,12 +22,17 @@ final class DamageFormula {
 
     static Hit strike(Combatant user, Combatant target, double multiplier, DamageType type, boolean lucky,
                       RandomGenerator rng) {
+        return strike(user, target, multiplier, type, lucky, 0, rng);
+    }
+
+    static Hit strike(Combatant user, Combatant target, double multiplier, DamageType type, boolean lucky,
+                      int critBonusPercent, RandomGenerator rng) {
         CombatStats attacker = user.getStats();
         CombatStats defender = target.getStats();
         if (!lucky && rolls(defender.dodgePercent(), rng)) {
             return Hit.miss(target);
         }
-        boolean crit = lucky || rolls(attacker.critPercent(), rng);
+        boolean crit = lucky || rolls(Math.min(100, attacker.critPercent() + critBonusPercent), rng);
         double finalMultiplier = crit ? multiplier * CRIT_MULTIPLIER : multiplier;
         int damage = compute(attacker.attack(type), finalMultiplier, defender.defense(type), rng);
         return new Hit(target, target.takeDamage(damage), crit ? HitOutcome.CRITICAL : HitOutcome.HIT);
