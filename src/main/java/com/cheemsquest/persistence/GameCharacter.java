@@ -137,7 +137,7 @@ public class GameCharacter {
     }
 
     public ScalingProfile profile() {
-        return ScalingProfile.CHEEMS;
+        return ScalingProfile.WARRIOR;
     }
 
     public Attributes allocatedAttributes() {

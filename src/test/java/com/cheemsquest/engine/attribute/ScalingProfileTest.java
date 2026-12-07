@@ -13,12 +13,12 @@ class ScalingProfileTest {
             Attribute.STRENGTH, new Attributes(1, 1, 1, 1, 1), 30, 6, 2, 1, 3);
 
     @Test
-    void cheemsStartsAsSturdyBonker() {
-        ScalingProfile cheems = ScalingProfile.CHEEMS;
+    void warriorStartsAsSturdyBonker() {
+        ScalingProfile warrior = ScalingProfile.WARRIOR;
 
-        CombatStats stats = cheems.combatStats(cheems.startingAttributes(), CombatBonus.NONE);
+        CombatStats stats = warrior.combatStats(warrior.startingAttributes(), CombatBonus.NONE);
 
-        assertThat(cheems.mainAttribute()).isEqualTo(Attribute.STRENGTH);
+        assertThat(warrior.mainAttribute()).isEqualTo(Attribute.STRENGTH);
         assertThat(stats).isEqualTo(new CombatStats(60, 10, 2, 1, 0, 3, 10));
     }
 

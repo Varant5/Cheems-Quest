@@ -15,10 +15,20 @@ public record ScalingProfile(
     public static final int CRIT_CAP = 50;
     public static final int LUCK_PER_REWARD_PERCENT = 2;
 
-    public static final ScalingProfile CHEEMS = new ScalingProfile(
+    public static final ScalingProfile WARRIOR = new ScalingProfile(
             Attribute.STRENGTH,
             new Attributes(5, 3, 1, 5, 2),
             30, 6, 2, 0, 2);
+
+    public static final ScalingProfile MAGE = new ScalingProfile(
+            Attribute.INTELLIGENCE,
+            new Attributes(1, 2, 6, 4, 3),
+            26, 5, 2, 0, 2);
+
+    public static final ScalingProfile ROGUE = new ScalingProfile(
+            Attribute.AGILITY,
+            new Attributes(3, 6, 1, 4, 2),
+            30, 6, 1, 1, 2);
 
     public ScalingProfile {
         if (mainAttribute == null || startingAttributes == null) {

@@ -139,7 +139,7 @@ class BalanceSimulationTest {
     }
 
     private CombatStats playerStats(Scenario scenario) {
-        ScalingProfile profile = ScalingProfile.CHEEMS;
+        ScalingProfile profile = ScalingProfile.WARRIOR;
         Attributes attributes = profile.startingAttributes();
         int points = 2 * (scenario.level() - 1);
         for (int i = 0; i < points; i++) {
