@@ -12,6 +12,7 @@ import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class EncounterGroupTest {
 
@@ -71,5 +72,17 @@ class EncounterGroupTest {
                 .orElseThrow();
 
         assertThat(average).isBetween(1.35, 1.45);
+    }
+
+    @Test
+    void lowLevelGroupsAreCappedAtTwoWithoutChangingTheRolls() {
+        FixedRandom capped = FixedRandom.of(0.0, 0.95, 0.0, 0.0);
+
+        assertThat(EncounterGroup.roll(spawns, BOSS, EncounterGroup.maxSizeFor(1), capped)).hasSize(2);
+        assertThat(EncounterGroup.roll(spawns, BOSS, EncounterGroup.maxSizeFor(3), FixedRandom.of(0.0, 0.95, 0.0, 0.0)))
+                .hasSize(3);
+        assertThat(EncounterGroup.maxSizeFor(2)).isEqualTo(2);
+        assertThatThrownBy(() -> EncounterGroup.roll(spawns, BOSS, 0, capped))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

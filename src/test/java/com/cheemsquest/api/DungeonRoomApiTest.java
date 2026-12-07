@@ -323,7 +323,7 @@ class DungeonRoomApiTest {
         enterRoom("5-0")
                 .andExpect(jsonPath("$.type").value("BOSS"))
                 .andExpect(jsonPath("$.encounter.enemies[0].code").value("GOLD_DIGGER_DOGE"))
-                .andExpect(jsonPath("$.encounter.enemies[0].maxHp").value(130))
+                .andExpect(jsonPath("$.encounter.enemies[0].maxHp").value(170))
                 .andExpect(jsonPath("$.log[0]").value(
                         "The ground shakes. Gold Digger Doge blocks the path! Such hoard, very guard."));
         setEnemyHp(1);

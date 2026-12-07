@@ -187,7 +187,8 @@ public class EncounterService {
         for (SpawnEntry spawn : location.getSpawns()) {
             spawnTable.add(spawn.getEnemy(), spawn.getWeight());
         }
-        List<Enemy> group = EncounterGroup.roll(spawnTable.build(), Enemy::isSolo, rng);
+        List<Enemy> group = EncounterGroup.roll(spawnTable.build(), Enemy::isSolo,
+                EncounterGroup.maxSizeFor(character.getLevel()), rng);
 
         Encounter encounter = encounters.save(new Encounter(character, group));
         return Optional.of(EncounterView.from(encounter));

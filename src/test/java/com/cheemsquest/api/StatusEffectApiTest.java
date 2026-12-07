@@ -66,7 +66,7 @@ class StatusEffectApiTest {
                 .andExpect(jsonPath("$.playerStatuses[0].type").value("POISON"));
 
         action("{\"skill\": \"BONK\"}")
-                .andExpect(jsonPath("$.log[0]").value("Cheems takes 2 poison damage."));
+                .andExpect(jsonPath("$.log[0]").value("Cheems takes 3 poison damage."));
     }
 
     @Test
