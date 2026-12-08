@@ -40,8 +40,9 @@ public record CombatStats(
     }
 
     public CombatStats scaled(int percent) {
-        return new CombatStats(scale(maxHp, percent), scale(physicalAttack, percent), scale(magicAttack, percent),
-                physicalDefense, magicDefense, dodgePercent, critPercent);
+        int attackPercent = (100 + percent) / 2;
+        return new CombatStats(scale(maxHp, percent), scale(physicalAttack, attackPercent),
+                scale(magicAttack, attackPercent), physicalDefense, magicDefense, dodgePercent, critPercent);
     }
 
     public static int scale(int value, int percent) {

@@ -32,6 +32,7 @@ public record Passive(PassiveEffect effect, int amount) {
             case LUCK -> attribute(Attribute.LUCK);
             case DEFENSE -> StatBonus.of(new CombatBonus(0, 0, 0, amount, 0, 0, 0));
             case MAGIC_DEFENSE -> StatBonus.of(new CombatBonus(0, 0, 0, 0, amount, 0, 0));
+            case ALL_DEFENSE -> StatBonus.of(new CombatBonus(0, 0, 0, amount, amount, 0, 0));
             case CRIT_PERCENT -> StatBonus.of(new CombatBonus(0, 0, 0, 0, 0, 0, amount));
             case GOLD_PERCENT, EXPERIENCE_PERCENT -> StatBonus.NONE;
         };

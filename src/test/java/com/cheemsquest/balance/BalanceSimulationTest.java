@@ -92,7 +92,7 @@ class BalanceSimulationTest {
                 new Scenario("Cave: Cave Bat", 4, Stage.TOWER, List.of("CAVE_BAT_SHIBE"), 0.95, 1.0),
                 new Scenario("Cave: 2 Cave Bats", 4, Stage.TOWER, List.of("CAVE_BAT_SHIBE", "CAVE_BAT_SHIBE"),
                         0.6, 0.95),
-                new Scenario("Mines elite: Cave Bat +60%", 4, Stage.TOWER, List.of("CAVE_BAT_SHIBE"), 160, 0.7, 0.97),
+                new Scenario("Mines elite: Cave Bat +90%", 4, Stage.TOWER, List.of("CAVE_BAT_SHIBE"), 190, 0.7, 0.97),
                 new Scenario("Mines boss: Gold Digger", 5, Stage.MOUNTAIN, List.of("GOLD_DIGGER_DOGE"), 0.5, 0.85),
                 new Scenario("Peak boss: Snow Doge", 5, Stage.MOUNTAIN, List.of("SNOW_DOGE"), 0.4, 0.75),
                 new Scenario("Glade: Mushroom Shibe", 6, Stage.MOUNTAIN, List.of("MUSHROOM_SHIBE"), 0.95, 1.0),
@@ -109,7 +109,9 @@ class BalanceSimulationTest {
                 new Scenario("Reading boss: Head Librarian", 8, Stage.LIBRARY, List.of("HEAD_LIBRARIAN"), 0.4, 0.75),
                 new Scenario("Archive: Book + Corgi Mage +10%", 8, Stage.LIBRARY,
                         List.of("HAUNTED_BOOK_DOGE", "APPRENTICE_CORGI_MAGE"), 110, 0.45, 0.97),
-                new Scenario("Archive elite: Corgi Mage +60%", 8, Stage.LIBRARY, List.of("APPRENTICE_CORGI_MAGE"), 160,
+                new Scenario("Archive deep: Book + Corgi Mage +40%", 9, Stage.LIBRARY,
+                        List.of("HAUNTED_BOOK_DOGE", "APPRENTICE_CORGI_MAGE"), 140, 0.4, 0.95),
+                new Scenario("Archive elite: Corgi Mage +90%", 8, Stage.LIBRARY, List.of("APPRENTICE_CORGI_MAGE"), 190,
                         0.6, 0.97),
                 new Scenario("Archive boss: Lich Doge", 9, Stage.LIBRARY, List.of("LICH_DOGE"), 0.5, 0.85));
     }

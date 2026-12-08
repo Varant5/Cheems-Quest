@@ -177,7 +177,7 @@ class DungeonRoomApiTest {
         long seed = seedWhere(layout -> singleFoeEntranceLeadsTo(layout, RoomType.ELITE)
                 && firstNext(layout, RoomType.ELITE).enemies().size() == 1);
         Room elite = firstNext(layout(seed), RoomType.ELITE);
-        int power = 100 + 10 + 50;
+        int power = Room.BASE_POWER + Room.POWER_PER_LAYER + Room.ELITE_POWER;
         assertThat(elite.powerPercent()).isEqualTo(power);
         startRun(seed);
         clearEntrance();

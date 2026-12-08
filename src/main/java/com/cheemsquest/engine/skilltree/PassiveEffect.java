@@ -8,6 +8,7 @@ public enum PassiveEffect {
     LUCK,
     DEFENSE,
     MAGIC_DEFENSE,
+    ALL_DEFENSE,
     GOLD_PERCENT,
     CRIT_PERCENT,
     EXPERIENCE_PERCENT

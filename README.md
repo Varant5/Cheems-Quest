@@ -255,8 +255,8 @@ Only the next layer and the boss are visible. Everything else stays dark until C
 
 | Room | What happens |
 |---|---|
-| ⚔️ Fight | A pack from the mine's spawn table. Enemies get +10% HP, attack and EXP per layer |
-| 💀 Elite | Same, plus another +50% |
+| ⚔️ Fight | A pack from the mine's spawn table. Enemies get +10% HP and EXP and +5% attack per layer |
+| 💀 Elite | Same, plus another +80% HP and EXP and +40% attack |
 | 💰 Treasure | Gold and an item, rolled from the room's own seed |
 | 🔥 Rest | Heals 30% of max HP. The only place to leave the mines safely |
 | 👑 Boss | Gold Digger Doge. Beating him clears the mines: 150 EXP and a Golden Pickaxe |

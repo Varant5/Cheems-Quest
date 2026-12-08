@@ -19,8 +19,8 @@ class RoomTest {
     @CsvSource({
             "FIGHT, 0, 100",
             "FIGHT, 3, 130",
-            "ELITE, 1, 160",
-            "ELITE, 3, 180",
+            "ELITE, 1, 190",
+            "ELITE, 3, 210",
             "TREASURE, 2, 120",
             "BOSS, 5, 100"
     })

@@ -25,6 +25,7 @@ const PASSIVE_TEXT = {
     LUCK: (amount) => `+${amount} LUCK`,
     DEFENSE: (amount) => `+${amount} DEF`,
     MAGIC_DEFENSE: (amount) => `+${amount} MDEF`,
+    ALL_DEFENSE: (amount) => `+${amount} DEF, +${amount} MDEF`,
     GOLD_PERCENT: (amount) => `+${amount}% gold from fights`,
     CRIT_PERCENT: (amount) => `+${amount}% crit`,
     EXPERIENCE_PERCENT: (amount) => `+${amount}% EXP`

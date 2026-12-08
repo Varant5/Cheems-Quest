@@ -7,7 +7,7 @@ public record Room(int layer, int column, RoomType type, List<String> enemies, l
 
     public static final int BASE_POWER = 100;
     public static final int POWER_PER_LAYER = 10;
-    public static final int ELITE_POWER = 50;
+    public static final int ELITE_POWER = 80;
 
     public Room {
         Objects.requireNonNull(type, "type");

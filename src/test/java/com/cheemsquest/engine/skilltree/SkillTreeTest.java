@@ -151,7 +151,7 @@ class SkillTreeTest {
             Set<Talent> learned = Set.of(BUFF_PAWS, EXTRA_CHONK, THICC_FUR, BITE);
 
             assertThat(tree.statBonus(learned)).isEqualTo(
-                    new StatBonus(new Attributes(1, 0, 0, 2, 0), new CombatBonus(0, 0, 0, 2, 0, 0, 0)));
+                    new StatBonus(new Attributes(1, 0, 0, 2, 0), new CombatBonus(0, 0, 0, 2, 2, 0, 0)));
             assertThat(tree.statBonus(Set.of())).isEqualTo(StatBonus.NONE);
         }
 

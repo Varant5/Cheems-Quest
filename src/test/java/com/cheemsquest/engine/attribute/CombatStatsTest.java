@@ -12,8 +12,8 @@ class CombatStatsTest {
     private static final CombatStats SNOW_DOGE = new CombatStats(42, 15, 10, 2, 3, 5, 10);
 
     @Test
-    void scalingBoostsHpAndAttacksOnly() {
-        assertThat(SNOW_DOGE.scaled(160)).isEqualTo(new CombatStats(67, 24, 16, 2, 3, 5, 10));
+    void scalingBoostsHpFullyAndAttacksByHalf() {
+        assertThat(SNOW_DOGE.scaled(160)).isEqualTo(new CombatStats(67, 20, 13, 2, 3, 5, 10));
         assertThat(SNOW_DOGE.scaled(100)).isEqualTo(SNOW_DOGE);
     }
 

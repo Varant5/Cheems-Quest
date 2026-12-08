@@ -22,7 +22,7 @@ public enum Talent {
     BACKSTAB("Backstab", "hurts stunned or poisoned", "1.0x damage, 1.7x on a stunned or poisoned enemy"),
     SMOKE_BORK("Smoke Bork", "may stun everyone", "0.3x damage to every enemy, 30% stun each"),
     BUFF_PAWS("Buff Paws", PassiveEffect.STRENGTH, 1),
-    THICC_FUR("Thicc Fur", PassiveEffect.DEFENSE, 2),
+    THICC_FUR("Thicc Fur", PassiveEffect.ALL_DEFENSE, 2),
     EXTRA_CHONK("Extra Chonk", PassiveEffect.VITALITY, 2),
     SUCH_WEALTH("Such Wealth", PassiveEffect.GOLD_PERCENT, 10),
     CRITICAL_BORK("Critical Bork", PassiveEffect.CRIT_PERCENT, 5),
