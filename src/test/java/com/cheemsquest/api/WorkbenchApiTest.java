@@ -72,7 +72,7 @@ class WorkbenchApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.location").value("Cheems' Doghouse"))
                 .andExpect(jsonPath("$.recipes[*].code").value(contains(
-                        "SPIKY_STICK", "FLUFFY_STICK", "SUCH_WOW_NECKLACE")))
+                        "SPIKY_STICK", "FLUFFY_STICK", "SUCH_WOW_NECKLACE", "MANA_CRYSTAL_AMULET")))
                 .andExpect(jsonPath("$.recipes[1].name").value("Fluffy Stick"))
                 .andExpect(jsonPath("$.recipes[1].slot").value("WEAPON"))
                 .andExpect(jsonPath("$.recipes[1].bonus.maxHp").value(10))
@@ -109,6 +109,20 @@ class WorkbenchApiTest {
         mvc.perform(get("/api/characters/{id}/inventory", id))
                 .andExpect(jsonPath("$.items[*].code").value(containsInAnyOrder("VERY_STICK", "SPIKY_STICK")))
                 .andExpect(jsonPath("$.items[?(@.code == 'VERY_STICK')].equipped").value(contains(true)));
+    }
+
+    @Test
+    void ancientPagesBecomeAManaCrystalAmulet() throws Exception {
+        give("ANCIENT_PAGE", 3);
+        give("BLUE_CRYSTAL", 1);
+        give("RED_CRYSTAL", 1);
+
+        craft("MANA_CRYSTAL_AMULET", 1)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.log").value(contains("Crafted Mana Crystal Amulet (EPIC)! Such craft.")));
+
+        mvc.perform(get("/api/characters/{id}/inventory", id))
+                .andExpect(jsonPath("$.items[*].code").value(containsInAnyOrder("VERY_STICK", "MANA_CRYSTAL_AMULET")));
     }
 
     @Test
