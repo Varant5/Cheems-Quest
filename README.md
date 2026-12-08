@@ -124,6 +124,7 @@ curl -s -X POST localhost:8080/api/characters/$ID/encounter/action \
 | POST | `/api/characters/{id}/shop/buy` | Buy items for gold |
 | GET | `/api/characters/{id}/workbench` | Recipes with owned ingredients and how many can be crafted |
 | POST | `/api/characters/{id}/workbench/craft` | Craft items from unequipped ingredients |
+| POST | `/api/characters/{id}/heal` | Pay the healer in the current location for missing HP (partial if gold runs out) |
 | GET | `/api/characters/{id}/quests` | Quest log |
 | POST | `/api/characters/{id}/quests/{code}/accept` | Accept a quest |
 | GET | `/api/dungeons` | Dungeons with their entrance and required level |

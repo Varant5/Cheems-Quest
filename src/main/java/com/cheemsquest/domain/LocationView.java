@@ -8,7 +8,8 @@ import java.util.Map;
 import java.util.Set;
 
 public record LocationView(String code, String name, String description, List<LocationExitView> exits,
-                           List<SceneFeatureView> features, boolean shop, boolean workbench) {
+                           List<SceneFeatureView> features, boolean shop, boolean workbench,
+                           Integer healPricePerHp) {
 
     static LocationView of(GameCharacter character, Set<String> completedQuestCodes) {
         Location location = character.getLocation();
@@ -33,6 +34,7 @@ public record LocationView(String code, String name, String description, List<Lo
                 .map(feature -> new SceneFeatureView(feature.getKey(), ScenePosition.from(feature.getValue())))
                 .toList();
         return new LocationView(location.getCode(), location.getName(), location.getDescription(), exits,
-                features, location.hasShop(), location.hasWorkbench());
+                features, location.hasShop(), location.hasWorkbench(),
+                location.healPricePerHp().orElse(null));
     }
 }

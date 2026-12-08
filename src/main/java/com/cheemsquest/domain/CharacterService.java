@@ -86,7 +86,7 @@ public class CharacterService {
         character.moveTo(destination);
 
         StringBuilder message = new StringBuilder("You enter " + destination.getName() + ".");
-        if (destination.isSafe() && character.getCurrentHp() < character.stats().maxHp()) {
+        if (destination.isRestSpot() && character.getCurrentHp() < character.stats().maxHp()) {
             character.restoreHp();
             message.append(" Much nap. HP fully restored.");
         }

@@ -56,6 +56,10 @@ public class Location {
     @Column(nullable = false)
     private boolean workbench;
 
+    @Getter(AccessLevel.NONE)
+    @Column(name = "heal_price_per_hp")
+    private Integer healPricePerHp;
+
     @ElementCollection
     @CollectionTable(name = "exit_gate", joinColumns = @JoinColumn(name = "location_code"))
     @MapKeyEnumerated(EnumType.STRING)
@@ -101,6 +105,14 @@ public class Location {
 
     public boolean hasWorkbench() {
         return workbench;
+    }
+
+    public Optional<Integer> healPricePerHp() {
+        return Optional.ofNullable(healPricePerHp);
+    }
+
+    public boolean isRestSpot() {
+        return isSafe() && healPricePerHp == null;
     }
 
     public boolean hasShop() {

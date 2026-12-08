@@ -834,7 +834,7 @@ function renderScene() {
     }
     state.sceneCode = location.code;
     $("#scene-exits").replaceChildren(
-        ...location.features.map((feature) => featureSpot(feature, blocked)),
+        ...location.features.map((feature) => featureSpot(feature, blocked)).filter(Boolean),
         ...location.exits.map((exit) => exitHotspot(exit, blocked)));
 }
 
@@ -846,6 +846,9 @@ function featureSpot(feature, blocked) {
         DUNGEON: {icon: "⛏", label: dungeon ? dungeon.name : "Mineshaft", title: "Climb down the mineshaft", open: focusEntrance}
     };
     const kind = kinds[feature.feature];
+    if (!kind) {
+        return null;
+    }
     const button = el("button", {
             type: "button",
             className: `feature feature-${feature.feature.toLowerCase()}`,

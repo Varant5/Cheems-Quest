@@ -49,7 +49,7 @@ class PersistenceTest {
 
     @Test
     void seedsTheWorld() {
-        assertThat(locations.count()).isEqualTo(12);
+        assertThat(locations.count()).isEqualTo(13);
         assertThat(enemies.count()).isEqualTo(14);
     }
 
@@ -96,6 +96,7 @@ class PersistenceTest {
             if (location.hasShop()) expected.add(SceneFeature.SHOP);
             if (location.hasWorkbench()) expected.add(SceneFeature.WORKBENCH);
             if (entrances.contains(location.getCode())) expected.add(SceneFeature.DUNGEON);
+            if (location.healPricePerHp().isPresent()) expected.add(SceneFeature.HEALER);
             assertThat(location.getFeatures().keySet())
                     .as("scene features of %s", location.getCode())
                     .isEqualTo(expected);
