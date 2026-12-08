@@ -21,18 +21,19 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 
 ## Features
 
-- **Turn-based combat** with five skills, physical and magic damage, dodging, critical hits, multi-enemy fights and status effects (poison, stun).
+- **Three classes**: Bonk Knight (strength), Such Wizard (intelligence) and Sneaky Doge (agility), each with its own scaling, skill tree and class-locked gear.
+- **Turn-based combat** with fifteen class skills, physical and magic damage, dodging, critical hits, area attacks, multi-enemy fights and status effects (poison, stun, drowsy).
 - **Tactical enemy AI**: weighted skill tables per enemy, adjusted to the fight. Enemies do not re-poison a poisoned Cheems and go for a finishing bite when HP runs low. Bosses switch to a new skill set when their HP drops below a threshold.
-- **World map** of eight locations in two regions, with random encounters (packs of up to three enemies from level 3, two before that, while bosses always fight alone), exits gated by level, quest or item, fog of war over unexplored places, and a safe home where Cheems naps to full HP.
-- **Seeded dungeons**: Bonk Mines are dug anew for every run from a shareable seed (same seed, same tunnels). Pick a path through layers of fights, elite packs, treasure and rest rooms down to a boss, with loot that is only yours if you get out alive.
+- **World map** of fourteen locations in three regions, with random encounters (packs of up to three enemies from level 3, two before that, while bosses always fight alone), exits gated by level, quest or key item, fog of war over unexplored places, a safe home where Cheems naps to full HP and a monk who heals for gold.
+- **Seeded dungeons**: Bonk Mines and the Forbidden Archive are generated anew for every run from a shareable seed (same seed, same tunnels). Pick a path through layers of fights, elite packs, treasure and rest rooms down to a boss, with loot that is only yours if you get out alive.
 - **Progression**: experience, levels, five attributes and a branching skill tree. Every level after the first gives
   two attribute points to spend on strength, agility, intelligence, vitality or luck, and a skill point for a new
   active skill or a passive bonus. Both can be reset in the doghouse for gold.
-- **Balance tested by simulation**: thousands of simulated fights per level check that every area is winnable but not free.
+- **Balance tested by simulation**: thousands of simulated fights per class and level check that every area is winnable but not free.
 - **Items and equipment** in four slots, with rarities from COMMON to LEGENDARY.
 - **Weighted loot tables** with a drop chance per enemy, plus gold drops.
 - **Gold economy**: sell loot, buy Cheemsburgers, Lucky Dice and Doge Coins in the doghouse shop.
-- **Crafting** at the doghouse workbench: turn sticks, fur, mine crystals and a boss pendant into better gear, up to a legendary necklace.
+- **Crafting** at the doghouse workbench: turn sticks, fur, crystals, ancient pages and boss trophies into better gear, up to a legendary necklace and a legendary grimoire.
 - **Quests** to defeat enemies, visit places, find items or clear a dungeon, with EXP or item rewards and follow-up quests that unlock in a chain.
 - **Accounts** with JWT authentication. Players can only touch their own characters.
 - **Browser client**: a single static page in plain HTML, CSS and JavaScript, served by Spring Boot itself.
@@ -70,8 +71,8 @@ TOKEN=eyJraWQiOi...
 # 2. Create a character
 curl -s -X POST localhost:8080/api/characters \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-  -d '{"name": "Cheems"}'
-# {"id":"6b2f1290-...","name":"Cheems","level":1,"hp":60,"maxHp":60,
+  -d '{"name": "Cheems", "characterClass": "WARRIOR"}'
+# {"id":"6b2f1290-...","name":"Cheems","characterClass":"WARRIOR","level":1,"hp":60,"maxHp":60,
 #  "stats":{"physicalAttack":12,"magicAttack":2,"physicalDefense":1,"magicDefense":0,"dodgePercent":3,"critPercent":10,
 #   "attributes":{"strength":5,"agility":3,"intelligence":1,"vitality":5,"luck":2},
 #   "mainAttribute":"STRENGTH","attributePoints":0},
@@ -102,8 +103,9 @@ curl -s -X POST localhost:8080/api/characters/$ID/encounter/action \
 |---|---|---|
 | POST | `/api/auth/register` | Create an account, returns a JWT |
 | POST | `/api/auth/login` | Exchange credentials for a JWT |
+| GET | `/api/classes` | Classes with their main attribute, starting attributes and stats |
 | GET | `/api/characters` | List my characters |
-| POST | `/api/characters` | Create a character |
+| POST | `/api/characters` | Create a character of a class (`WARRIOR`, `MAGE` or `ROGUE`, warrior by default) |
 | GET | `/api/characters/{id}` | Stats and current location |
 | GET | `/api/characters/{id}/map` | Explored locations on a grid, unexplored neighbours shown as ??? |
 | POST | `/api/characters/{id}/move` | Move `NORTH`, `SOUTH`, `EAST` or `WEST`, may start a fight |
@@ -119,7 +121,7 @@ curl -s -X POST localhost:8080/api/characters/$ID/encounter/action \
 | POST | `/api/characters/{id}/inventory/{itemId}/equip` | Equip an item |
 | POST | `/api/characters/{id}/inventory/{itemId}/unequip` | Unequip an item |
 | POST | `/api/characters/{id}/inventory/{itemId}/use` | Use a consumable (Cheemsburger, Doge Coin) |
-| POST | `/api/characters/{id}/inventory/sell` | Sell unequipped copies of an item for gold |
+| POST | `/api/characters/{id}/inventory/sell` | Sell unequipped copies of an item for gold (key items cannot be sold) |
 | GET | `/api/characters/{id}/shop` | Offers of the shop in the current location |
 | POST | `/api/characters/{id}/shop/buy` | Buy items for gold |
 | GET | `/api/characters/{id}/workbench` | Recipes with owned ingredients and how many can be crafted |
@@ -166,17 +168,23 @@ The layers are enforced by [ArchUnit tests](src/test/java/com/cheemsquest/Archit
   [terminal client](src/main/java/com/cheemsquest/console/ConsoleGame.java).
 - **Strategy pattern for skills.** Player and enemy skills implement one `Skill` interface, from a reliable
   `Bonk` to `StunningRespect`, which trades damage for a stun, and `Stonks`, which pays gold for the finishing blow.
+  Magic enemies reuse the wizard's spells. Area skills go through `DamageFormula.sweep`, which scales the target's
+  defense by the same multiplier as the attack, so a 0.6x spin deals 60% of a normal hit instead of being eaten by flat
+  armor. A skill can name a status that blocks it, which is how Mana Nap refuses to run twice in a row.
 - **Skill tree as a graph.** `SkillTree` is an undirected graph rooted at Bonk. A talent can be learned next to
   any learned one, so loops give several paths to the strongest skills, and the builder rejects talents that cannot
   be reached. Only learned talents are stored: free points are derived from the level, and passives feed into stats
   and rewards.
 - **Attributes are a pure function away from combat.** A character stores only the points it spent and the Doge Coins
   it ate. `ScalingProfile` turns attributes plus gear and talent bonuses into `CombatStats`, the only numbers the
-  battle engine sees, so character classes will just be different profiles. Free points, like skill points,
+  battle engine sees, and each class is just a different profile. Free points, like skill points,
   are derived from the level.
 - **Balance as a test.** `BalanceSimulationTest` loads the real enemies and items from the Flyway seeds, builds a typical
-  Cheems for each level and plays 30 000 seeded fights in half a second. Every scenario has a target win-rate band,
-  so a seed change that makes Buff Doge trivial or a basement pack deadly fails the build.
+  character of every class for each level (attribute pattern, talent path, gear per stage, tactics) and plays about
+  200 000 seeded fights in a few seconds. Every scenario has a target win-rate band per class, so a seed change that
+  makes Buff Doge trivial or a library pack deadly fails the build. The simulation found real design bugs: area skills
+  that lost to single-target ones because flat defense ate their low multipliers, a heal that let the wizard loop
+  forever against bosses, and a rogue with no answer to a pack of three spellcasters.
 - **State pattern for battles.** A sealed `BattleState` hierarchy (`PlayerTurn`, `EnemyTurn`, `Victory`, `Defeat`)
   rejects illegal moves such as acting after the fight is over.
 - **Stateless encounters.** The battle is rebuilt from the database on every request and saved with optimistic
@@ -223,19 +231,45 @@ sequenceDiagram
   {Bonk Mines}                                                     Cheems' Doghouse ---- Karen's Basement
 ```
 
-Gated exits only open when Cheems reaches a level, finishes a quest or carries an item. {Bonk Mines} is the dungeon entered from Echo Cave.
-The way back is always open.
+North of Buff Doge Tower, through the magic mirror, lies the library region:
+
+```text
+                                                                                Forbidden Section  ..  {Forbidden Archive}
+                                                                                        |
+                                                                                 [Very Overdue]
+                                                                                        |
+   Mossy Glade --[Library Card]-- Wowbrary Hall ---- Endless Stacks --[lvl 7]-- Much Reading Room
+        |                                                                               |
+[lvl 6, Leg Day]                                                                  Monk's Nook
+        |
+ Buff Doge Tower
+```
+
+Gated exits only open when Cheems reaches a level, finishes a quest or carries an item. {Bonk Mines} and
+{Forbidden Archive} are dungeons entered from Echo Cave and the Forbidden Section. The way back is always open.
+
+The Library Card is a **key item**: it cannot be sold, so a gate opened by a one-time quest reward stays open.
+In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for free: the monk pours tea for
+2 gold per missing HP and heals only as much as Cheems can pay for.
 
 | Enemy | HP | Fights with | Found in | Drops |
 |---|---|---|---|---|
 | Neighbor's Lil Doge | 20 | bites and bonks | Wow Forest, Karen's Basement, Much Swamp | Very Stick, Spiky Collar |
-| Wild Karen Doge | 35 | bonks, the occasional bite | Karen's Basement, Wow Forest | Karen's Wig, Spiky Collar |
-| Soggy Shibe | 32 | magic Toxic Drool that poisons | Much Swamp, Bonk Pass | Soggy Raincoat, Spiky Collar |
+| Wild Karen Doge | 35 | bonks, the occasional bite | Karen's Basement, Wow Forest | Karen's Wig, Sneaky Dagger, Spiky Collar |
+| Soggy Shibe | 32 | magic Toxic Drool that poisons | Much Swamp, Bonk Pass | Soggy Raincoat, Star Wand, Doge Fur |
 | Buff Doge | 115 | heavy bonks | Buff Doge Tower | Buff Harness, Stonks Helmet, Legendary Bonk |
-| Mountain Goat Doge | 60 | stunning headbutts, thick hide | Bonk Pass, Echo Cave, Bonk Mines | Headlamp Hat, Spiky Collar |
-| Cave Bat Shibe | 45 | magic drool, dodges 15% of hits | Echo Cave, Bonk Mines | Bat Fang Necklace, Headlamp Hat |
-| Abominable Snow Doge (boss) | 150 | magic Frost Breath once below half HP | Bonk Peak | Yeti Fur Coat, Frost Bone |
-| Gold Digger Doge (boss) | 170 | bonks and spins | bottom of Bonk Mines | 70 to 110 gold |
+| Mountain Goat Doge | 60 | stunning headbutts, thick hide | Bonk Pass, Echo Cave, Bonk Mines | Headlamp Hat, Comfy Wizard Robe, Spiky Collar |
+| Cave Bat Shibe | 45 | magic drool, dodges 15% of hits | Echo Cave, Bonk Mines | Bat Fang Necklace, Shadow Cloak, Headlamp Hat |
+| Abominable Snow Doge (boss) | 150 | magic Frost Breath once below half HP | Bonk Peak | Yeti Fur Coat, Galaxy Staff, Frost Bone |
+| Gold Digger Doge (boss) | 170 | bonks and spins | bottom of Bonk Mines | Venom Fang, Golden Pendant, 70 to 110 gold |
+| Mushroom Shibe | 80 | poisonous spores, bonks | Mossy Glade | crystals, Doge Fur |
+| Pixie Doge | 55 | Bork Bolt, Brain Freeze, dodges 20% | Mossy Glade | crystals, Doge Fur |
+| Haunted Book Doge | 70 | Bork Bolt, bites | library, Forbidden Archive | Ancient Page, Bookmark Shiv, Reading Glasses |
+| Shushing Librarian | 95 | bonks, freezing "shhh" | library, Forbidden Archive | Ancient Page, Reading Glasses, Starry Robe |
+| Apprentice Corgi Mage | 65 | Bork Bolt, Such Fireball | library, Forbidden Archive | Ancient Page, Wizard Hat, Owl Feather Quill |
+| Arcane Gargoyle | 140 | heavy bonks, stone skin but weak to magic | Much Reading Room, Forbidden Section | Encyclopedia Bonk, Mana Crystal Amulet |
+| Head Librarian (boss) | 295 | bonks, then bites, headbutts and spells once below half HP | Much Reading Room | class weapons, Starry Robe |
+| Lich Doge (boss) | 300 | bonks and drool, then bites and fireballs below 40% HP | bottom of Forbidden Archive | Lich Phylactery (50%) |
 
 | Quest | Objective | Requires | Reward |
 |---|---|---|---|
@@ -245,6 +279,10 @@ The way back is always open.
 | Manager Material | Find 2 Karen's Wigs | - | 80 EXP, Spiky Collar |
 | The Abominable Snow Doge | Defeat the boss on Bonk Peak | Never Skip Leg Day | 300 EXP, Snow Crown |
 | Much Deep, Very Dig | Clear Bonk Mines | Never Skip Leg Day | 200 EXP, Lucky Dice |
+| Much Paperwork | Defeat 4 Pixie Doges | Never Skip Leg Day | 120 EXP, Library Card |
+| Much Lost Pages | Find 5 Ancient Pages | Much Paperwork | 200 EXP, Reading Glasses |
+| Very Overdue | Defeat the Head Librarian | Much Lost Pages | 400 EXP, Mana Crystal Amulet |
+| Much Forbidden, Very Knowledge | Clear the Forbidden Archive | Very Overdue | 400 EXP, Doge Coin |
 
 ## Dungeons
 
@@ -260,6 +298,10 @@ Only the next layer and the boss are visible. Everything else stays dark until C
 | 💰 Treasure | Gold and an item, rolled from the room's own seed |
 | 🔥 Rest | Heals 30% of max HP. The only place to leave the mines safely |
 | 👑 Boss | Gold Digger Doge. Beating him clears the mines: 150 EXP and a Golden Pickaxe |
+
+Below the Forbidden Section, the **Forbidden Archive** (level 8+) follows the same rules with seven layers of haunted
+books, librarians and corgi mages. Its treasure rooms hold Ancient Pages and wizard gear, and the Lich Doge at the
+bottom guards the oldest book of all. Clearing it pays 300 EXP and a Mana Crystal Amulet.
 
 Gold and items found inside go into a **bag**. EXP counts at once, but the bag pays out only when Cheems beats
 the boss or walks out from a rest room. Fainting, or fleeing from anywhere else, leaves the bag in the tunnels.
@@ -288,75 +330,88 @@ in Cheems' paw is safe. Crafted items count for item quests just like found ones
 | Spiky Stick (RARE weapon) | Very Stick + Spiky Collar | +4 ATK, +1 DEF |
 | Fluffy Stick (RARE weapon) | 3× Doge Fur + Very Stick | +10 HP, +3 ATK |
 | Such Wow Necklace (LEGENDARY neck) | Red + Blue + Green Crystal + Golden Pendant | +20 HP, +5 ATK, +3 DEF |
+| Mana Crystal Amulet (EPIC neck) | 3× Ancient Page + Blue + Red Crystal | +5 HP, +2 MATK, +3 MDEF |
+| Much Wow Grimoire (LEGENDARY wizard weapon) | Galaxy Staff + Lich Phylactery + 5× Ancient Page | +10 MATK, +2 MDEF, +3 INT |
 
 Materials cannot be worn or used, only crafted with or sold. Doge Fur drops from Lil Doges and Soggy Shibes.
-Crystals come from the Bonk Mines: treasure rooms and a 25% chance after every enemy beaten underground.
-The Golden Pendant is in the Gold Digger Doge's hoard (50%). Materials found in the mines go into the bag like
-any other loot.
+Crystals come from the Bonk Mines (treasure rooms and a 25% chance after every enemy beaten underground) and from
+the creatures of Mossy Glade. Ancient Pages are torn out of the library's enemies and the Forbidden Archive.
+The Golden Pendant is in the Gold Digger Doge's hoard (50%) and the Lich Phylactery in the Lich Doge's (50%).
+Materials found in a dungeon go into the bag like any other loot. The Grimoire's path runs through the whole game:
+a Galaxy Staff from Bonk Peak, pages from the library and the Lich at the bottom of the archive.
+
+## Classes
+
+The class is picked when creating a character and stays for good. Weapons and wizard robes are class-locked,
+armor and necklaces fit everyone, and a legendary weapon shows up on the avatar.
+
+| Class | Main attribute | Starts with (STR/AGI/INT/VIT/LUCK) | Plays like | Starter weapon |
+|---|---|---|---|---|
+| Bonk Knight | Strength | 5 / 3 / 1 / 5 / 2 | Most HP and armor. Thicc Fur also shields against spells, Bonking Spin clears packs | Very Stick |
+| Such Wizard | Intelligence | 1 / 2 / 5 / 5 / 3 | Magic that ignores armor and strong magic defense, fragile against claws. Mana Nap heals a quarter of max HP, then leaves the wizard drowsy for a turn | Apprentice Wand |
+| Sneaky Doge | Agility | 2 / 4 / 1 / 5 / 4 | Agility adds attack and dodges. Crits, poison and Backstab combos, Smoke Bork stuns a crowd | Rusty Dagger |
 
 ## Attributes
 
-Cheems starts with 5 strength, 3 agility, 1 intelligence, 5 vitality and 2 luck, and gets two free points per level
-after the first. Gear and talents can add attributes too. Every combat number comes from them:
+Every character gets two free points per level after the first. Gear and talents can add attributes too.
+Every combat number comes from them:
 
 | Attribute | Gives |
 |---|---|
-| Strength (main) | +2 physical attack each, +1 physical defense per 3 |
-| Agility | +1% chance to dodge a hit each, up to 30% |
+| Strength | +2 physical attack each (+1 for the Sneaky Doge), +1 physical defense per 3 |
+| Agility | +1% chance to dodge a hit each, up to 30%. The Sneaky Doge also gets +2 physical attack each |
 | Intelligence | +2 magic attack each, +1 magic defense per 3 |
-| Vitality | +6 max HP each, on top of a base 30 |
+| Vitality | +6 max HP each, on top of a base 30 (Such Wizard 32, Sneaky Doge 28) |
 | Luck | +1% crit chance each (base 8%, up to 50%), +1% gold and loot chance per 2 |
 
 Physical skills such as Bonk and Bite hit physical attack against physical defense, while magic ones such as
-Toxic Drool and Frost Breath use the magic pair, so a thick coat does little against a frosty breath. A Doge Coin
-from the shop adds a permanent point to the main attribute. Untraining in the doghouse costs 20 gold per point
-and keeps the Doge Coins.
+Bork Bolt and Frost Breath use the magic pair, so a thick coat does little against a frosty breath. Defense is
+subtracted from every hit, and area skills scale it down with their multiplier. A Doge Coin from the shop adds a
+permanent point to the main attribute. Untraining in the doghouse costs 20 gold per point and keeps the Doge Coins.
 
-Enemy stats are tuned with the balance simulation. A typical build (strength and vitality in turns, the talents on
-the left of the tree, gear found along the way) wins:
+Enemy stats are tuned with the balance simulation. A typical build of each class (main attribute and vitality in
+turns, a fixed talent path, gear found along the way) wins:
 
-| Fight | Level | Win rate |
-|---|---|---|
-| Wild Karen Doge | 1 | 100% |
-| Karen + Lil Doge | 1 | 85% |
-| Buff Doge | 3 | 56% |
-| 2 Mountain Goat Doges | 4 | 57% |
-| Gold Digger Doge | 5 | 75% |
-| Abominable Snow Doge | 5 | 51% |
+| Fight | Level | Bonk Knight | Such Wizard | Sneaky Doge |
+|---|---|---|---|---|
+| Karen + Lil Doge | 1 | 83% | 76% | 81% |
+| Buff Doge | 3 | 55% | 69% | 71% |
+| 2 Mountain Goat Doges | 4 | 67% | 55% | 49% |
+| Gold Digger Doge | 5 | 75% | 51% | 60% |
+| Abominable Snow Doge | 5 | 52% | 41% | 49% |
+| Head Librarian | 8 | 55% | 48% | 72% |
+| 3 Haunted Books, archive layer 1 | 8 | 64% | 96% | 40% |
+| Lich Doge | 9 | 64% | 67% | 85% |
 
-## Skill tree
+## Skill trees
 
-Cheems starts with Bonk and earns one skill point per level. A talent can be learned when it is linked to one
-that is already learned, so the bottom skills can be reached from two sides. A long nap in the doghouse
-resets the tree for 25 gold per spent point.
+Each class starts with its root skill and earns one skill point per level. A talent can be learned when it is linked
+to one that is already learned, so the bottom skills can be reached from two sides. A long nap in the doghouse resets
+the tree for 25 gold per spent point. All three trees share one shape:
 
 ```text
-                          [Bonk]
-              /             |             \
-       [Buff Paws]    [Extra Chonk]    [Such Wealth]
+                          [Root]
+              /             |                      [Left 1]     [Extra Chonk]    [Such Wealth]
             |               |                |
-         [Bite]        [Thicc Fur]       [Stonks]
-            |            /     \             |
-    [Critical Bork]     /       \       [Big Brain]
-             \         /         \        /
-          [Bonking Spin]     [Stunning Respect]
+         [Left 2]       [Middle 2]       [Right 2]
+            |            /                  |
+    [Critical Bork]     /              [Big Brain]
+                      /                 /
+           [Bottom left]       [Bottom right]
 ```
 
-| Talent | Type | Effect |
-|---|---|---|
-| Bonk | skill | Reliable hit. Known from the start |
-| Bite | skill | 1.6x damage, 30% miss |
-| Bonking Spin | skill | 0.6x damage to every enemy |
-| Stunning Respect | skill | 0.5x damage, 60% chance to stun for a turn |
-| Stonks | skill | 0.8x damage, +10 gold when it lands the finishing blow |
-| Buff Paws | passive | +1 strength |
-| Thicc Fur | passive | +2 physical defense |
-| Extra Chonk | passive | +2 vitality |
-| Such Wealth | passive | +10% gold from fights |
-| Critical Bork | passive | +5% crit chance |
-| Big Brain | passive | +5% EXP |
+| Spot | Bonk Knight | Such Wizard | Sneaky Doge |
+|---|---|---|---|
+| Root | Bonk: 1.0x | Bork Bolt: 1.0x magic | Sneaky Nibble: 1.0x, +15% crit |
+| Left 1 | Buff Paws: +1 STR | Galaxy Brain: +1 INT | Quick Paws: +1 AGI |
+| Left 2 | Bite: 1.6x, 30% miss | Such Fireball: 1.5x magic, 25% miss | Double Nibble: two 0.65x bites |
+| Middle 2 | Thicc Fur: +2 DEF, +2 MDEF | Comfy Robe: +2 MDEF | Poison Paw: 0.5x, poison for 3 turns |
+| Right 2 | Stonks: 0.8x, +10 gold on a kill | Mana Nap: heals 25% of max HP, drowsy next turn | Lucky Tail: +3 LUCK |
+| Bottom left | Bonking Spin: 0.6x to every enemy | Much Zap Storm: 0.6x magic to every enemy | Smoke Bork: 0.5x to every enemy, 30% stun each |
+| Bottom right | Stunning Respect: 0.5x, 60% stun | Brain Freeze: 0.6x magic, 50% stun | Backstab: 1.0x, 1.7x on a stunned or poisoned enemy |
 
-Every damaging skill can crit, using the crit chance from luck and talents.
+Shared passives: Extra Chonk +2 VIT, Such Wealth +10% gold from fights, Critical Bork +5% crit chance,
+Big Brain +5% EXP. Every damaging skill can crit, using the crit chance from luck and talents.
 
 ## Tech stack
 
