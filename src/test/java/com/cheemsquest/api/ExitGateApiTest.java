@@ -132,6 +132,22 @@ class ExitGateApiTest {
                 .andExpect(jsonPath("$.detail").value("Such gate. To enter Bonk Peak you need level 5."));
     }
 
+    @Test
+    void mossyGladeNeedsLevelSixAndLegDay() throws Exception {
+        TestPlayers.teleport(context, id, "BUFF_DOGE_TOWER");
+
+        move("NORTH")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value(
+                        "Such gate. To enter Much Mossy Glade you need level 6, quest Never Skip Leg Day."));
+
+        TestPlayers.gainExperience(context, id, 750);
+        TestPlayers.completeQuest(context, id, "LEG_DAY");
+        move("NORTH")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.location.code").value("MOSSY_GLADE"));
+    }
+
     private void walkToTheSwamp() throws Exception {
         move("NORTH").andExpect(status().isOk());
         move("WEST").andExpect(status().isOk());

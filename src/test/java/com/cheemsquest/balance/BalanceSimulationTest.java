@@ -94,7 +94,11 @@ class BalanceSimulationTest {
                         0.6, 0.95),
                 new Scenario("Mines elite: Cave Bat +60%", 4, Stage.TOWER, List.of("CAVE_BAT_SHIBE"), 160, 0.7, 0.97),
                 new Scenario("Mines boss: Gold Digger", 5, Stage.MOUNTAIN, List.of("GOLD_DIGGER_DOGE"), 0.5, 0.85),
-                new Scenario("Peak boss: Snow Doge", 5, Stage.MOUNTAIN, List.of("SNOW_DOGE"), 0.4, 0.75));
+                new Scenario("Peak boss: Snow Doge", 5, Stage.MOUNTAIN, List.of("SNOW_DOGE"), 0.4, 0.75),
+                new Scenario("Glade: Mushroom Shibe", 6, Stage.MOUNTAIN, List.of("MUSHROOM_SHIBE"), 0.95, 1.0),
+                new Scenario("Glade: Pixie Doge", 6, Stage.MOUNTAIN, List.of("PIXIE_DOGE"), 0.95, 1.0),
+                new Scenario("Glade: Mushroom + Pixie", 6, Stage.MOUNTAIN,
+                        List.of("MUSHROOM_SHIBE", "PIXIE_DOGE"), 0.55, 0.95));
     }
 
     static List<Build> builds() {
