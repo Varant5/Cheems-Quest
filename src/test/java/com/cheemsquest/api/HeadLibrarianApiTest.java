@@ -68,7 +68,7 @@ class HeadLibrarianApiTest {
 
     @Test
     void closesTheLibraryBelowHalfHp() throws Exception {
-        setBossHp(146);
+        setBossHp(150);
 
         bonk().andExpect(jsonPath("$.log", hasItem(CLOSED)))
                 .andExpect(jsonPath("$.encounter.enemies[0].phase").value(2));

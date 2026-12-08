@@ -71,7 +71,7 @@ class MageSkillTest {
                 FixedRandom.of(NEUTRAL_ROLL, NEUTRAL_ROLL));
 
         assertThat(result.hits()).extracting(Hit::target).containsExactly(first, second);
-        assertThat(result.hits()).extracting(Hit::damage).containsExactly(4, 4);
+        assertThat(result.hits()).extracting(Hit::damage).containsExactly(5, 5);
     }
 
     @Test

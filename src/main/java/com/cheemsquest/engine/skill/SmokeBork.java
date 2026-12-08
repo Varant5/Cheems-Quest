@@ -40,7 +40,7 @@ public class SmokeBork implements Skill {
         List<Hit> hits = targets.stream()
                 .filter(Combatant::isAlive)
                 .map(target -> {
-                    Hit hit = DamageFormula.strike(user, target, MULTIPLIER, damageType(), lucky, rng);
+                    Hit hit = DamageFormula.sweep(user, target, MULTIPLIER, damageType(), lucky, rng);
                     if (!hit.outcome().dealsDamage() || !target.isAlive() || rng.nextDouble() >= STUN_CHANCE) {
                         return hit;
                     }

@@ -37,7 +37,7 @@ public class MuchZapStorm implements Skill {
         boolean lucky = user.consumeLuck();
         List<Hit> hits = targets.stream()
                 .filter(Combatant::isAlive)
-                .map(target -> DamageFormula.strike(user, target, MULTIPLIER, damageType(), lucky, rng))
+                .map(target -> DamageFormula.sweep(user, target, MULTIPLIER, damageType(), lucky, rng))
                 .toList();
         return new SkillResult(this, user, hits);
     }

@@ -156,9 +156,9 @@ class SkillTest {
 
             assertThat(result.hits()).extracting(Hit::target, Hit::damage)
                     .containsExactly(
-                            org.assertj.core.groups.Tuple.tuple(armored, 8),
+                            org.assertj.core.groups.Tuple.tuple(armored, 10),
                             org.assertj.core.groups.Tuple.tuple(naked, 12));
-            assertThat(result.totalDamage()).isEqualTo(20);
+            assertThat(result.totalDamage()).isEqualTo(22);
         }
 
         @Test
@@ -171,7 +171,7 @@ class SkillTest {
 
             assertThat(result.hits()).extracting(Hit::damage, Hit::outcome)
                     .containsExactly(
-                            org.assertj.core.groups.Tuple.tuple(14, HitOutcome.CRITICAL),
+                            org.assertj.core.groups.Tuple.tuple(16, HitOutcome.CRITICAL),
                             org.assertj.core.groups.Tuple.tuple(18, HitOutcome.CRITICAL));
             assertThat(cheems.isLucky()).isFalse();
         }

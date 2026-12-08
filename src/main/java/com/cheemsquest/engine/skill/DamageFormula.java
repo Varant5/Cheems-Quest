@@ -27,6 +27,16 @@ final class DamageFormula {
 
     static Hit strike(Combatant user, Combatant target, double multiplier, DamageType type, boolean lucky,
                       int critBonusPercent, RandomGenerator rng) {
+        return strike(user, target, multiplier, type, lucky, critBonusPercent, 1.0, rng);
+    }
+
+    static Hit sweep(Combatant user, Combatant target, double multiplier, DamageType type, boolean lucky,
+                     RandomGenerator rng) {
+        return strike(user, target, multiplier, type, lucky, 0, multiplier, rng);
+    }
+
+    private static Hit strike(Combatant user, Combatant target, double multiplier, DamageType type, boolean lucky,
+                              int critBonusPercent, double defenseFactor, RandomGenerator rng) {
         CombatStats attacker = user.getStats();
         CombatStats defender = target.getStats();
         if (!lucky && rolls(defender.dodgePercent(), rng)) {
@@ -34,7 +44,8 @@ final class DamageFormula {
         }
         boolean crit = lucky || rolls(Math.min(100, attacker.critPercent() + critBonusPercent), rng);
         double finalMultiplier = crit ? multiplier * CRIT_MULTIPLIER : multiplier;
-        int damage = compute(attacker.attack(type), finalMultiplier, defender.defense(type), rng);
+        int defense = (int) Math.round(defender.defense(type) * defenseFactor);
+        int damage = compute(attacker.attack(type), finalMultiplier, defense, rng);
         return new Hit(target, target.takeDamage(damage), crit ? HitOutcome.CRITICAL : HitOutcome.HIT);
     }
 

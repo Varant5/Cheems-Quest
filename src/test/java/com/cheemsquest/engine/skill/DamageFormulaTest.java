@@ -34,6 +34,18 @@ class DamageFormulaTest {
     }
 
     @Test
+    void sweepScalesDefenseWithTheMultiplier() {
+        Combatant warrior = combatant(25, 0, 0, 0, 0, 0);
+        Combatant book = combatant(0, 0, 10, 0, 0, 0);
+
+        Hit single = DamageFormula.strike(warrior, book, 0.6, DamageType.PHYSICAL, false, FixedRandom.of(NEUTRAL_ROLL));
+        Hit sweep = DamageFormula.sweep(warrior, book, 0.6, DamageType.PHYSICAL, false, FixedRandom.of(NEUTRAL_ROLL));
+
+        assertThat(single.damage()).isEqualTo(5);
+        assertThat(sweep.damage()).isEqualTo(9);
+    }
+
+    @Test
     void dodgeRollBelowTheChanceMisses() {
         Combatant target = combatant(0, 0, 0, 0, 20, 0);
 

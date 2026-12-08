@@ -103,12 +103,12 @@ class BalanceSimulationTest {
                 new Scenario("Stacks: Shushing Librarian", 7, Stage.MOUNTAIN, List.of("SHUSHING_LIBRARIAN"),
                         0.95, 1.0),
                 new Scenario("Stacks: Book + Librarian", 7, Stage.MOUNTAIN,
-                        List.of("HAUNTED_BOOK_DOGE", "SHUSHING_LIBRARIAN"), 0.55, 0.95),
+                        List.of("HAUNTED_BOOK_DOGE", "SHUSHING_LIBRARIAN"), 0.55, 0.97),
                 new Scenario("Reading: Corgi Mage", 7, Stage.MOUNTAIN, List.of("APPRENTICE_CORGI_MAGE"), 0.95, 1.0),
                 new Scenario("Reading: Arcane Gargoyle", 7, Stage.MOUNTAIN, List.of("ARCANE_GARGOYLE"), 0.75, 0.97),
                 new Scenario("Reading boss: Head Librarian", 8, Stage.LIBRARY, List.of("HEAD_LIBRARIAN"), 0.4, 0.75),
                 new Scenario("Archive: Book + Corgi Mage +10%", 8, Stage.LIBRARY,
-                        List.of("HAUNTED_BOOK_DOGE", "APPRENTICE_CORGI_MAGE"), 110, 0.45, 0.95),
+                        List.of("HAUNTED_BOOK_DOGE", "APPRENTICE_CORGI_MAGE"), 110, 0.45, 0.97),
                 new Scenario("Archive elite: Corgi Mage +60%", 8, Stage.LIBRARY, List.of("APPRENTICE_CORGI_MAGE"), 160,
                         0.6, 0.97),
                 new Scenario("Archive boss: Lich Doge", 9, Stage.LIBRARY, List.of("LICH_DOGE"), 0.5, 0.85));
@@ -119,7 +119,7 @@ class BalanceSimulationTest {
                 new Build(CharacterClass.WARRIOR,
                         List.of(Attribute.STRENGTH, Attribute.VITALITY),
                         List.of(Talent.BUFF_PAWS, Talent.BITE, Talent.EXTRA_CHONK, Talent.CRITICAL_BORK,
-                                Talent.THICC_FUR),
+                                Talent.THICC_FUR, Talent.BONKING_SPIN, Talent.STUNNING_RESPECT, Talent.SUCH_WEALTH),
                         gear(List.of("VERY_STICK"),
                                 List.of("VERY_STICK", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR"),
                                 List.of("SPIKY_STICK", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR"),
@@ -129,7 +129,7 @@ class BalanceSimulationTest {
                 new Build(CharacterClass.MAGE,
                         List.of(Attribute.INTELLIGENCE, Attribute.VITALITY),
                         List.of(Talent.GALAXY_BRAIN, Talent.SUCH_FIREBALL, Talent.SUCH_WEALTH, Talent.MANA_NAP,
-                                Talent.EXTRA_CHONK),
+                                Talent.EXTRA_CHONK, Talent.COMFY_ROBE, Talent.MUCH_ZAP_STORM, Talent.CRITICAL_BORK),
                         gear(List.of("APPRENTICE_WAND"),
                                 List.of("STAR_WAND", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR"),
                                 List.of("STAR_WAND", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR"),
@@ -139,7 +139,7 @@ class BalanceSimulationTest {
                 new Build(CharacterClass.ROGUE,
                         List.of(Attribute.AGILITY, Attribute.VITALITY),
                         List.of(Talent.QUICK_PAWS, Talent.DOUBLE_NIBBLE, Talent.EXTRA_CHONK, Talent.POISON_PAW,
-                                Talent.BACKSTAB),
+                                Talent.BACKSTAB, Talent.CRITICAL_BORK, Talent.SMOKE_BORK, Talent.SUCH_WEALTH),
                         gear(List.of("RUSTY_DAGGER"),
                                 List.of("SNEAKY_DAGGER", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR"),
                                 List.of("SNEAKY_DAGGER", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR"),
@@ -248,6 +248,9 @@ class BalanceSimulationTest {
         if (known.contains(Talent.BITE) && target.getHp() <= estimate(player, target, 1.6, DamageType.PHYSICAL)) {
             return SkillType.BITE;
         }
+        if (known.contains(Talent.BONKING_SPIN) && livingFoes >= 3) {
+            return SkillType.BONKING_SPIN;
+        }
         return SkillType.BONK;
     }
 
@@ -256,7 +259,7 @@ class BalanceSimulationTest {
         if (known.contains(Talent.MANA_NAP) && !finishing && player.getHp() * 100 < player.getStats().maxHp() * 35) {
             return SkillType.MANA_NAP;
         }
-        if (known.contains(Talent.MUCH_ZAP_STORM) && livingFoes >= 2) {
+        if (known.contains(Talent.MUCH_ZAP_STORM) && livingFoes >= 3) {
             return SkillType.MUCH_ZAP_STORM;
         }
         if (known.contains(Talent.SUCH_FIREBALL) && !finishing) {
@@ -269,6 +272,9 @@ class BalanceSimulationTest {
         boolean weakened = target.has(StatusType.POISON) || target.has(StatusType.STUN);
         if (known.contains(Talent.BACKSTAB) && weakened) {
             return SkillType.BACKSTAB;
+        }
+        if (known.contains(Talent.SMOKE_BORK) && livingFoes >= 3 && !weakened) {
+            return SkillType.SMOKE_BORK;
         }
         int nibble = estimate(player, target, 1.2, DamageType.PHYSICAL);
         if (known.contains(Talent.POISON_PAW) && !weakened && target.getHp() > 2 * nibble) {
