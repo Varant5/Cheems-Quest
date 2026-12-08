@@ -44,7 +44,7 @@ class BalanceSimulationTest {
     private static final int MAX_ROUNDS = 100;
 
     enum Stage {
-        STARTER, BASEMENT, TOWER, MOUNTAIN
+        STARTER, BASEMENT, TOWER, MOUNTAIN, LIBRARY
     }
 
     @FunctionalInterface
@@ -105,7 +105,8 @@ class BalanceSimulationTest {
                 new Scenario("Stacks: Book + Librarian", 7, Stage.MOUNTAIN,
                         List.of("HAUNTED_BOOK_DOGE", "SHUSHING_LIBRARIAN"), 0.55, 0.95),
                 new Scenario("Reading: Corgi Mage", 7, Stage.MOUNTAIN, List.of("APPRENTICE_CORGI_MAGE"), 0.95, 1.0),
-                new Scenario("Reading: Arcane Gargoyle", 7, Stage.MOUNTAIN, List.of("ARCANE_GARGOYLE"), 0.75, 0.97));
+                new Scenario("Reading: Arcane Gargoyle", 7, Stage.MOUNTAIN, List.of("ARCANE_GARGOYLE"), 0.75, 0.97),
+                new Scenario("Reading boss: Head Librarian", 8, Stage.LIBRARY, List.of("HEAD_LIBRARIAN"), 0.4, 0.75));
     }
 
     static List<Build> builds() {
@@ -117,7 +118,8 @@ class BalanceSimulationTest {
                         gear(List.of("VERY_STICK"),
                                 List.of("VERY_STICK", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR"),
                                 List.of("SPIKY_STICK", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR"),
-                                List.of("SPIKY_STICK", "STONKS_HELMET", "BUFF_HARNESS", "BAT_FANG_NECKLACE")),
+                                List.of("SPIKY_STICK", "STONKS_HELMET", "BUFF_HARNESS", "BAT_FANG_NECKLACE"),
+                                List.of("ENCYCLOPEDIA_BONK", "STONKS_HELMET", "BUFF_HARNESS", "MANA_CRYSTAL_AMULET")),
                         BalanceSimulationTest::warriorTactics),
                 new Build(CharacterClass.MAGE,
                         List.of(Attribute.INTELLIGENCE, Attribute.VITALITY),
@@ -126,7 +128,8 @@ class BalanceSimulationTest {
                         gear(List.of("APPRENTICE_WAND"),
                                 List.of("STAR_WAND", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR"),
                                 List.of("STAR_WAND", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR"),
-                                List.of("STAR_WAND", "STONKS_HELMET", "COMFY_WIZARD_ROBE", "SPIKY_COLLAR")),
+                                List.of("STAR_WAND", "STONKS_HELMET", "COMFY_WIZARD_ROBE", "SPIKY_COLLAR"),
+                                List.of("OWL_FEATHER_QUILL", "WIZARD_HAT", "STARRY_ROBE", "MANA_CRYSTAL_AMULET")),
                         BalanceSimulationTest::mageTactics),
                 new Build(CharacterClass.ROGUE,
                         List.of(Attribute.AGILITY, Attribute.VITALITY),
@@ -135,7 +138,8 @@ class BalanceSimulationTest {
                         gear(List.of("RUSTY_DAGGER"),
                                 List.of("SNEAKY_DAGGER", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR"),
                                 List.of("SNEAKY_DAGGER", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR"),
-                                List.of("SNEAKY_DAGGER", "STONKS_HELMET", "SHADOW_CLOAK", "BAT_FANG_NECKLACE")),
+                                List.of("SNEAKY_DAGGER", "STONKS_HELMET", "SHADOW_CLOAK", "BAT_FANG_NECKLACE"),
+                                List.of("BOOKMARK_SHIV", "STONKS_HELMET", "SHADOW_CLOAK", "MANA_CRYSTAL_AMULET")),
                         BalanceSimulationTest::rogueTactics));
     }
 
@@ -215,12 +219,13 @@ class BalanceSimulationTest {
     }
 
     private static Map<Stage, List<String>> gear(List<String> starter, List<String> basement, List<String> tower,
-                                                 List<String> mountain) {
+                                                 List<String> mountain, List<String> library) {
         Map<Stage, List<String>> gear = new EnumMap<>(Stage.class);
         gear.put(Stage.STARTER, starter);
         gear.put(Stage.BASEMENT, basement);
         gear.put(Stage.TOWER, tower);
         gear.put(Stage.MOUNTAIN, mountain);
+        gear.put(Stage.LIBRARY, library);
         return gear;
     }
 
