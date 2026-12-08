@@ -201,6 +201,18 @@ class InventoryApiTest {
     }
 
     @Test
+    void cannotSellKeyItem() throws Exception {
+        give("LIBRARY_CARD", 1);
+
+        sell("LIBRARY_CARD", 1)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Library Card is a key item. Much important. Can't sell it."));
+
+        mvc.perform(get("/api/characters/{id}/inventory", id))
+                .andExpect(jsonPath("$.items[?(@.code == 'LIBRARY_CARD')].keyItem").value(true));
+    }
+
+    @Test
     void sellingUnknownItemIs404() throws Exception {
         sell("LEGENDARY_BONK", 1).andExpect(status().isNotFound());
     }

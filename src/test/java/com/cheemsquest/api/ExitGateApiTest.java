@@ -148,6 +148,29 @@ class ExitGateApiTest {
                 .andExpect(jsonPath("$.location.code").value("MOSSY_GLADE"));
     }
 
+    @Test
+    void wowbraryNeedsALibraryCard() throws Exception {
+        TestPlayers.teleport(context, id, "MOSSY_GLADE");
+
+        move("EAST")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Such gate. To enter Wowbrary Hall you need Library Card."));
+
+        TestPlayers.giveItem(context, id, "LIBRARY_CARD");
+        move("EAST")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.location.code").value("WOWBRARY_HALL"));
+    }
+
+    @Test
+    void readingRoomNeedsLevelSeven() throws Exception {
+        TestPlayers.teleport(context, id, "ENDLESS_STACKS");
+
+        move("EAST")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Such gate. To enter Much Reading Room you need level 7."));
+    }
+
     private void walkToTheSwamp() throws Exception {
         move("NORTH").andExpect(status().isOk());
         move("WEST").andExpect(status().isOk());

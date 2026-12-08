@@ -28,6 +28,7 @@ public record InventoryView(List<ItemView> items, int gold, int hp, int maxHp, S
             ItemEffect effect,
             int effectPower,
             int sellValue,
+            boolean keyItem,
             int quantity,
             boolean equipped) {
 
@@ -36,7 +37,8 @@ public record InventoryView(List<ItemView> items, int gold, int hp, int maxHp, S
             Item item = first.getItem();
             return new ItemView(first.getId(), item.getCode(), item.getName(), item.getDescription(),
                     item.getSlot(), item.getRarity(), item.getRequiredClass(), BonusView.of(item.bonus()),
-                    item.getEffect(), item.getEffectPower(), item.getSellValue(), copies.size(), first.isEquipped());
+                    item.getEffect(), item.getEffectPower(), item.getSellValue(), item.isKeyItem(), copies.size(),
+                    first.isEquipped());
         }
     }
 

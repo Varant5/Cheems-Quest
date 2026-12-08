@@ -92,6 +92,9 @@ public class Item {
     @Column(name = "required_class", length = 16)
     private CharacterClass requiredClass;
 
+    @Column(name = "key_item", nullable = false)
+    private boolean keyItem;
+
     public Item(String code, String name, String description, EquipmentSlot slot, Rarity rarity, StatBonus bonus,
                 int sellValue) {
         this.code = code;
@@ -149,7 +152,7 @@ public class Item {
     }
 
     public boolean isMaterial() {
-        return slot == null && effect == null;
+        return slot == null && effect == null && !keyItem;
     }
 
     public Optional<Integer> buyPrice() {

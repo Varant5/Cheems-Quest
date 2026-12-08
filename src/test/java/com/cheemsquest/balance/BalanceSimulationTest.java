@@ -98,7 +98,14 @@ class BalanceSimulationTest {
                 new Scenario("Glade: Mushroom Shibe", 6, Stage.MOUNTAIN, List.of("MUSHROOM_SHIBE"), 0.95, 1.0),
                 new Scenario("Glade: Pixie Doge", 6, Stage.MOUNTAIN, List.of("PIXIE_DOGE"), 0.95, 1.0),
                 new Scenario("Glade: Mushroom + Pixie", 6, Stage.MOUNTAIN,
-                        List.of("MUSHROOM_SHIBE", "PIXIE_DOGE"), 0.55, 0.95));
+                        List.of("MUSHROOM_SHIBE", "PIXIE_DOGE"), 0.55, 0.95),
+                new Scenario("Hall: Haunted Book", 7, Stage.MOUNTAIN, List.of("HAUNTED_BOOK_DOGE"), 0.95, 1.0),
+                new Scenario("Stacks: Shushing Librarian", 7, Stage.MOUNTAIN, List.of("SHUSHING_LIBRARIAN"),
+                        0.95, 1.0),
+                new Scenario("Stacks: Book + Librarian", 7, Stage.MOUNTAIN,
+                        List.of("HAUNTED_BOOK_DOGE", "SHUSHING_LIBRARIAN"), 0.55, 0.95),
+                new Scenario("Reading: Corgi Mage", 7, Stage.MOUNTAIN, List.of("APPRENTICE_CORGI_MAGE"), 0.95, 1.0),
+                new Scenario("Reading: Arcane Gargoyle", 7, Stage.MOUNTAIN, List.of("ARCANE_GARGOYLE"), 0.75, 0.97));
     }
 
     static List<Build> builds() {

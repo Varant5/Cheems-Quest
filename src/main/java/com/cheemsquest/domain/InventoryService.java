@@ -72,8 +72,14 @@ public class InventoryService {
     @Transactional
     public InventoryView sell(UUID characterId, String itemCode, int quantity) {
         GameCharacter character = loadOutsideOfFight(characterId, SHOPPING_MID_FIGHT);
-        if (character.getInventory().stream().noneMatch(slot -> slot.getItem().getCode().equals(itemCode))) {
-            throw new NotFoundException("No " + itemCode + " in " + character.getName() + "'s inventory");
+        Item item = character.getInventory().stream()
+                .map(InventorySlot::getItem)
+                .filter(owned -> owned.getCode().equals(itemCode))
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException(
+                        "No " + itemCode + " in " + character.getName() + "'s inventory"));
+        if (item.isKeyItem()) {
+            throw new GameRuleException(item.getName() + " is a key item. Much important. Can't sell it.");
         }
         int available = character.unequippedCopies(itemCode).size();
         if (available == 0) {

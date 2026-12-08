@@ -1827,7 +1827,7 @@ function renderInventory(inventory) {
 }
 
 function itemKind(item) {
-    return item.slot ? "gear" : item.effect ? "usable" : "materials";
+    return item.slot ? "gear" : item.effect ? "usable" : item.keyItem ? "key" : "materials";
 }
 
 function itemKey(item) {
@@ -1878,7 +1878,11 @@ function renderInventoryPanel() {
     if (!bag.some((item) => itemKind(item) === state.inventoryFilter)) {
         state.inventoryFilter = "all";
     }
-    const filters = ["all", "gear", "usable", "materials"].map((filter) => {
+    const kinds = ["all", "gear", "usable", "materials"];
+    if (bag.some((item) => item.keyItem)) {
+        kinds.push("key");
+    }
+    const filters = kinds.map((filter) => {
         const count = bag.filter((item) => filter === "all" || itemKind(item) === filter).length;
         return el("button", {
                 type: "button",
@@ -1939,7 +1943,9 @@ function itemDetails(item, items) {
                     item.quantity > 1 ? el("span", {className: "quantity", textContent: ` ×${item.quantity}`}) : null)),
             el("span", {className: `badge rarity-${item.rarity}`, textContent: item.equipped ? `${item.rarity} · WORN` : item.rarity})),
         el("p", {textContent: item.description}),
-        el("div", {className: "meta", textContent: `${itemMeta(item)} · sells for ${item.sellValue} gold`}),
+        el("div", {className: "meta", textContent: item.keyItem
+            ? `${itemMeta(item)} · can't be sold`
+            : `${itemMeta(item)} · sells for ${item.sellValue} gold`}),
         statCompare(item, items),
         el("div", {className: "actions item-actions"},
             item.effect
@@ -1954,8 +1960,8 @@ function itemDetails(item, items) {
                     onclick: () => toggleItem(item)
                 })
                     : null,
-            item.equipped ? null : button("secondary", "Sell", () => sellItem(item, 1)),
-            item.quantity > 1 ? button("secondary", "Sell all", () => sellItem(item, item.quantity)) : null));
+            item.equipped || item.keyItem ? null : button("secondary", "Sell", () => sellItem(item, 1)),
+            item.quantity > 1 && !item.keyItem ? button("secondary", "Sell all", () => sellItem(item, item.quantity)) : null));
 }
 
 async function sellItem(item, quantity) {
@@ -2051,7 +2057,9 @@ function itemMeta(item) {
     }
     return item.slot
         ? `${item.slot} · ${item.rarity} · ${bonusText(item.bonus)}${classTag(item)}`
-        : `MATERIAL · ${item.rarity} · for the workbench`;
+        : item.keyItem
+            ? `KEY ITEM · ${item.rarity} · opens the way`
+            : `MATERIAL · ${item.rarity} · for the workbench`;
 }
 
 function renderShop(shop) {
