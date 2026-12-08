@@ -112,7 +112,7 @@ class RogueSkillTest {
         SkillResult result = new SmokeBork().use(rogue, List.of(first, second),
                 FixedRandom.of(NEUTRAL_ROLL, 0.2, NEUTRAL_ROLL, 0.5));
 
-        assertThat(result.hits()).extracting(Hit::damage).containsExactly(5, 5);
+        assertThat(result.hits()).extracting(Hit::damage).containsExactly(9, 9);
         assertThat(first.has(StatusType.STUN)).isTrue();
         assertThat(second.getStatuses()).isEmpty();
         assertThat(new SmokeBork().targeting()).isEqualTo(Targeting.ALL_ENEMIES);

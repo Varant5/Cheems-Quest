@@ -10,7 +10,7 @@ import java.util.random.RandomGenerator;
 
 public class SmokeBork implements Skill {
 
-    static final double MULTIPLIER = 0.3;
+    static final double MULTIPLIER = 0.5;
     static final double STUN_CHANCE = 0.30;
 
     @Override

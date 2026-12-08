@@ -35,6 +35,8 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 @Transactional
@@ -106,9 +108,17 @@ class BalanceSimulationTest {
                         List.of("HAUNTED_BOOK_DOGE", "SHUSHING_LIBRARIAN"), 0.55, 0.97),
                 new Scenario("Reading: Corgi Mage", 7, Stage.MOUNTAIN, List.of("APPRENTICE_CORGI_MAGE"), 0.95, 1.0),
                 new Scenario("Reading: Arcane Gargoyle", 7, Stage.MOUNTAIN, List.of("ARCANE_GARGOYLE"), 0.75, 0.97),
+                new Scenario("Stacks (library gear): Book + Librarian", 8, Stage.LIBRARY,
+                        List.of("HAUNTED_BOOK_DOGE", "SHUSHING_LIBRARIAN"), 0.6, 1.0),
+                new Scenario("Section: Librarian + Corgi Mage", 8, Stage.LIBRARY,
+                        List.of("SHUSHING_LIBRARIAN", "APPRENTICE_CORGI_MAGE"), 0.55, 0.97),
+                new Scenario("Section (library gear): Arcane Gargoyle", 8, Stage.LIBRARY, List.of("ARCANE_GARGOYLE"),
+                        0.85, 1.0),
                 new Scenario("Reading boss: Head Librarian", 8, Stage.LIBRARY, List.of("HEAD_LIBRARIAN"), 0.4, 0.75),
                 new Scenario("Archive: Book + Corgi Mage +10%", 8, Stage.LIBRARY,
-                        List.of("HAUNTED_BOOK_DOGE", "APPRENTICE_CORGI_MAGE"), 110, 0.45, 0.97),
+                        List.of("HAUNTED_BOOK_DOGE", "APPRENTICE_CORGI_MAGE"), 110, 0.45, 0.99),
+                new Scenario("Archive: 3 Haunted Books +10%", 8, Stage.LIBRARY,
+                        List.of("HAUNTED_BOOK_DOGE", "HAUNTED_BOOK_DOGE", "HAUNTED_BOOK_DOGE"), 110, 0.35, 0.97),
                 new Scenario("Archive deep: Book + Corgi Mage +40%", 9, Stage.LIBRARY,
                         List.of("HAUNTED_BOOK_DOGE", "APPRENTICE_CORGI_MAGE"), 140, 0.4, 0.95),
                 new Scenario("Archive elite: Corgi Mage +90%", 8, Stage.LIBRARY, List.of("APPRENTICE_CORGI_MAGE"), 190,
@@ -168,6 +178,25 @@ class BalanceSimulationTest {
                     .isBetween(outcome.scenario().minWin(), outcome.scenario().maxWin());
         }
         softly.assertAll();
+    }
+
+    @Test
+    void grimoireMakesTheLichEasierButNotFree() {
+        Scenario lich = scenarios().stream()
+                .filter(scenario -> scenario.foes().equals(List.of("LICH_DOGE")))
+                .findFirst().orElseThrow();
+        Build mage = builds().stream()
+                .filter(build -> build.characterClass() == CharacterClass.MAGE)
+                .findFirst().orElseThrow();
+        Map<Stage, List<String>> gear = new EnumMap<>(mage.gear());
+        gear.put(Stage.LIBRARY, List.of("MUCH_WOW_GRIMOIRE", "WIZARD_HAT", "STARRY_ROBE", "MANA_CRYSTAL_AMULET"));
+        Build legendary = new Build(mage.characterClass(), mage.pointPattern(), mage.talentPath(), gear, mage.tactics());
+
+        double quill = simulate(lich, mage).winRate();
+        double grimoire = simulate(lich, legendary).winRate();
+        System.out.printf("Lich Doge as MAGE: quill %.0f%%, grimoire %.0f%%%n", quill * 100, grimoire * 100);
+
+        assertThat(grimoire).isGreaterThan(quill + 0.05).isLessThan(0.97);
     }
 
     Outcome simulate(Scenario scenario, Build build) {

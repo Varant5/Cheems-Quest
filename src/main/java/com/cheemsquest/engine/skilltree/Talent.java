@@ -20,7 +20,7 @@ public enum Talent {
     DOUBLE_NIBBLE("Double Nibble", "bites twice", "Two 0.65x bites"),
     POISON_PAW("Poison Paw", "poisons", "0.5x damage, poison for 3 turns"),
     BACKSTAB("Backstab", "hurts stunned or poisoned", "1.0x damage, 1.7x on a stunned or poisoned enemy"),
-    SMOKE_BORK("Smoke Bork", "may stun everyone", "0.3x damage to every enemy, 30% stun each"),
+    SMOKE_BORK("Smoke Bork", "may stun everyone", "0.5x damage to every enemy, 30% stun each"),
     BUFF_PAWS("Buff Paws", PassiveEffect.STRENGTH, 1),
     THICC_FUR("Thicc Fur", PassiveEffect.ALL_DEFENSE, 2),
     EXTRA_CHONK("Extra Chonk", PassiveEffect.VITALITY, 2),
