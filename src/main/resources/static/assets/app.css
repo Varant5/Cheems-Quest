@@ -751,6 +751,31 @@ kbd {
     color: var(--legendary);
 }
 
+.healer-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.healer-portrait {
+    flex: none;
+    width: 96px;
+    height: 96px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    image-rendering: pixelated;
+    object-fit: contain;
+}
+
+.healer-text {
+    min-width: 0;
+}
+
+.item.healer > .meta {
+    margin-top: 8px;
+}
+
 .shop-header {
     padding: 0 2px 4px;
 }

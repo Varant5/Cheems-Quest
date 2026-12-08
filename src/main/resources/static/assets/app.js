@@ -431,6 +431,9 @@ function renderCharacter() {
     $("#attr-points-badge").hidden = !c.stats.attributePoints;
     $("#attr-button").classList.toggle("has-points", c.stats.attributePoints > 0);
     renderHeroAvatar();
+    if (!$("#healer").hidden) {
+        renderHealer();
+    }
 }
 
 function talentIcon(code, size = "") {
@@ -806,7 +809,9 @@ function renderLocation() {
     renderEntrance();
     $("#shop-tab").hidden = !location.shop;
     $("#workbench-tab").hidden = !location.workbench;
-    if ((!location.shop && !$("#shop").hidden) || (!location.workbench && !$("#workbench").hidden)) {
+    $("#healer-tab").hidden = !location.healPricePerHp;
+    if ((!location.shop && !$("#shop").hidden) || (!location.workbench && !$("#workbench").hidden)
+        || (!location.healPricePerHp && !$("#healer").hidden)) {
         showPanel("inventory");
     }
     renderMap();
@@ -843,7 +848,8 @@ function featureSpot(feature, blocked) {
     const kinds = {
         SHOP: {icon: "🏪", label: "Shop", title: "Browse the shop", open: () => focusPanel("shop")},
         WORKBENCH: {icon: "🔨", label: "Workbench", title: "Craft at the workbench", open: () => focusPanel("workbench")},
-        DUNGEON: {icon: "⛏", label: dungeon ? dungeon.name : "Mineshaft", title: "Climb down the mineshaft", open: focusEntrance}
+        DUNGEON: {icon: "⛏", label: dungeon ? dungeon.name : "Mineshaft", title: "Climb down the mineshaft", open: focusEntrance},
+        HEALER: {icon: "🍵", label: "Monk", title: "Ask the monk for healing tea", open: () => focusPanel("healer")}
     };
     const kind = kinds[feature.feature];
     if (!kind) {
@@ -2029,11 +2035,15 @@ function showPanel(panel) {
     $("#quests").hidden = panel !== "quests";
     $("#shop").hidden = panel !== "shop";
     $("#workbench").hidden = panel !== "workbench";
+    $("#healer").hidden = panel !== "healer";
     if (panel === "shop") {
         guarded(async () => renderShop(await api("GET", `/characters/${state.character.id}/shop`)));
     }
     if (panel === "workbench") {
         guarded(async () => renderWorkbench(await api("GET", `/characters/${state.character.id}/workbench`)));
+    }
+    if (panel === "healer") {
+        renderHealer();
     }
 }
 
@@ -2087,6 +2097,71 @@ function renderShop(shop) {
                     }))),
             el("p", {textContent: offer.description}),
             el("div", {className: "meta", textContent: itemMeta(offer)}))));
+}
+
+function renderHealer() {
+    const c = state.character;
+    const price = c.location.healPricePerHp;
+    if (!price) {
+        return;
+    }
+    const missing = c.maxHp - c.hp;
+    const affordable = Math.min(missing, Math.floor(c.gold / price));
+    const fighting = Boolean(state.encounter);
+    let label = `Heal ${affordable} HP (${affordable * price} gold)`;
+    let title = "";
+    if (missing === 0) {
+        label = "Already full HP";
+        title = "Such healthy";
+    } else if (affordable === 0) {
+        label = "Much poor";
+        title = `Needs at least ${price} gold`;
+    } else if (affordable < missing) {
+        title = `Full heal needs ${missing * price} gold`;
+    }
+    const portrait = el("img", {
+        className: "healer-portrait",
+        src: "assets/img/npc/monk_portrait.webp",
+        alt: "",
+        width: 96,
+        height: 96
+    });
+    $("#healer").replaceChildren(el("li", {className: "item healer"},
+        el("div", {className: "healer-row"},
+            portrait,
+            el("div", {className: "healer-text"},
+                el("span", {className: "name", textContent: "Monk Doge"}),
+                el("p", {textContent: "Calm herbal tea for tired Doges. No bonking in here. Much peace."}),
+                el("div", {className: "meta"}, el("span", {className: "price", textContent: `${price} gold per HP`})))),
+        el("div", {
+            className: "meta",
+            textContent: missing === 0
+                ? `HP ${c.hp} / ${c.maxHp}. Nothing to heal.`
+                : `HP ${c.hp} / ${c.maxHp} · full heal ${missing * price} gold · you have ${c.gold} gold`
+        }),
+        el("div", {className: "actions item-actions"},
+            el("button", {
+                type: "button",
+                className: "primary",
+                textContent: label,
+                title,
+                disabled: fighting || affordable === 0,
+                onclick: heal
+            }))));
+}
+
+async function heal() {
+    await guarded(async () => {
+        const result = await api("POST", `/characters/${state.character.id}/heal`);
+        Object.assign(state.character, {hp: result.hp, maxHp: result.maxHp, gold: result.gold});
+        if (state.inventory) {
+            Object.assign(state.inventory, {hp: result.hp, maxHp: result.maxHp, gold: result.gold});
+            renderInventory(state.inventory);
+        } else {
+            renderCharacter();
+        }
+        log(result.message, "good");
+    });
 }
 
 async function buyItem(offer) {
