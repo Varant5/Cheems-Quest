@@ -17,6 +17,9 @@ record PlayerTurn() implements BattleState {
     public BattleState onPlayerAction(Battle battle, Skill skill, Combatant target) {
         List<Combatant> targets = battle.resolveTargets(skill, target);
         Combatant player = battle.getPlayer();
+        skill.blockedBy().filter(player::has).ifPresent(status -> {
+            throw new IllegalStateException(player.getName() + " cannot use " + skill.name() + " while " + status);
+        });
 
         List<StatusTick> ticks = player.startTurn();
         ticks.forEach(battle::record);

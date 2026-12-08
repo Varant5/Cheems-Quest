@@ -112,7 +112,7 @@ class ClassTreeTest {
     @Test
     void activeTalentsDescribeThemselves() {
         assertThat(BACKSTAB.hint()).contains("hurts stunned or poisoned");
-        assertThat(MANA_NAP.detail()).contains("Heals 25% of max HP");
+        assertThat(MANA_NAP.detail()).contains("Heals 25% of max HP, then too drowsy to nap next turn");
         assertThat(GALAXY_BRAIN.hint()).isEmpty();
     }
 

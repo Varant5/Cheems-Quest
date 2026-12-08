@@ -67,6 +67,14 @@ public class EncounterService {
             throw new GameRuleException(character.getName() + " hasn't learned " + skillType.skill().name()
                     + " yet. Check the skill tree.");
         }
+        skillType.skill().blockedBy().ifPresent(blocker -> encounter.statusesOf(Encounter.PLAYER).stream()
+                .filter(effect -> effect.type() == blocker)
+                .findFirst()
+                .ifPresent(effect -> {
+                    throw new GameRuleException(character.getName() + " is too drowsy for another "
+                            + skillType.skill().name() + ". " + effect.turns()
+                            + (effect.turns() == 1 ? " more turn." : " more turns.") + " Much yawn.");
+                }));
         return playRound(character, encounter, skillType.skill(), targetPosition);
     }
 

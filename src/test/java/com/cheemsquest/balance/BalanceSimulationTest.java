@@ -256,7 +256,8 @@ class BalanceSimulationTest {
 
     static SkillType mageTactics(Set<Talent> known, Combatant player, Combatant target, int livingFoes) {
         boolean finishing = target.getHp() <= estimate(player, target, 1.0, DamageType.MAGIC);
-        if (known.contains(Talent.MANA_NAP) && !finishing && player.getHp() * 100 < player.getStats().maxHp() * 35) {
+        if (known.contains(Talent.MANA_NAP) && !finishing && !player.has(StatusType.DROWSY)
+                && player.getHp() * 100 < player.getStats().maxHp() * 35) {
             return SkillType.MANA_NAP;
         }
         if (known.contains(Talent.MUCH_ZAP_STORM) && livingFoes >= 3) {

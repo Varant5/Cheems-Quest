@@ -3,6 +3,7 @@ package com.cheemsquest.api;
 import com.cheemsquest.TestRandomConfiguration;
 import com.cheemsquest.TestRandomConfiguration.SettableRandom;
 import com.cheemsquest.TestcontainersConfiguration;
+import com.cheemsquest.engine.skilltree.Talent;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ import java.util.List;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -89,6 +91,24 @@ class ClassSkillApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.log[0]").value("Wizard uses Bork Bolt!"))
                 .andExpect(jsonPath("$.log[1]").value("Wild Karen Doge loses 11 HP."));
+    }
+
+    @Test
+    void manaNapLeavesTheWizardTooDrowsyForAnother() throws Exception {
+        String id = TestPlayers.createCharacter(mvc, "Wizard", "MAGE");
+        TestPlayers.grantTalents(context, id, Talent.MANA_NAP);
+        TestPlayers.update(context, id, character -> character.updateHp(20));
+        enterBasement(id);
+
+        act(id, "MANA_NAP")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.log", hasItem("Wizard gets drowsy. No more naps next turn.")))
+                .andExpect(jsonPath("$.encounter.playerStatuses[0].type").value("DROWSY"))
+                .andExpect(jsonPath("$.encounter.playerStatuses[0].turns").value(1));
+
+        act(id, "MANA_NAP")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Wizard is too drowsy for another Mana Nap. 1 more turn. Much yawn."));
     }
 
     @Test

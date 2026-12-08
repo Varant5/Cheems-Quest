@@ -103,7 +103,10 @@ class MageSkillTest {
         assertThat(tired.getHp()).isEqualTo(22);
         assertThat(tired.isLucky()).isTrue();
         assertThat(new ManaNap().targeting()).isEqualTo(Targeting.SELF);
-        assertThat(BattleNarrator.narrate(result)).containsExactly("Wizard uses Mana Nap!", "Wizard heals 12 HP. Much rest.");
+        assertThat(tired.getStatuses()).containsExactly(StatusEffect.drowsy(1));
+        assertThat(new ManaNap().blockedBy()).contains(StatusType.DROWSY);
+        assertThat(BattleNarrator.narrate(result)).containsExactly("Wizard uses Mana Nap!", "Wizard heals 12 HP. Much rest.",
+                "Wizard gets drowsy. No more naps next turn.");
     }
 
     @Test

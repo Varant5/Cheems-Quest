@@ -15,7 +15,7 @@ public enum Talent {
     SUCH_FIREBALL("Such Fireball", "big boom, may fizzle", "1.5x magic damage, 25% miss"),
     MUCH_ZAP_STORM("Much Zap Storm", "zaps everyone", "0.6x magic damage to every enemy"),
     BRAIN_FREEZE("Brain Freeze", "may freeze", "0.6x magic damage, 50% stun"),
-    MANA_NAP("Mana Nap", "heals a quarter", "Heals 25% of max HP"),
+    MANA_NAP("Mana Nap", "heals a quarter", "Heals 25% of max HP, then too drowsy to nap next turn"),
     SNEAKY_NIBBLE("Sneaky Nibble", "crits often", "1.0x damage, +15% crit"),
     DOUBLE_NIBBLE("Double Nibble", "bites twice", "Two 0.65x bites"),
     POISON_PAW("Poison Paw", "poisons", "0.5x damage, poison for 3 turns"),

@@ -37,7 +37,12 @@ const ATTRIBUTES = [
     {key: "luck", label: "LUCK", name: "Luck", icon: "🍀"}
 ];
 const FIRST_ITEM_KEY = 6;
-const STATUS_ICONS = {POISON: {icon: "☠️", label: "Poisoned"}, STUN: {icon: "💫", label: "Stunned"}};
+const STATUS_ICONS = {
+    POISON: {icon: "☠️", label: "Poisoned"},
+    STUN: {icon: "💫", label: "Stunned"},
+    DROWSY: {icon: "😴", label: "Drowsy"}
+};
+const SKILL_BLOCKERS = {MANA_NAP: "DROWSY"};
 const OBJECTIVE_VERBS = {DEFEAT_ENEMY: "Defeat", VISIT_LOCATION: "Visit", COLLECT_ITEM: "Find", CLEAR_DUNGEON: "Clear"};
 const EXIT_SPOTS = {
     NORTH: {x: 50, y: 26, arrow: "↑", key: "W"},
@@ -469,17 +474,39 @@ function learnedSkills() {
 }
 
 function renderSkills() {
-    $("#skills").replaceChildren(...learnedSkills().map((talent, index) => el("button", {
-            type: "button",
-            className: "skill",
-            title: talentText(talent),
-            onclick: () => act(talent.code)
-        },
-        el("span", {className: "skill-title"},
-            index < FIRST_ITEM_KEY - 1 ? el("kbd", {textContent: String(index + 1)}) : null,
-            talentIcon(talent.code, "small"),
-            el("span", {textContent: talent.name})),
-        el("small", {textContent: talent.hint || ""}))));
+    $("#skills").replaceChildren(...learnedSkills().map((talent, index) => {
+        const button = el("button", {
+                type: "button",
+                className: "skill",
+                title: talentText(talent),
+                onclick: () => act(talent.code)
+            },
+            el("span", {className: "skill-title"},
+                index < FIRST_ITEM_KEY - 1 ? el("kbd", {textContent: String(index + 1)}) : null,
+                talentIcon(talent.code, "small"),
+                el("span", {textContent: talent.name})),
+            el("small", {textContent: talent.hint || ""}));
+        button.dataset.code = talent.code;
+        button.dataset.title = button.title;
+        return button;
+    }));
+    updateSkillLocks();
+}
+
+function skillBlock(code) {
+    const blocker = SKILL_BLOCKERS[code];
+    const statuses = state.encounter ? state.encounter.playerStatuses : [];
+    return blocker ? statuses.find((status) => status.type === blocker) : null;
+}
+
+function updateSkillLocks() {
+    for (const button of document.querySelectorAll("#skills .skill")) {
+        const block = skillBlock(button.dataset.code);
+        button.disabled = Boolean(block);
+        button.title = block
+            ? `Too sleepy (${block.turns} turn${block.turns === 1 ? "" : "s"})`
+            : button.dataset.title;
+    }
 }
 
 function treePosition(talent) {
@@ -1414,7 +1441,7 @@ async function move(direction) {
 }
 
 async function act(skill) {
-    if (!state.encounter) {
+    if (!state.encounter || skillBlock(skill)) {
         return;
     }
     const body = {skill};
@@ -1784,6 +1811,7 @@ function renderCombatItems() {
     }
     $("#lucky").hidden = !state.encounter.lucky;
     $("#player-statuses").replaceChildren(...statusBadges(state.encounter.playerStatuses));
+    updateSkillLocks();
     const items = combatItems();
     $("#combat-items").hidden = items.length === 0;
     $("#combat-items").replaceChildren(...items.map((item, index) => {

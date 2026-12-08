@@ -82,6 +82,8 @@ public final class BattleNarrator {
         return switch (effect.type()) {
             case POISON -> target + " is poisoned for " + effect.turns() + " turns! Much sick.";
             case STUN -> target + " is stunned! Such dizzy.";
+            case DROWSY -> target + " gets drowsy. No more naps "
+                    + (effect.turns() == 1 ? "next turn." : "for " + effect.turns() + " turns.");
         };
     }
 
@@ -97,6 +99,7 @@ public final class BattleNarrator {
                         : List.of(poison, Beat.on(BeatType.DOWN, self, self, 0, name + " is down!"));
             }
             case STUN -> List.of(Beat.on(BeatType.STUNNED, self, self, 0, name + " is stunned and can't move."));
+            case DROWSY -> List.of();
         };
     }
 }

@@ -11,6 +11,7 @@ import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.engine.skill.Bonk;
 import com.cheemsquest.engine.skill.BonkingSpin;
 import com.cheemsquest.engine.skill.HitOutcome;
+import com.cheemsquest.engine.skill.ManaNap;
 import com.cheemsquest.engine.skill.Skill;
 import com.cheemsquest.engine.skill.SkillResult;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,22 @@ class BattleTest {
 
     private Battle battle(Combatant player, Combatant... enemies) {
         return new Battle(player, List.of(enemies), ALWAYS_BONK, ConstantRandom.NEUTRAL);
+    }
+
+    @Test
+    void manaNapLeavesThePlayerTooDrowsyForOneTurn() {
+        Combatant wizard = new Combatant("Wizard", CombatStats.basic(50, 20, 2), 20);
+        Combatant karen = new Combatant("Karen Doge", CombatStats.basic(200, 10, 0));
+        Battle battle = battle(wizard, karen);
+        Skill nap = new ManaNap();
+
+        battle.act(nap, karen);
+
+        assertThatThrownBy(() -> battle.act(nap, karen)).isInstanceOf(IllegalStateException.class);
+        battle.act(BONK, karen);
+        assertThat(wizard.has(StatusType.DROWSY)).isFalse();
+        battle.act(nap, karen);
+        assertThat(wizard.has(StatusType.DROWSY)).isTrue();
     }
 
     @Test

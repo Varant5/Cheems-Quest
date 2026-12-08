@@ -22,6 +22,10 @@ public record StatusEffect(StatusType type, int turns, int power) {
         return new StatusEffect(StatusType.STUN, turns, 0);
     }
 
+    public static StatusEffect drowsy(int turns) {
+        return new StatusEffect(StatusType.DROWSY, turns, 0);
+    }
+
     StatusEffect strongest(StatusEffect other) {
         return new StatusEffect(type, Math.max(turns, other.turns), Math.max(power, other.power));
     }

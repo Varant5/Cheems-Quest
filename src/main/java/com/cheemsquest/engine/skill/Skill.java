@@ -27,6 +27,10 @@ public interface Skill {
         return Optional.empty();
     }
 
+    default Optional<StatusType> blockedBy() {
+        return Optional.empty();
+    }
+
     default boolean finisher() {
         return false;
     }
