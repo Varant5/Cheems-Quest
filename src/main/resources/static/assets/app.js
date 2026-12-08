@@ -61,7 +61,10 @@ const HERO_AVATARS = {
     MAGE: "assets/img/hero/mage.webp",
     ROGUE: "assets/img/hero/rogue.webp"
 };
-const LEGENDARY_WARRIOR_AVATAR = "assets/img/hero/hero_baseball.webp";
+const LEGENDARY_AVATARS = {
+    WARRIOR: "assets/img/hero/hero_baseball.webp",
+    MAGE: "assets/img/hero/mage_legendary.webp"
+};
 const ROOMS = {
     FIGHT: {icon: "⚔️", name: "Fight"},
     ELITE: {icon: "💀", name: "Elite pack"},
@@ -750,9 +753,9 @@ function legendaryWeapon() {
 
 function renderHeroAvatar() {
     const characterClass = state.character.characterClass;
-    const weapon = characterClass === "WARRIOR" ? legendaryWeapon() : null;
+    const weapon = LEGENDARY_AVATARS[characterClass] ? legendaryWeapon() : null;
     const avatar = $("#hero-avatar");
-    const src = weapon ? LEGENDARY_WARRIOR_AVATAR : HERO_AVATARS[characterClass] || HERO_AVATARS.WARRIOR;
+    const src = weapon ? LEGENDARY_AVATARS[characterClass] : HERO_AVATARS[characterClass] || HERO_AVATARS.WARRIOR;
     if (avatar.getAttribute("src") !== src) {
         avatar.src = src;
     }

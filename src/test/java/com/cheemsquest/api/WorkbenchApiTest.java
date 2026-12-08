@@ -72,7 +72,7 @@ class WorkbenchApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.location").value("Cheems' Doghouse"))
                 .andExpect(jsonPath("$.recipes[*].code").value(contains(
-                        "SPIKY_STICK", "FLUFFY_STICK", "SUCH_WOW_NECKLACE", "MANA_CRYSTAL_AMULET")))
+                        "SPIKY_STICK", "FLUFFY_STICK", "SUCH_WOW_NECKLACE", "MANA_CRYSTAL_AMULET", "MUCH_WOW_GRIMOIRE")))
                 .andExpect(jsonPath("$.recipes[1].name").value("Fluffy Stick"))
                 .andExpect(jsonPath("$.recipes[1].slot").value("WEAPON"))
                 .andExpect(jsonPath("$.recipes[1].bonus.maxHp").value(10))
@@ -123,6 +123,21 @@ class WorkbenchApiTest {
 
         mvc.perform(get("/api/characters/{id}/inventory", id))
                 .andExpect(jsonPath("$.items[*].code").value(containsInAnyOrder("VERY_STICK", "MANA_CRYSTAL_AMULET")));
+    }
+
+    @Test
+    void lichPhylacteryTurnsTheGalaxyStaffLegendary() throws Exception {
+        give("GALAXY_STAFF", 1);
+        give("LICH_PHYLACTERY", 1);
+        give("ANCIENT_PAGE", 5);
+
+        craft("MUCH_WOW_GRIMOIRE", 1)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.log").value(contains("Crafted Much Wow Grimoire (LEGENDARY)! Such craft.")));
+
+        mvc.perform(get("/api/characters/{id}/inventory", id))
+                .andExpect(jsonPath("$.items[*].code").value(containsInAnyOrder("VERY_STICK", "MUCH_WOW_GRIMOIRE")))
+                .andExpect(jsonPath("$.items[?(@.code == 'MUCH_WOW_GRIMOIRE')].requiredClass").value(contains("MAGE")));
     }
 
     @Test
