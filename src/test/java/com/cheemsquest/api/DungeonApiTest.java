@@ -57,7 +57,9 @@ class DungeonApiTest {
                 .andExpect(jsonPath("$[0].code").value("BONK_MINES"))
                 .andExpect(jsonPath("$[0].entranceCode").value("ECHO_CAVE"))
                 .andExpect(jsonPath("$[0].requiredLevel").value(4))
-                .andExpect(jsonPath("$[0].layers").value(6));
+                .andExpect(jsonPath("$[0].layers").value(6))
+                .andExpect(jsonPath("$[1].code").value("FORBIDDEN_ARCHIVE"))
+                .andExpect(jsonPath("$[1].entranceCode").value("FORBIDDEN_SECTION"));
     }
 
     @Test

@@ -106,7 +106,12 @@ class BalanceSimulationTest {
                         List.of("HAUNTED_BOOK_DOGE", "SHUSHING_LIBRARIAN"), 0.55, 0.95),
                 new Scenario("Reading: Corgi Mage", 7, Stage.MOUNTAIN, List.of("APPRENTICE_CORGI_MAGE"), 0.95, 1.0),
                 new Scenario("Reading: Arcane Gargoyle", 7, Stage.MOUNTAIN, List.of("ARCANE_GARGOYLE"), 0.75, 0.97),
-                new Scenario("Reading boss: Head Librarian", 8, Stage.LIBRARY, List.of("HEAD_LIBRARIAN"), 0.4, 0.75));
+                new Scenario("Reading boss: Head Librarian", 8, Stage.LIBRARY, List.of("HEAD_LIBRARIAN"), 0.4, 0.75),
+                new Scenario("Archive: Book + Corgi Mage +10%", 8, Stage.LIBRARY,
+                        List.of("HAUNTED_BOOK_DOGE", "APPRENTICE_CORGI_MAGE"), 110, 0.45, 0.95),
+                new Scenario("Archive elite: Corgi Mage +60%", 8, Stage.LIBRARY, List.of("APPRENTICE_CORGI_MAGE"), 160,
+                        0.6, 0.97),
+                new Scenario("Archive boss: Lich Doge", 9, Stage.LIBRARY, List.of("LICH_DOGE"), 0.5, 0.85));
     }
 
     static List<Build> builds() {

@@ -848,7 +848,7 @@ function featureSpot(feature, blocked) {
     const kinds = {
         SHOP: {icon: "🏪", label: "Shop", title: "Browse the shop", open: () => focusPanel("shop")},
         WORKBENCH: {icon: "🔨", label: "Workbench", title: "Craft at the workbench", open: () => focusPanel("workbench")},
-        DUNGEON: {icon: "⛏", label: dungeon ? dungeon.name : "Mineshaft", title: "Climb down the mineshaft", open: focusEntrance},
+        DUNGEON: {icon: "⛏", label: dungeon ? dungeon.name : "Dungeon", title: dungeon ? `Enter ${dungeon.name}` : "Enter the dungeon", open: focusEntrance},
         HEALER: {icon: "🍵", label: "Monk", title: "Ask the monk for healing tea", open: () => focusPanel("healer")}
     };
     const kind = kinds[feature.feature];
@@ -954,7 +954,7 @@ function renderEntrance() {
 function logDungeonHint() {
     const dungeon = dungeonHere();
     if (dungeon && !state.run) {
-        log(`A dark mineshaft here leads down to ${dungeon.name}.`, "system");
+        log(`A dark passage here leads down to ${dungeon.name}.`, "system");
     }
 }
 

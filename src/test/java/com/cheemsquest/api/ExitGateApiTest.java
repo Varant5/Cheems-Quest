@@ -171,6 +171,22 @@ class ExitGateApiTest {
                 .andExpect(jsonPath("$.detail").value("Such gate. To enter Much Reading Room you need level 7."));
     }
 
+    @Test
+    void forbiddenSectionOpensAfterOverdue() throws Exception {
+        TestPlayers.teleport(context, id, "READING_ROOM");
+
+        move("NORTH")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail")
+                        .value("Such gate. To enter Forbidden Section you need quest Very Overdue."));
+
+        TestPlayers.completeQuest(context, id, "OVERDUE");
+        move("NORTH")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.location.code").value("FORBIDDEN_SECTION"))
+                .andExpect(jsonPath("$.location.features[0].feature").value("DUNGEON"));
+    }
+
     private void walkToTheSwamp() throws Exception {
         move("NORTH").andExpect(status().isOk());
         move("WEST").andExpect(status().isOk());
