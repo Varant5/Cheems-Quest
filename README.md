@@ -222,13 +222,13 @@ sequenceDiagram
 ## The world
 
 ```text
-    Bonk Peak                                     Buff Doge Tower
-        |                                                |
-    [lvl 5]                                          [lvl 3]
-        |                                                |
-   Echo Cave --[Headlamp Hat]-- Bonk Pass --[Leg Day]-- Much Swamp ---- Wow Forest
-       :                                                                     |
-  {Bonk Mines}                                                     Cheems' Doghouse ---- Karen's Basement
+    Bonk Peak                                                       Buff Doge Tower
+        |                                                                 |
+    [lvl 5]                                                           [lvl 3]
+        |                                                                 |
+   Echo Cave --[Headlamp Hat]-- Bonk Pass --[Leg Day]-- Much Swamp ---- Soggy Grove ---- Wow Forest
+       :                                                                                      |
+  {Bonk Mines}                                                                       Cheems' Doghouse ---- Karen's Basement
 ```
 
 North of Buff Doge Tower, through the magic mirror, lies the library region:
@@ -254,9 +254,9 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 
 | Enemy | HP | Fights with | Found in | Drops |
 |---|---|---|---|---|
-| Neighbor's Lil Doge | 20 | bites and bonks | Wow Forest, Karen's Basement, Much Swamp | Very Stick, Spiky Collar |
+| Neighbor's Lil Doge | 20 | bites and bonks | Wow Forest, Karen's Basement, Soggy Grove, Much Swamp | Very Stick, Spiky Collar |
 | Wild Karen Doge | 35 | bonks, the occasional bite | Karen's Basement, Wow Forest | Karen's Wig, Sneaky Dagger, Spiky Collar |
-| Soggy Shibe | 32 | magic Toxic Drool that poisons | Much Swamp, Bonk Pass | Soggy Raincoat, Star Wand, Doge Fur |
+| Soggy Shibe | 32 | magic Toxic Drool that poisons | Soggy Grove, Much Swamp, Bonk Pass | Soggy Raincoat, Star Wand, Doge Fur |
 | Buff Doge | 115 | heavy bonks | Buff Doge Tower | Buff Harness, Stonks Helmet, Legendary Bonk |
 | Mountain Goat Doge | 60 | stunning headbutts, thick hide | Bonk Pass, Echo Cave, Bonk Mines | Headlamp Hat, Comfy Wizard Robe, Spiky Collar |
 | Cave Bat Shibe | 45 | magic drool, dodges 15% of hits | Echo Cave, Bonk Mines | Bat Fang Necklace, Shadow Cloak, Headlamp Hat |

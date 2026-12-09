@@ -189,6 +189,7 @@ class ExitGateApiTest {
 
     private void walkToTheSwamp() throws Exception {
         move("NORTH").andExpect(status().isOk());
-        move("WEST").andExpect(status().isOk());
+        move("WEST").andExpect(jsonPath("$.location.code").value("SOGGY_GROVE"));
+        move("WEST").andExpect(jsonPath("$.location.code").value("MUCH_SWAMP"));
     }
 }

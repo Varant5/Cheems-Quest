@@ -55,7 +55,7 @@ class BossApiTest {
         id = TestPlayers.createCharacter(mvc);
         TestPlayers.completeQuest(context, id, "LEG_DAY");
         TestPlayers.gainExperience(context, id, 500);
-        for (String direction : new String[]{"NORTH", "WEST", "WEST"}) {
+        for (String direction : new String[]{"NORTH", "WEST", "WEST", "WEST"}) {
             move(direction).andExpect(status().isOk());
         }
         move("NORTH").andExpect(jsonPath("$.encounter.enemies[0].code").value("SNOW_DOGE"));

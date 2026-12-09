@@ -108,6 +108,7 @@ class QuestApiTest {
         mvc.perform(post("/api/characters/{id}/quests/{code}/accept", id, "MYSTERY_SMELL"));
 
         move("NORTH").andExpect(jsonPath("$.log").isEmpty());
+        move("WEST").andExpect(jsonPath("$.log").isEmpty());
         move("WEST")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.log[0]").value("Quest progress: Much Mystery Smell 1/1."))
@@ -125,6 +126,7 @@ class QuestApiTest {
     @Test
     void visitingWithoutAcceptingDoesNothing() throws Exception {
         move("NORTH");
+        move("WEST");
         move("WEST").andExpect(jsonPath("$.log").isEmpty());
 
         mvc.perform(get("/api/characters/{id}/quests", id))

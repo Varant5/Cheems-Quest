@@ -70,7 +70,7 @@ class WorldApiTest {
                 .andExpect(jsonPath("$.width").value(3))
                 .andExpect(jsonPath("$.height").value(3))
                 .andExpect(jsonPath("$.locations[*].code", contains(
-                        "BUFF_DOGE_TOWER", "MUCH_SWAMP", "WOW_FOREST", "CHEEMS_DOGHOUSE", "KARENS_BASEMENT")))
+                        "BUFF_DOGE_TOWER", "SOGGY_GROVE", "WOW_FOREST", "CHEEMS_DOGHOUSE", "KARENS_BASEMENT")))
                 .andExpect(jsonPath("$.locations[0].discovered").value(false))
                 .andExpect(jsonPath("$.locations[0].gates").isEmpty())
                 .andExpect(jsonPath("$.locations[2].name").value("Wow Forest"))

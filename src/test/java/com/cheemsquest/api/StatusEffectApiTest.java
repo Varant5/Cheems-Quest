@@ -55,6 +55,7 @@ class StatusEffectApiTest {
     @Test
     void soggyShibePoisonsCheemsAndThePoisonLastsBetweenRequests() throws Exception {
         move("NORTH");
+        move("WEST");
         rng.set(0.2);
         move("WEST").andExpect(jsonPath("$.encounter.enemies[0].code").value("SOGGY_SHIBE"));
 
@@ -74,6 +75,7 @@ class StatusEffectApiTest {
         TestPlayers.completeQuest(context, id, "LEG_DAY");
         TestPlayers.giveItem(context, id, "CHEEMSBURGER");
         move("NORTH");
+        move("WEST");
         move("WEST");
         rng.set(0.2);
         move("WEST").andExpect(jsonPath("$.encounter.enemies[0].code").value("MOUNTAIN_GOAT_DOGE"));
