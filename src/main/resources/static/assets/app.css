@@ -751,13 +751,13 @@ kbd {
     color: var(--legendary);
 }
 
-.healer-row {
+.npc-row {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-.healer-portrait {
+.npc-portrait {
     flex: none;
     width: 96px;
     height: 96px;
@@ -768,11 +768,11 @@ kbd {
     object-fit: contain;
 }
 
-.healer-text {
+.npc-text {
     min-width: 0;
 }
 
-.item.healer > .meta {
+.item.npc > .meta {
     margin-top: 8px;
 }
 

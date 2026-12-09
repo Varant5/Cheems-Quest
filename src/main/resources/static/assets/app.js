@@ -877,7 +877,7 @@ function renderScene() {
 function featureSpot(feature, blocked) {
     const dungeon = dungeonHere();
     const kinds = {
-        SHOP: {icon: "🏪", label: "Shop", title: "Browse the shop", open: () => focusPanel("shop")},
+        SHOP: {icon: "🏪", label: "Shopkeeper", title: "Browse the shopkeeper's wares", open: () => focusPanel("shop")},
         WORKBENCH: {icon: "🔨", label: "Workbench", title: "Craft at the workbench", open: () => focusPanel("workbench")},
         DUNGEON: {icon: "⛏", label: dungeon ? dungeon.name : "Dungeon", title: dungeon ? `Enter ${dungeon.name}` : "Enter the dungeon", open: focusEntrance},
         HEALER: {icon: "🍵", label: "Monk", title: "Ask the monk for healing tea", open: () => focusPanel("healer")}
@@ -2111,7 +2111,10 @@ function renderShop(shop) {
     state.shop = shop;
     const gold = state.character.gold;
     $("#shop").replaceChildren(
-        el("li", {className: "shop-header muted small", textContent: `${shop.location} merchant. Such deals. You have ${gold} gold.`}),
+        el("li", {className: "item npc"},
+            npcCard("merchant", "Shopkeeper Doge",
+                `Welcome to ${shop.location}! Such deals. Very fresh. No refunds.`,
+                el("span", {className: "price", textContent: `You have ${gold} gold`}))),
         ...shop.offers.map((offer) => el("li", {className: "item"},
             el("div", {className: "row"},
                 el("span", {className: "item-title"},
@@ -2129,6 +2132,21 @@ function renderShop(shop) {
                     }))),
             el("p", {textContent: offer.description}),
             el("div", {className: "meta", textContent: itemMeta(offer)}))));
+}
+
+function npcCard(npc, name, line, meta) {
+    return el("div", {className: "npc-row"},
+        el("img", {
+            className: "npc-portrait",
+            src: `assets/img/npc/${npc}_portrait.webp`,
+            alt: "",
+            width: 96,
+            height: 96
+        }),
+        el("div", {className: "npc-text"},
+            el("span", {className: "name", textContent: name}),
+            el("p", {textContent: line}),
+            el("div", {className: "meta"}, meta)));
 }
 
 function renderHealer() {
@@ -2151,20 +2169,10 @@ function renderHealer() {
     } else if (affordable < missing) {
         title = `Full heal needs ${missing * price} gold`;
     }
-    const portrait = el("img", {
-        className: "healer-portrait",
-        src: "assets/img/npc/monk_portrait.webp",
-        alt: "",
-        width: 96,
-        height: 96
-    });
-    $("#healer").replaceChildren(el("li", {className: "item healer"},
-        el("div", {className: "healer-row"},
-            portrait,
-            el("div", {className: "healer-text"},
-                el("span", {className: "name", textContent: "Monk Doge"}),
-                el("p", {textContent: "Calm herbal tea for tired Doges. No bonking in here. Much peace."}),
-                el("div", {className: "meta"}, el("span", {className: "price", textContent: `${price} gold per HP`})))),
+    $("#healer").replaceChildren(el("li", {className: "item npc"},
+        npcCard("monk", "Monk Doge",
+            "Calm herbal tea for tired Doges. No bonking in here. Much peace.",
+            el("span", {className: "price", textContent: `${price} gold per HP`})),
         el("div", {
             className: "meta",
             textContent: missing === 0
