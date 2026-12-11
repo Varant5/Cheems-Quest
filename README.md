@@ -245,6 +245,18 @@ North of Buff Doge Tower, through the magic mirror, lies the library region:
  Buff Doge Tower
 ```
 
+Buff Doge Tower is the first location with floors. Its reception stands on the world map, the rest is
+reached by stairs (R / F):
+
+```text
+ +2   Weight Room
+ +1   Fitness Floor
+  0   Buff Doge Tower (reception) ---- Tower Office
+ -1   Tower Basement
+```
+
+The map shows the floor Cheems stands on, and a ⇅ marks a location with stairs.
+
 Gated exits only open when Cheems reaches a level, finishes a quest or carries an item. {Bonk Mines} and
 {Forbidden Archive} are dungeons entered from Echo Cave and the Forbidden Section. The way back is always open.
 
@@ -257,7 +269,7 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Neighbor's Lil Doge | 20 | bites and bonks | Wow Forest, Karen's Basement, Soggy Grove, Much Swamp | Very Stick, Spiky Collar |
 | Wild Karen Doge | 35 | bonks, the occasional bite | Karen's Basement, Wow Forest | Karen's Wig, Sneaky Dagger, Spiky Collar |
 | Soggy Shibe | 32 | magic Toxic Drool that poisons | Soggy Grove, Much Swamp, Bonk Pass | Soggy Raincoat, Star Wand, Doge Fur |
-| Buff Doge | 115 | heavy bonks | Buff Doge Tower | Buff Harness, Stonks Helmet, Legendary Bonk |
+| Buff Doge | 115 | heavy bonks | Tower Basement | Buff Harness, Stonks Helmet, Legendary Bonk |
 | Mountain Goat Doge | 60 | stunning headbutts, thick hide | Bonk Pass, Echo Cave, Bonk Mines | Headlamp Hat, Comfy Wizard Robe, Spiky Collar |
 | Cave Bat Shibe | 45 | magic drool, dodges 15% of hits | Echo Cave, Bonk Mines | Bat Fang Necklace, Shadow Cloak, Headlamp Hat |
 | Abominable Snow Doge (boss) | 150 | magic Frost Breath once below half HP | Bonk Peak | Yeti Fur Coat, Galaxy Staff, Frost Bone |

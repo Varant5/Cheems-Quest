@@ -30,6 +30,7 @@ class WorldController {
     @Operation(summary = "Get the character's map",
             description = "Locations the character has visited, plus their unexplored neighbours named \"???\". "
                     + "x grows to the east, y grows to the south, (0, 0) is the top-left corner of the explored area. "
+                    + "floor is 0 on the ground, positive upstairs and negative below ground. "
                     + "Positions are derived from the exits, starting at Cheems' Doghouse.")
     @ApiResponse(responseCode = "200", description = "Explored part of the world")
     @ApiResponse(responseCode = "403", description = "The character belongs to another player",

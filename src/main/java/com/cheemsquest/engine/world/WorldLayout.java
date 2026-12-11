@@ -53,7 +53,7 @@ public final class WorldLayout {
         int minX = positions.values().stream().mapToInt(GridPosition::x).min().orElse(0);
         int minY = positions.values().stream().mapToInt(GridPosition::y).min().orElse(0);
         Map<String, GridPosition> normalized = new LinkedHashMap<>();
-        positions.forEach((code, p) -> normalized.put(code, new GridPosition(p.x() - minX, p.y() - minY)));
+        positions.forEach((code, p) -> normalized.put(code, new GridPosition(p.x() - minX, p.y() - minY, p.floor())));
         return normalized;
     }
 }

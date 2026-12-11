@@ -49,7 +49,7 @@ class PersistenceTest {
 
     @Test
     void seedsTheWorld() {
-        assertThat(locations.count()).isEqualTo(15);
+        assertThat(locations.count()).isEqualTo(19);
         assertThat(enemies.count()).isEqualTo(16);
     }
 
@@ -73,7 +73,7 @@ class PersistenceTest {
         Location forest = locations.findById("WOW_FOREST").orElseThrow();
 
         assertThat(forest.getExits()).containsOnlyKeys(Direction.NORTH, Direction.SOUTH, Direction.WEST);
-        assertThat(forest.exit(Direction.NORTH)).get().extracting(Location::getCode).isEqualTo("BUFF_DOGE_TOWER");
+        assertThat(forest.exit(Direction.NORTH)).get().extracting(Location::getCode).isEqualTo("BUFF_DOGE_RECEPTION");
         assertThat(forest.exit(Direction.EAST)).isEmpty();
     }
 

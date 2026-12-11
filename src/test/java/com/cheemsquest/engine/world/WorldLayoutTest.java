@@ -4,9 +4,11 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
+import static com.cheemsquest.engine.world.Direction.DOWN;
 import static com.cheemsquest.engine.world.Direction.EAST;
 import static com.cheemsquest.engine.world.Direction.NORTH;
 import static com.cheemsquest.engine.world.Direction.SOUTH;
+import static com.cheemsquest.engine.world.Direction.UP;
 import static com.cheemsquest.engine.world.Direction.WEST;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -31,6 +33,35 @@ class WorldLayoutTest {
                 entry("FOREST", new GridPosition(1, 1)),
                 entry("HOME", new GridPosition(1, 2)),
                 entry("BASEMENT", new GridPosition(2, 2)));
+    }
+
+    @Test
+    void stacksFloorsOnTheSameCell() {
+        Map<String, GridPosition> layout = WorldLayout.layout("LOBBY", Map.of(
+                "LOBBY", Map.of(UP, "GYM", DOWN, "CELLAR", EAST, "OFFICE"),
+                "OFFICE", Map.of(WEST, "LOBBY"),
+                "GYM", Map.of(DOWN, "LOBBY", UP, "ROOF"),
+                "ROOF", Map.of(DOWN, "GYM"),
+                "CELLAR", Map.of(UP, "LOBBY")));
+
+        assertThat(layout).containsOnly(
+                entry("LOBBY", new GridPosition(0, 0, 0)),
+                entry("OFFICE", new GridPosition(1, 0, 0)),
+                entry("GYM", new GridPosition(0, 0, 1)),
+                entry("ROOF", new GridPosition(0, 0, 2)),
+                entry("CELLAR", new GridPosition(0, 0, -1)));
+    }
+
+    @Test
+    void rejectsTwoLocationsOnTheSameFloorAndCell() {
+        assertThatThrownBy(() -> WorldLayout.layout("LOBBY", Map.of(
+                "LOBBY", Map.of(UP, "GYM", EAST, "OFFICE"),
+                "OFFICE", Map.of(UP, "ROOF"),
+                "GYM", Map.of(EAST, "SAUNA"),
+                "ROOF", Map.of(),
+                "SAUNA", Map.of())))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("overlap");
     }
 
     @Test

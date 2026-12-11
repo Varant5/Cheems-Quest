@@ -8,7 +8,8 @@ const KEY_DIRECTIONS = {
     ArrowUp: "NORTH", w: "NORTH",
     ArrowDown: "SOUTH", s: "SOUTH",
     ArrowLeft: "WEST", a: "WEST",
-    ArrowRight: "EAST", d: "EAST"
+    ArrowRight: "EAST", d: "EAST",
+    r: "UP", f: "DOWN"
 };
 const TALENT_ICONS = {
     BONK: "🔨", BITE: "🦷", BONKING_SPIN: "🌀", STUNNING_RESPECT: "🫡", STONKS: "📈",
@@ -49,8 +50,11 @@ const EXIT_SPOTS = {
     NORTH: {x: 50, y: 26, arrow: "↑", key: "W"},
     SOUTH: {x: 50, y: 88, arrow: "↓", key: "S"},
     WEST: {x: 9, y: 56, arrow: "←", key: "A"},
-    EAST: {x: 91, y: 56, arrow: "→", key: "D"}
+    EAST: {x: 91, y: 56, arrow: "→", key: "D"},
+    UP: {x: 25, y: 45, arrow: "⇧", key: "R"},
+    DOWN: {x: 75, y: 45, arrow: "⇩", key: "F"}
 };
+const VERTICAL = new Set(["UP", "DOWN"]);
 const MAP_CELL = {width: 96, height: 50, gapX: 26, gapY: 22, padding: 16};
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PLAYER = -1;
@@ -937,7 +941,7 @@ function exitHotspot(exit, blocked) {
     const destination = exit.discovered ? exit.name : "somewhere unexplored";
     const title = locked
         ? `${destination} is closed. Requires ${exit.requirements.join(", ")}.`
-        : `Walk ${exit.direction.toLowerCase()} to ${destination} (${spot.key})`;
+        : `${VERTICAL.has(exit.direction) ? "Go" : "Walk"} ${exit.direction.toLowerCase()} to ${destination} (${spot.key})`;
     const button = el("button", {type: "button", className: classes.join(" "), title, disabled: blocked},
         el("span", {className: "exit-arrow", textContent: spot.arrow}),
         el("span", {className: "exit-name", textContent: exit.name}),
@@ -1230,7 +1234,15 @@ function renderMap() {
     if (dialog.open && state.encounter) {
         dialog.close();
     } else if (dialog.open) {
-        drawMap($("#full-map"), {x: 0, y: 0, cols: map.width, rows: map.height});
+        const here = map.locations.find((location) => location.code === state.character.location.code);
+        const floor = here ? here.floor : 0;
+        const onFloor = map.locations.filter((location) => location.floor === floor);
+        const xs = onFloor.map((location) => location.x);
+        const ys = onFloor.map((location) => location.y);
+        const x = Math.min(...xs);
+        const y = Math.min(...ys);
+        $("#map-title").textContent = floor === 0 ? "World map" : `World map · Floor ${floor > 0 ? "+" : ""}${floor}`;
+        drawMap($("#full-map"), {x, y, cols: Math.max(...xs) - x + 1, rows: Math.max(...ys) - y + 1, floor});
     }
 }
 
@@ -1251,7 +1263,8 @@ function drawMap(element, view) {
         ? []
         : Object.entries(current.exits).map(([direction, code]) => [code, direction]));
     const byCode = new Map(map.locations.map((location) => [location.code, location]));
-    const visible = (location) => location.x >= view.x && location.x < view.x + view.cols
+    const visible = (location) => location.floor === view.floor
+        && location.x >= view.x && location.x < view.x + view.cols
         && location.y >= view.y && location.y < view.y + view.rows;
     const center = (location) => ({
         x: padding + (location.x - view.x) * (width + gapX) + width / 2,
@@ -1307,10 +1320,16 @@ function drawMap(element, view) {
             : direction
                 ? `Walk ${direction.toLowerCase()} to ${name}${gate ? ` (requires ${gate.join(", ")})` : ""}`
                 : location.discovered ? location.name : "Unexplored";
+        const stairs = ["UP", "DOWN"].filter((vertical) => location.exits[vertical]);
         const node = svg("g", {class: classes.join(" ")},
             svg("title", {}, title),
             svg("rect", {x: x - width / 2, y: y - height / 2, width, height, rx: 8}),
             text);
+        if (stairs.length) {
+            node.append(svg("text", {x: x - width / 2 + 9, y: y - height / 2 + 10, class: "stairs"},
+                svg("title", {}, `Stairs ${stairs.map((vertical) => vertical.toLowerCase()).join(" and ")}`),
+                stairs.length === 2 ? "⇅" : EXIT_SPOTS[stairs[0]].arrow));
+        }
         if (direction) {
             node.setAttribute("tabindex", "0");
             node.setAttribute("role", "button");

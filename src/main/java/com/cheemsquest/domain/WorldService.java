@@ -48,13 +48,16 @@ public class WorldService {
                     GridPosition position = layout.get(entry.getKey());
                     int x = position.x() - minX;
                     int y = position.y() - minY;
+                    int floor = position.floor();
                     return entry.getValue() == Visibility.DISCOVERED
-                            ? new MapLocationView(location.getCode(), location.getName(), x, y, true,
+                            ? new MapLocationView(location.getCode(), location.getName(), x, y, floor, true,
                                     location.isSafe(), exits.get(location.getCode()), gateRequirements(location))
-                            : new MapLocationView(location.getCode(), GameRules.UNKNOWN_LOCATION_NAME, x, y, false,
-                                    false, Map.of(), Map.of());
+                            : new MapLocationView(location.getCode(), GameRules.UNKNOWN_LOCATION_NAME, x, y, floor,
+                                    false, false, Map.of(), Map.of());
                 })
-                .sorted(Comparator.comparingInt(MapLocationView::y).thenComparingInt(MapLocationView::x))
+                .sorted(Comparator.comparingInt(MapLocationView::floor)
+                        .thenComparingInt(MapLocationView::y)
+                        .thenComparingInt(MapLocationView::x))
                 .toList();
         int width = shown.stream().mapToInt(MapLocationView::x).max().orElse(0) + 1;
         int height = shown.stream().mapToInt(MapLocationView::y).max().orElse(0) + 1;

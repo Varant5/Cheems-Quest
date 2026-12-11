@@ -238,13 +238,13 @@ class EncounterApiTest {
 
     @Test
     void defeatRespawnsCharacterAtHomeWithFullHp() throws Exception {
+        TestPlayers.teleport(context, id, "BUFF_DOGE_RECEPTION");
         TestPlayers.update(context, id, cheems -> {
             cheems.gainExperience(150);
             cheems.updateHp(1);
         });
-        move("NORTH");
         rng.set(0.2);
-        move("NORTH")
+        move("DOWN")
                 .andExpect(jsonPath("$.encounter.enemies[0].code").value("BUFF_DOGE"));
 
         String status = "PLAYER_TURN";

@@ -87,7 +87,7 @@ class ExitGateApiTest {
 
         move("NORTH")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.location.code").value("BUFF_DOGE_TOWER"));
+                .andExpect(jsonPath("$.location.code").value("BUFF_DOGE_RECEPTION"));
     }
 
     @Test
@@ -134,7 +134,7 @@ class ExitGateApiTest {
 
     @Test
     void mossyGladeNeedsLevelSixAndLegDay() throws Exception {
-        TestPlayers.teleport(context, id, "BUFF_DOGE_TOWER");
+        TestPlayers.teleport(context, id, "BUFF_DOGE_RECEPTION");
 
         move("NORTH")
                 .andExpect(status().isConflict())

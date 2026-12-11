@@ -182,7 +182,7 @@ class CharacterApiTest {
         String id = TestPlayers.createCharacter(mvc);
 
         postJson("/api/characters/" + id + "/move", """
-                {"direction": "UP"}
+                {"direction": "SIDEWAYS"}
                 """)
                 .andExpect(status().isBadRequest());
     }

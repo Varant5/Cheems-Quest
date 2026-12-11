@@ -70,12 +70,31 @@ class WorldApiTest {
                 .andExpect(jsonPath("$.width").value(3))
                 .andExpect(jsonPath("$.height").value(3))
                 .andExpect(jsonPath("$.locations[*].code", contains(
-                        "BUFF_DOGE_TOWER", "SOGGY_GROVE", "WOW_FOREST", "CHEEMS_DOGHOUSE", "KARENS_BASEMENT")))
+                        "BUFF_DOGE_RECEPTION", "SOGGY_GROVE", "WOW_FOREST", "CHEEMS_DOGHOUSE", "KARENS_BASEMENT")))
                 .andExpect(jsonPath("$.locations[0].discovered").value(false))
                 .andExpect(jsonPath("$.locations[0].gates").isEmpty())
                 .andExpect(jsonPath("$.locations[2].name").value("Wow Forest"))
                 .andExpect(jsonPath("$.locations[2].discovered").value(true))
                 .andExpect(jsonPath("$.locations[2].gates.NORTH[0]").value("level 3"));
+    }
+
+    @Test
+    void stairsLeadToFloorsStackedOverTheReception() throws Exception {
+        TestPlayers.teleport(context, id, "BUFF_DOGE_RECEPTION");
+        mvc.perform(post("/api/characters/{id}/move", id).contentType(MediaType.APPLICATION_JSON).content("""
+                {"direction": "UP"}
+                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.location.code").value("BUFF_DOGE_FITNESS"));
+
+        mvc.perform(get("/api/characters/{id}/map", id))
+                .andExpect(jsonPath("$.locations[?(@.code == 'BUFF_DOGE_BASEMENT')].floor").value(-1))
+                .andExpect(jsonPath("$.locations[?(@.code == 'BUFF_DOGE_RECEPTION')].floor").value(0))
+                .andExpect(jsonPath("$.locations[?(@.code == 'BUFF_DOGE_OFFICE')].floor").value(0))
+                .andExpect(jsonPath("$.locations[?(@.code == 'BUFF_DOGE_FITNESS')].floor").value(1))
+                .andExpect(jsonPath("$.locations[?(@.code == 'BUFF_DOGE_FITNESS')].discovered").value(true))
+                .andExpect(jsonPath("$.locations[?(@.code == 'BUFF_DOGE_WEIGHT_ROOM')].floor").value(2))
+                .andExpect(jsonPath("$.locations[?(@.code == 'BUFF_DOGE_WEIGHT_ROOM')].discovered").value(false));
     }
 
     @Test

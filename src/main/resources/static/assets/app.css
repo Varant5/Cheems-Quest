@@ -381,6 +381,14 @@ label {
     pointer-events: none;
 }
 
+.map .node text.stairs {
+    fill: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    pointer-events: auto;
+    cursor: help;
+}
+
 .map .node.safe rect {
     stroke: var(--good);
 }
@@ -1801,6 +1809,8 @@ main:has(> #game:not([hidden])) {
 .exit-south:not(:disabled) .exit-arrow { --nudge: 0, 3px; }
 .exit-west:not(:disabled) .exit-arrow { --nudge: -3px, 0; }
 .exit-east:not(:disabled) .exit-arrow { --nudge: 3px, 0; }
+.exit-up:not(:disabled) .exit-arrow { --nudge: 0, -3px; }
+.exit-down:not(:disabled) .exit-arrow { --nudge: 0, 3px; }
 
 @keyframes exit-nudge {
     50% {
