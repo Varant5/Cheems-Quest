@@ -1,5 +1,8 @@
 package com.cheemsquest.api;
 
+import com.cheemsquest.persistence.Encounter;
+import com.cheemsquest.persistence.EncounterRepository;
+import com.cheemsquest.persistence.EnemyRepository;
 import com.cheemsquest.persistence.GameCharacter;
 import com.cheemsquest.persistence.GameCharacterRepository;
 import com.cheemsquest.persistence.ItemRepository;
@@ -18,6 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.util.Arrays;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
@@ -112,6 +116,13 @@ final class TestPlayers {
             jdbc.update("insert into learned_talent (character_id, talent_code) values (?, ?)",
                     UUID.fromString(characterId), talent.name());
         }
+    }
+
+    static void startFight(WebApplicationContext context, String characterId, String... enemyCodes) {
+        EnemyRepository enemies = context.getBean(EnemyRepository.class);
+        EncounterRepository encounters = context.getBean(EncounterRepository.class);
+        update(context, characterId, character -> encounters.save(new Encounter(character,
+                Arrays.stream(enemyCodes).map(code -> enemies.findById(code).orElseThrow()).toList())));
     }
 
     static void teleport(WebApplicationContext context, String characterId, String locationCode) {

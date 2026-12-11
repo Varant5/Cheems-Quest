@@ -1,10 +1,11 @@
 package com.cheemsquest.domain;
 
+import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.combat.Battle;
 import com.cheemsquest.engine.combat.BattleStatus;
-import com.cheemsquest.engine.combat.EnemyAi;
-import com.cheemsquest.engine.combat.RoundResult;
 import com.cheemsquest.engine.combat.PerEnemyAi;
+import com.cheemsquest.engine.combat.RoundResult;
+import com.cheemsquest.engine.combat.Summoner;
 import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusType;
@@ -19,6 +20,7 @@ import com.cheemsquest.persistence.Encounter;
 import com.cheemsquest.persistence.EncounterEnemy;
 import com.cheemsquest.persistence.EncounterRepository;
 import com.cheemsquest.persistence.Enemy;
+import com.cheemsquest.persistence.EnemyRepository;
 import com.cheemsquest.persistence.GameCharacter;
 import com.cheemsquest.persistence.GameCharacterRepository;
 import com.cheemsquest.persistence.InventorySlot;
@@ -45,6 +47,7 @@ public class EncounterService {
     private final EncounterRepository encounters;
     private final GameCharacterRepository characters;
     private final LocationRepository locations;
+    private final EnemyRepository enemyTemplates;
     private final RandomGenerator rng;
     private final ApplicationEventPublisher events;
 
@@ -117,20 +120,38 @@ public class EncounterService {
                     Combatant foe = new Combatant(labels.get(i), encounter.enemyStats(i),
                             encounter.getEnemies().get(i).getCurrentHp());
                     encounter.statusesOf(i).forEach(foe::afflict);
+                    encounter.cooldownsOf(i).forEach(foe::restoreCooldown);
                     return foe;
                 })
                 .toList();
         List<Integer> hpBefore = encounter.getEnemies().stream().map(EncounterEnemy::getCurrentHp).toList();
-        Battle battle = new Battle(player, foes, aiFor(encounter, foes), rng);
+        PerEnemyAi ai = aiFor(encounter, foes);
+        List<Enemy> summoned = new ArrayList<>();
+        Summoner summoner = code -> {
+            Enemy fan = enemyTemplates.findById(code)
+                    .orElseThrow(() -> new IllegalStateException("Summoned enemy " + code + " is missing"));
+            CombatStats stats = fan.stats().scaled(encounter.getPowerPercent());
+            Combatant newcomer = new Combatant(fan.getName(), stats);
+            ai.assign(newcomer, fan.ai());
+            summoned.add(fan);
+            return newcomer;
+        };
+        Battle battle = new Battle(player, foes, ai, rng, summoner, encounter.isSummonUsed());
 
         RoundResult round = runRound(battle, skill, foes, targetPosition);
+        List<Combatant> fighters = battle.getEnemies();
 
         encounter.updatePlayerLuck(player.isLucky());
         encounter.updateStatuses(Encounter.PLAYER, player.getStatuses());
         character.updateHp(player.getHp());
-        for (int i = 0; i < foes.size(); i++) {
-            encounter.updateEnemyHp(i, foes.get(i).getHp());
-            encounter.updateStatuses(i, foes.get(i).getStatuses());
+        summoned.forEach(encounter::addEnemy);
+        if (battle.isSummonUsed()) {
+            encounter.markSummonUsed();
+        }
+        for (int i = 0; i < fighters.size(); i++) {
+            encounter.updateEnemyHp(i, fighters.get(i).getHp());
+            encounter.updateStatuses(i, fighters.get(i).getStatuses());
+            encounter.updateCooldowns(i, fighters.get(i).getCooldowns());
         }
         encounter.updateStatus(round.status());
 
@@ -155,11 +176,12 @@ public class EncounterService {
                     character.addGold(result.gold());
                     rewards.add("Much profit! " + character.getName() + " cashes in " + result.gold() + " gold.");
                 });
-        for (int i = 0; i < foes.size(); i++) {
-            if (hpBefore.get(i) > 0 && !foes.get(i).isAlive()) {
+        for (int i = 0; i < fighters.size(); i++) {
+            boolean aliveBefore = i >= hpBefore.size() || hpBefore.get(i) > 0;
+            if (aliveBefore && !fighters.get(i).isAlive()) {
                 Enemy defeated = encounter.getEnemies().get(i).getEnemy();
                 events.publishEvent(new EnemyDefeatedEvent(
-                        characterId, defeated.getCode(), labels.get(i), encounter.enemyExpReward(i), rewards,
+                        characterId, defeated.getCode(), fighters.get(i).getName(), encounter.enemyExpReward(i), rewards,
                         encounter.getDungeonRun() == null ? null : encounter.getDungeonRun().getId()));
             }
         }
@@ -169,7 +191,7 @@ public class EncounterService {
         }
         log.addAll(rewards.lines());
 
-        return new ActionView(CombatEventView.of(beats, player, foes), log, round.status(), character.getCurrentHp(), character.stats().maxHp(),
+        return new ActionView(CombatEventView.of(beats, player, fighters), log, round.status(), character.getCurrentHp(), character.stats().maxHp(),
                 EncounterView.from(encounter));
     }
 
@@ -225,7 +247,7 @@ public class EncounterService {
         }
     }
 
-    private static EnemyAi aiFor(Encounter encounter, List<Combatant> foes) {
+    private static PerEnemyAi aiFor(Encounter encounter, List<Combatant> foes) {
         PerEnemyAi ai = new PerEnemyAi();
         for (int i = 0; i < foes.size(); i++) {
             ai.assign(foes.get(i), encounter.getEnemies().get(i).getEnemy().ai());

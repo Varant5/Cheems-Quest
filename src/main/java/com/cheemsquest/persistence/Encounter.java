@@ -25,7 +25,9 @@ import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Entity
@@ -60,6 +62,14 @@ public class Encounter {
     @ElementCollection
     @CollectionTable(name = "encounter_status", joinColumns = @JoinColumn(name = "encounter_id"))
     private List<EncounterStatus> statuses = new ArrayList<>();
+
+    @Getter(AccessLevel.NONE)
+    @ElementCollection
+    @CollectionTable(name = "encounter_cooldown", joinColumns = @JoinColumn(name = "encounter_id"))
+    private List<EncounterCooldown> cooldowns = new ArrayList<>();
+
+    @Column(name = "summon_used", nullable = false)
+    private boolean summonUsed;
 
     @Column(name = "player_lucky", nullable = false)
     private boolean playerLucky;
@@ -115,6 +125,27 @@ public class Encounter {
     public void updateStatuses(int combatant, List<StatusEffect> effects) {
         statuses.removeIf(status -> status.getCombatant() == combatant);
         effects.forEach(effect -> statuses.add(new EncounterStatus(combatant, effect)));
+    }
+
+    public void addEnemy(Enemy enemy) {
+        enemies.add(new EncounterEnemy(enemy, enemy.stats().scaled(powerPercent).maxHp()));
+    }
+
+    public Map<String, Integer> cooldownsOf(int combatant) {
+        Map<String, Integer> remaining = new HashMap<>();
+        cooldowns.stream()
+                .filter(cooldown -> cooldown.getCombatant() == combatant)
+                .forEach(cooldown -> remaining.put(cooldown.getSkill(), cooldown.getTurns()));
+        return remaining;
+    }
+
+    public void updateCooldowns(int combatant, Map<String, Integer> remaining) {
+        cooldowns.removeIf(cooldown -> cooldown.getCombatant() == combatant);
+        remaining.forEach((skill, turns) -> cooldowns.add(new EncounterCooldown(combatant, skill, turns)));
+    }
+
+    public void markSummonUsed() {
+        this.summonUsed = true;
     }
 
     public void updatePlayerLuck(boolean lucky) {

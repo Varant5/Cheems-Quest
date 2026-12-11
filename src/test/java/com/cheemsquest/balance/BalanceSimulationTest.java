@@ -10,6 +10,7 @@ import com.cheemsquest.engine.attribute.StatBonus;
 import com.cheemsquest.engine.combat.Battle;
 import com.cheemsquest.engine.combat.BattleStatus;
 import com.cheemsquest.engine.combat.PerEnemyAi;
+import com.cheemsquest.engine.combat.Summoner;
 import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusType;
@@ -95,6 +96,17 @@ class BalanceSimulationTest {
                 new Scenario("Cave: 2 Cave Bats", 4, Stage.TOWER, List.of("CAVE_BAT_SHIBE", "CAVE_BAT_SHIBE"),
                         0.6, 0.95),
                 new Scenario("Mines elite: Cave Bat +90%", 4, Stage.TOWER, List.of("CAVE_BAT_SHIBE"), 190, 0.7, 0.97),
+                new Scenario("Fitness: Fitness Doge", 5, Stage.TOWER, List.of("FITNESS_DOGE"), 0.95, 1.0),
+                new Scenario("Fitness: Influencer Doge", 5, Stage.TOWER, List.of("INFLUENCER_DOGE"), 0.95, 1.0),
+                new Scenario("Fitness: Fitness + Influencer", 5, Stage.TOWER,
+                        List.of("FITNESS_DOGE", "INFLUENCER_DOGE"), 0.7, 0.97),
+                new Scenario("Fitness: 2 Fitness Doges", 5, Stage.TOWER, List.of("FITNESS_DOGE", "FITNESS_DOGE"),
+                        0.7, 0.97),
+                new Scenario("Fitness: 3 Influencers + fan", 5, Stage.TOWER,
+                        List.of("INFLUENCER_DOGE", "INFLUENCER_DOGE", "INFLUENCER_DOGE"), 0.0, 0.6),
+                new Scenario("Weight room: Upperpart Doge", 6, Stage.TOWER, List.of("UPPERPART_DOGE"), 0.85, 1.0),
+                new Scenario("Weight room: 2 Influencers", 6, Stage.TOWER,
+                        List.of("INFLUENCER_DOGE", "INFLUENCER_DOGE"), 0.8, 1.0),
                 new Scenario("Mines boss: Gold Digger", 5, Stage.MOUNTAIN, List.of("GOLD_DIGGER_DOGE"), 0.5, 0.85),
                 new Scenario("Peak boss: Snow Doge", 5, Stage.MOUNTAIN, List.of("SNOW_DOGE"), 0.4, 0.75),
                 new Scenario("Glade: Mushroom Shibe", 6, Stage.MOUNTAIN, List.of("MUSHROOM_SHIBE"), 0.95, 1.0),
@@ -216,7 +228,14 @@ class BalanceSimulationTest {
                 combatants.add(foe);
                 ai.assign(foe, foes.get(i).ai());
             }
-            Battle battle = new Battle(player, combatants, ai, rng);
+            Summoner summoner = code -> {
+                Enemy fan = enemies.findById(code).orElseThrow();
+                Combatant newcomer = new Combatant(fan.getName(), fan.stats().scaled(scenario.powerPercent()));
+                ai.assign(newcomer, fan.ai());
+                combatants.add(newcomer);
+                return newcomer;
+            };
+            Battle battle = new Battle(player, combatants, ai, rng, summoner, false);
             int round = 0;
             while (battle.getStatus() == BattleStatus.PLAYER_TURN && round < MAX_ROUNDS) {
                 Combatant target = weakest(combatants);

@@ -75,7 +75,7 @@ public class Enemy {
 
     @ElementCollection
     @CollectionTable(name = "enemy_skill", joinColumns = @JoinColumn(name = "enemy_code"))
-    @OrderBy("weight DESC")
+    @OrderBy("weight DESC, skill ASC")
     private List<EnemySkill> skills = new ArrayList<>();
 
     @ElementCollection
