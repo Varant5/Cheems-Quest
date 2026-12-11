@@ -1265,7 +1265,6 @@ kbd {
 .entrance-icon {
     width: 32px;
     height: 32px;
-    image-rendering: pixelated;
 }
 
 #entrance-level.too-low {
@@ -1283,7 +1282,6 @@ kbd {
 }
 
 .map .dungeon-badge image {
-    image-rendering: pixelated;
     pointer-events: none;
 }
 
@@ -1315,7 +1313,6 @@ kbd {
 img.legend-dungeon {
     width: 20px;
     height: 20px;
-    image-rendering: pixelated;
 }
 
 @keyframes badge-pulse {

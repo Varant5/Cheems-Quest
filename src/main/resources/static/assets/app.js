@@ -965,6 +965,10 @@ function dungeonHere() {
     return state.dungeons.find((dungeon) => dungeon.entranceCode === state.character.location.code);
 }
 
+function entranceIcon(dungeon) {
+    return `assets/img/dungeons/${dungeon.code.toLowerCase()}_entrance.webp`;
+}
+
 function renderEntrance() {
     const dungeon = dungeonHere();
     const entrance = $("#entrance-card");
@@ -973,6 +977,7 @@ function renderEntrance() {
         return;
     }
     const tooLow = state.character.level < dungeon.requiredLevel;
+    $("#entrance-icon").src = entranceIcon(dungeon);
     $("#entrance-name").textContent = dungeon.name;
     $("#entrance-desc").textContent = dungeon.description;
     $("#entrance-level").textContent = tooLow
@@ -1007,7 +1012,7 @@ function dungeonBadges(locations, center, here) {
         if (ready) classes.push("ready");
         if (state.run && location.code === here) classes.push("active");
         const icon = svg("image", {
-            href: "assets/img/dungeons/entrance.webp",
+            href: entranceIcon(dungeon),
             x: cx - size / 2, y: cy - size / 2, width: size, height: size
         });
         icon.addEventListener("error", () => icon.replaceWith(svg("text", {x: cx, y: cy}, "⛏")));
