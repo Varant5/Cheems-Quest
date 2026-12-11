@@ -42,7 +42,11 @@ const FIRST_ITEM_KEY = 6;
 const STATUS_ICONS = {
     POISON: {icon: "☠️", label: "Poisoned"},
     STUN: {icon: "💫", label: "Stunned"},
-    DROWSY: {icon: "😴", label: "Drowsy"}
+    DROWSY: {icon: "😴", label: "Drowsy"},
+    BLIND: {icon: "📸", label: "Blinded", note: "the next attack misses"},
+    BLEED: {icon: "🩸", label: "Bleeding"},
+    VULNERABLE: {icon: "🎯", label: "Wide open", note: "the next hit on it crits"},
+    SHADES: {icon: "😎", label: "Shades on", note: "immune to flashes"}
 };
 const SKILL_BLOCKERS = {MANA_NAP: "DROWSY"};
 const OBJECTIVE_VERBS = {DEFEAT_ENEMY: "Defeat", VISIT_LOCATION: "Visit", COLLECT_ITEM: "Find", CLEAR_DUNGEON: "Clear"};
@@ -59,7 +63,7 @@ const TYPE_DELAY = 18;
 const MAP_CELL = {width: 96, height: 50, gapX: 26, gapY: 22, padding: 16};
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PLAYER = -1;
-const BEAT_DELAYS = {DEFAULT: 420, SKILL: 300, DOWN: 650, PHASE_SHIFT: 1000};
+const BEAT_DELAYS = {DEFAULT: 420, SKILL: 300, DOWN: 650, PHASE_SHIFT: 1000, SUMMON: 900};
 const FX_TARGET_BEATS = new Set(["HIT", "CRITICAL", "MISS", "STATUS"]);
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 const SCENE_DEBUG = new URLSearchParams(window.location.search).get("debug") === "scene";
@@ -1483,37 +1487,41 @@ function setEncounter(encounter) {
 
 function statusBadges(statuses) {
     return statuses.map((status) => {
-        const {icon, label} = STATUS_ICONS[status.type];
+        const {icon, label, note} = STATUS_ICONS[status.type];
+        const lasting = status.type === "BLIND" || status.type === "VULNERABLE";
         const turns = status.turns === 1 ? "1 turn" : `${status.turns} turns`;
-        return el("span", {className: `status ${status.type}`, title: `${label} for ${turns}`, textContent: `${icon}${status.turns}`});
+        const title = lasting ? `${label}: ${note}` : `${label} for ${turns}${note ? `, ${note}` : ""}`;
+        return el("span", {className: `status ${status.type}`, title, textContent: lasting ? icon : `${icon}${status.turns}`});
     });
 }
 
 function renderEnemies() {
-    $("#enemies").replaceChildren(...state.encounter.enemies.map((enemy) => {
-        const down = enemy.hp <= 0;
-        const bar = el("div", {className: "bar"}, el("div", {className: "fill hp"}));
-        bar.firstChild.style.width = `${(enemy.hp / enemy.maxHp) * 100}%`;
-        const button = el("button", {
-                type: "button",
-                className: `enemy${enemy.position === state.target ? " selected" : ""}${down ? " down" : ""}${enemy.phase > 1 ? " enraged" : ""}`,
-                disabled: down,
-                title: down ? `${enemy.name} is already bonked` : `Target ${enemy.name}`,
-                onclick: () => {
-                    state.target = enemy.position;
-                    renderEnemies();
-                }
-            },
-            el("div", {className: "enemy-body"},
-                el("div", {className: "row"},
-                    el("strong", {textContent: enemy.name}, ...(down ? [] : statusBadges(enemy.statuses))),
-                    el("span", {className: "enemy-hp", textContent: down ? "down" : `${enemy.hp} / ${enemy.maxHp}`})),
-                bar),
-            enemyAvatar(enemy));
-        const item = el("li", {}, button);
-        item.dataset.position = enemy.position;
-        return item;
-    }));
+    $("#enemies").replaceChildren(...state.encounter.enemies.map(enemyCard));
+}
+
+function enemyCard(enemy) {
+    const down = enemy.hp <= 0;
+    const bar = el("div", {className: "bar"}, el("div", {className: "fill hp"}));
+    bar.firstChild.style.width = `${(enemy.hp / enemy.maxHp) * 100}%`;
+    const button = el("button", {
+            type: "button",
+            className: `enemy${enemy.position === state.target ? " selected" : ""}${down ? " down" : ""}${enemy.phase > 1 ? " enraged" : ""}`,
+            disabled: down,
+            title: down ? `${enemy.name} is already bonked` : `Target ${enemy.name}`,
+            onclick: () => {
+                state.target = enemy.position;
+                renderEnemies();
+            }
+        },
+        el("div", {className: "enemy-body"},
+            el("div", {className: "row"},
+                el("strong", {textContent: enemy.name}, ...(down ? [] : statusBadges(enemy.statuses))),
+                el("span", {className: "enemy-hp", textContent: down ? "down" : `${enemy.hp} / ${enemy.maxHp}`})),
+            bar),
+        enemyAvatar(enemy));
+    const item = el("li", {}, button);
+    item.dataset.position = enemy.position;
+    return item;
 }
 
 function lineTone(line) {
@@ -1796,6 +1804,46 @@ function playSkillFx(event, targets) {
             animateAvatar(actor, "lunge");
             flyFx("effects/frost_breath", "❄️", from, to, {grow: 1.5, duration: 300});
             return;
+        case "FLASHING_LIGHT":
+            animateAvatar(actor, "lunge");
+            replay($("#scene"), "flash");
+            if (to) popFx("effects/flashing_light", "📸", {x: from.x, y: from.y - from.size * 0.5, size: from.size}, [
+                {transform: "scale(0.6)", opacity: 0},
+                {transform: "scale(1.1)", opacity: 1, offset: 0.3},
+                {transform: "scale(1.3)", opacity: 0}
+            ], 420);
+            return;
+        case "FAME":
+            animateAvatar(actor, "wobble");
+            popFx("effects/fame", "🤳", {x: from.x, y: from.y - from.size * 0.55, size: from.size}, [
+                {transform: "translateY(10px) scale(0.6)", opacity: 0},
+                {transform: "translateY(-8px) scale(1)", opacity: 1, offset: 0.4},
+                {transform: "translateY(-30px) scale(1)", opacity: 0}
+            ], 800);
+            return;
+        case "QUICK_STEPS":
+            animateAvatar(actor, "dodge");
+            popFx("effects/quick_steps", "💨", {x: from.x, y: from.y + from.size * 0.3, size: from.size}, [
+                {transform: "translateX(-20px) scale(0.6)", opacity: 0},
+                {transform: "translateX(0) scale(1)", opacity: 0.9, offset: 0.4},
+                {transform: "translateX(20px) scale(1)", opacity: 0}
+            ], 500);
+            return;
+        case "CARNET_TOSS":
+            if (!to) break;
+            animateAvatar(actor, "lunge");
+            flyFx("effects/carnet_toss", "🎫", from, to, {arc: from.size * 0.4, spin: 720, duration: 360});
+            return;
+        case "HAMMERFIST":
+            if (!to) break;
+            dash(actor, targets[0], 0.5);
+            popFx("effects/hammerfist", "👊", {x: to.x, y: to.y - to.size * 0.45, size: to.size}, [
+                {transform: "translateY(-40px) scale(1.2)", opacity: 0},
+                {transform: "translateY(0) scale(1)", opacity: 1, offset: 0.5},
+                {transform: "translateY(4px) scale(1.1, 0.8)", opacity: 0}
+            ], 450);
+            replay($("#scene"), "quake");
+            return;
         case "HEADBUTT":
             if (!to) break;
             dash(actor, targets[0], 0.6);
@@ -1863,9 +1911,25 @@ function playBeat(event, hp, result, index) {
             floatText(target, STATUS_ICONS[event.status].icon, "info");
             break;
         case "POISON":
+        case "BLEED":
             animateAvatar(target, "shake");
-            floatText(target, `-${amount}`, "poison");
+            floatText(target, `-${amount}`, type === "BLEED" ? "bleed" : "poison");
             changeHp(hp, target, -amount);
+            break;
+        case "SUMMON": {
+            const newcomer = result.encounter.enemies[target];
+            if (newcomer && !fighter(target)) {
+                const card = enemyCard(newcomer);
+                card.classList.add("joining");
+                $("#enemies").append(card);
+                hp.set(target, newcomer.hp);
+            }
+            floatText(target, "⭐", "info");
+            break;
+        }
+        case "EXTRA_TURN":
+            animateAvatar(actor, "dodge");
+            floatText(actor, "⚡", "info");
             break;
         case "STUNNED":
             animateAvatar(actor, "wobble");

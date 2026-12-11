@@ -22,7 +22,7 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 ## Features
 
 - **Three classes**: Bonk Knight (strength), Such Wizard (intelligence) and Sneaky Doge (agility), each with its own scaling, skill tree and class-locked gear.
-- **Turn-based combat** with fifteen class skills, physical and magic damage, dodging, critical hits, area attacks, multi-enemy fights and status effects (poison, stun, drowsy).
+- **Turn-based combat** with fifteen class skills, physical and magic damage, dodging, critical hits, area attacks, multi-enemy fights and status effects (poison, stun, drowsy, blind, stacking bleed, vulnerable). Enemy skills can have cooldowns, grant an extra move or summon a new enemy mid-fight.
 - **Tactical enemy AI**: weighted skill tables per enemy, adjusted to the fight. Enemies do not re-poison a poisoned Cheems and go for a finishing bite when HP runs low. Bosses switch to a new skill set when their HP drops below a threshold.
 - **World map** of fourteen locations in three regions, with random encounters (packs of up to three enemies from level 3, two before that, while bosses always fight alone), exits gated by level, quest or key item, fog of war over unexplored places, a safe home where Cheems naps to full HP and a monk who heals for gold.
 - **Seeded dungeons**: Bonk Mines and the Forbidden Archive are generated anew for every run from a shareable seed (same seed, same tunnels). Pick a path through layers of fights, elite packs, treasure and rest rooms down to a boss, with loot that is only yours if you get out alive.
@@ -279,6 +279,10 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Soggy Shibe | 32 | magic Toxic Drool that poisons | Soggy Grove, Much Swamp, Bonk Pass | Soggy Raincoat, Star Wand, Doge Fur |
 | Buff Doge | 115 | heavy bonks | Tower Basement | Buff Harness, Stonks Helmet, Legendary Bonk |
 | Mountain Goat Doge | 60 | stunning headbutts, thick hide | Bonk Pass, Echo Cave, Bonk Mines | Headlamp Hat, Comfy Wizard Robe, Spiky Collar |
+| Fitness Doge | 70 | Quick Steps: an extra move right away, then 3 turns of rest; dodges 15% | Fitness Floor | Cheemsburger, Doge Fur, Green Crystal |
+| Influencer Doge | 45 | Flashing Light blinds (the next attack misses, items still work; after that Cheems wears shades for 2 turns), Fame calls a fan once per fight | Fitness Floor, Weight Room | Lucky Dice, Blue Crystal, Spiky Collar |
+| New Year New Me Doge | 40 | Carnet Toss: bleeding that stacks up to 3 times | only answers an influencer's Fame, starstruck for a turn | Cheemsburger, Doge Fur |
+| Upperpart Doge | 160 | Hammerfist: big hit, 50% stun, but stuns itself and is left wide open (next hit crits) | Weight Room | Red Crystal, Spiky Collar, Buff Harness |
 | Cave Bat Shibe | 45 | magic drool, dodges 15% of hits | Echo Cave, Bonk Mines | Bat Fang Necklace, Shadow Cloak, Headlamp Hat |
 | Abominable Snow Doge (boss) | 150 | magic Frost Breath once below half HP | Bonk Peak | Yeti Fur Coat, Galaxy Staff, Frost Bone |
 | Gold Digger Doge (boss) | 170 | bonks and spins | bottom of Bonk Mines | Venom Fang, Golden Pendant, 70 to 110 gold |
