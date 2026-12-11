@@ -129,26 +129,25 @@ class EnemyDefeatedEventTest {
     }
 
     @Test
-    void finishingKarenProblemsUnlocksLegDay() {
+    void legDayNeedsKarenProblemsAndLevelFour() {
         questService.accept(characterId, "KAREN_PROBLEMS");
         for (int i = 0; i < 3; i++) {
             defeat("KAREN_DOGE", "Wild Karen Doge", 20);
         }
+        assertThat(legDay().status()).isEqualTo(QuestStatus.LOCKED);
 
-        assertThat(questService.list(characterId)).filteredOn(quest -> quest.code().equals("LEG_DAY"))
-                .singleElement().satisfies(quest -> assertThat(quest.status()).isEqualTo(QuestStatus.AVAILABLE));
+        cheems().gainExperience(300);
+        assertThat(legDay().status()).isEqualTo(QuestStatus.AVAILABLE);
 
         GameLog log = defeat("BUFF_DOGE", "Buff Doge", 100);
         assertThat(log.lines()).noneMatch(line -> line.startsWith("Quest progress"));
+    }
 
-        questService.accept(characterId, "LEG_DAY");
-        GameLog bossLog = defeat("BUFF_DOGE", "Buff Doge", 100);
-
-        assertThat(bossLog.lines()).contains(
-                "Quest progress: Never Skip Leg Day 1/1.",
-                "QUEST COMPLETE! Never Skip Leg Day. Much hero. Very reward.",
-                "Cheems gains 150 EXP.",
-                "Cheems receives Doge Coin (LEGENDARY).");
+    private QuestView legDay() {
+        return questService.list(characterId).stream()
+                .filter(quest -> quest.code().equals("LEG_DAY"))
+                .findFirst()
+                .orElseThrow();
     }
 
     @Test

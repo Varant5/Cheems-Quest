@@ -8,10 +8,10 @@ import java.util.Map;
 import java.util.Set;
 
 public record LocationView(String code, String name, String description, List<LocationExitView> exits,
-                           List<SceneFeatureView> features, boolean shop, boolean workbench,
+                           List<SceneFeatureView> features, List<NpcView> npcs, boolean shop, boolean workbench,
                            Integer healPricePerHp) {
 
-    static LocationView of(GameCharacter character, Set<String> completedQuestCodes) {
+    static LocationView of(GameCharacter character, QuestCodes questCodes) {
         Location location = character.getLocation();
         Set<String> visited = character.visitedLocationCodes();
         Set<String> itemCodes = character.itemCodes();
@@ -21,7 +21,8 @@ public record LocationView(String code, String name, String description, List<Lo
                     Location target = exit.getValue();
                     boolean discovered = visited.contains(target.getCode());
                     List<String> requirements = location.gate(exit.getKey())
-                            .map(gate -> gate.unmetBy(character.getLevel(), completedQuestCodes, itemCodes))
+                            .map(gate -> gate.unmetBy(character.getLevel(), questCodes.started(), questCodes.completed(),
+                                    itemCodes))
                             .orElse(List.of());
                     return new LocationExitView(exit.getKey(), discovered ? target.getCode() : null,
                             discovered ? target.getName() : GameRules.UNKNOWN_LOCATION_NAME, discovered,
@@ -34,7 +35,7 @@ public record LocationView(String code, String name, String description, List<Lo
                 .map(feature -> new SceneFeatureView(feature.getKey(), ScenePosition.from(feature.getValue())))
                 .toList();
         return new LocationView(location.getCode(), location.getName(), location.getDescription(), exits,
-                features, location.hasShop(), location.hasWorkbench(),
+                features, location.getNpcs().stream().map(NpcView::of).toList(), location.hasShop(), location.hasWorkbench(),
                 location.healPricePerHp().orElse(null));
     }
 }

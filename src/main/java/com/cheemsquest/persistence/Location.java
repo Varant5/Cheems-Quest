@@ -12,6 +12,7 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.MapKeyEnumerated;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -60,6 +61,10 @@ public class Location {
     @Column(name = "heal_price_per_hp")
     private Integer healPricePerHp;
 
+    @Getter(AccessLevel.NONE)
+    @Column(name = "rest_spot", nullable = false)
+    private boolean restSpot;
+
     @ElementCollection
     @CollectionTable(name = "exit_gate", joinColumns = @JoinColumn(name = "location_code"))
     @MapKeyEnumerated(EnumType.STRING)
@@ -91,6 +96,10 @@ public class Location {
     @OrderBy("buyPrice")
     private List<Item> shopItems = new ArrayList<>();
 
+    @OneToMany(mappedBy = "location")
+    @OrderBy("code")
+    private List<Npc> npcs = new ArrayList<>();
+
     public Optional<Location> exit(Direction direction) {
         return Optional.ofNullable(exits.get(direction));
     }
@@ -112,7 +121,7 @@ public class Location {
     }
 
     public boolean isRestSpot() {
-        return isSafe() && healPricePerHp == null;
+        return restSpot;
     }
 
     public boolean hasShop() {

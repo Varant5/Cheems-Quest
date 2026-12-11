@@ -68,12 +68,30 @@ public class Quest {
     @JoinColumn(name = "prerequisite_code")
     private Quest prerequisite;
 
+    @Column(name = "required_level")
+    private Integer requiredLevel;
+
+    @Column(name = "reward_gold", nullable = false)
+    private int rewardGold;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "giver_npc_code")
+    private Npc giver;
+
     public Optional<Item> rewardItem() {
         return Optional.ofNullable(rewardItem);
     }
 
     public Optional<Quest> prerequisite() {
         return Optional.ofNullable(prerequisite);
+    }
+
+    public Optional<Integer> requiredLevel() {
+        return Optional.ofNullable(requiredLevel);
+    }
+
+    public Optional<Npc> giver() {
+        return Optional.ofNullable(giver);
     }
 
     public QuestObjective objective() {

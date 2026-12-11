@@ -3,7 +3,6 @@ package com.cheemsquest.domain;
 import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.persistence.GameCharacter;
 
-import java.util.Set;
 import java.util.UUID;
 
 public record CharacterView(
@@ -20,7 +19,7 @@ public record CharacterView(
         int skillPoints,
         LocationView location) {
 
-    static CharacterView from(GameCharacter character, Set<String> completedQuestCodes) {
+    static CharacterView from(GameCharacter character, QuestCodes questCodes) {
         return new CharacterView(
                 character.getId(),
                 character.getName(),
@@ -33,6 +32,6 @@ public record CharacterView(
                 StatsView.of(character),
                 character.getGold(),
                 character.skillPoints(),
-                LocationView.of(character, completedQuestCodes));
+                LocationView.of(character, questCodes));
     }
 }

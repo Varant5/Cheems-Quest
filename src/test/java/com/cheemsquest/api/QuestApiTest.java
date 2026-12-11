@@ -67,12 +67,25 @@ class QuestApiTest {
 
     @Test
     void lockedQuestCannotBeAccepted() throws Exception {
-        mvc.perform(post("/api/characters/{id}/quests/{code}/accept", id, "KAREN_PROBLEMS"));
+        mvc.perform(post("/api/characters/{id}/quests/{code}/accept", id, "YETI_HUNT"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value(
+                        "Quest The Abominable Snow Doge is locked. Finish Never Skip Leg Day first. Such patience."));
+    }
+
+    @Test
+    void npcQuestIsNotOnTheBoard() throws Exception {
+        mvc.perform(get("/api/characters/{id}/quests", id))
+                .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].giver").value("Owner Doge"))
+                .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].giverLocation").value("Tower Office"))
+                .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].requiredLevel").value(4))
+                .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].rewardGold").value(150))
+                .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].rewardItem").value("Gym Card"));
 
         mvc.perform(post("/api/characters/{id}/quests/{code}/accept", id, "LEG_DAY"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail")
-                        .value("Quest Never Skip Leg Day is locked. Finish Karen Problems first. Such patience."));
+                        .value("Quest Never Skip Leg Day is given by Owner Doge in Tower Office. Much talk first."));
     }
 
     @Test

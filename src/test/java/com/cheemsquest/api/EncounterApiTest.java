@@ -239,6 +239,7 @@ class EncounterApiTest {
     @Test
     void defeatRespawnsCharacterAtHomeWithFullHp() throws Exception {
         TestPlayers.teleport(context, id, "BUFF_DOGE_RECEPTION");
+        TestPlayers.startQuest(context, id, "LEG_DAY");
         TestPlayers.update(context, id, cheems -> {
             cheems.gainExperience(150);
             cheems.updateHp(1);

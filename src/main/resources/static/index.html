@@ -184,6 +184,20 @@
         <span class="legend-lock" aria-hidden="true">🔒</span>gated
     </p>
 </dialog>
+<dialog id="talk-dialog" class="map-dialog talk-dialog" aria-labelledby="talk-name">
+    <div class="talk">
+        <img id="talk-portrait" class="talk-portrait" alt="" width="128" height="128">
+        <div class="talk-body">
+            <div class="map-dialog-header">
+                <h2 id="talk-name"></h2>
+                <button type="button" id="talk-close" class="map-button" title="Leave (Esc)">✕</button>
+            </div>
+            <p id="talk-line" class="talk-line" aria-live="polite"></p>
+            <ol id="talk-choices" class="talk-choices"></ol>
+        </div>
+    </div>
+</dialog>
+
 <dialog id="tree-dialog" class="map-dialog tree-dialog" aria-label="Skill tree">
     <div class="map-dialog-header">
         <h2>Skill tree</h2>

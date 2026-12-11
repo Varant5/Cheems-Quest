@@ -1,7 +1,6 @@
 package com.cheemsquest.domain;
 
 import com.cheemsquest.engine.hero.CharacterClass;
-import com.cheemsquest.engine.quest.QuestStatus;
 import com.cheemsquest.engine.world.Direction;
 import com.cheemsquest.persistence.GameCharacter;
 import com.cheemsquest.persistence.GameCharacterRepository;
@@ -18,9 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -45,19 +42,19 @@ public class CharacterService {
 
         GameCharacter character = new GameCharacter(player, characterName, characterClass, home);
         character.equip(character.addItem(starterWeapon));
-        return CharacterView.from(characters.save(character), Set.of());
+        return CharacterView.from(characters.save(character), QuestCodes.NONE);
     }
 
     @Transactional(readOnly = true)
     public List<CharacterView> list(UUID playerId) {
         return characters.findByPlayerIdOrderByCreatedAt(playerId).stream()
-                .map(character -> CharacterView.from(character, completedQuestCodes(character.getId())))
+                .map(character -> CharacterView.from(character, questCodes(character.getId())))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public CharacterView get(UUID characterId) {
-        return CharacterView.from(load(characterId), completedQuestCodes(characterId));
+        return CharacterView.from(load(characterId), questCodes(characterId));
     }
 
     @Transactional
@@ -76,7 +73,8 @@ public class CharacterService {
                 .orElseThrow(() -> new GameRuleException(
                         "Much wall. You can't go " + direction + " from " + current.getName() + "."));
         current.gate(direction).ifPresent(gate -> {
-            List<String> unmet = gate.unmetBy(character.getLevel(), completedQuestCodes(characterId),
+            QuestCodes questCodes = questCodes(characterId);
+            List<String> unmet = gate.unmetBy(character.getLevel(), questCodes.started(), questCodes.completed(),
                     character.itemCodes());
             if (!unmet.isEmpty()) {
                 throw new GameRuleException("Such gate. To enter " + destination.getName() + " you need "
@@ -95,14 +93,12 @@ public class CharacterService {
         Optional<EncounterView> encounter = encounterService.rollEncounter(character, destination);
         encounter.ifPresent(e -> message.append(' ').append(e.introduction()));
 
-        return new MoveView(message.toString(), LocationView.of(character, completedQuestCodes(characterId)),
+        return new MoveView(message.toString(), LocationView.of(character, questCodes(characterId)),
                 character.getCurrentHp(), character.stats().maxHp(), encounter.orElse(null), log.lines());
     }
 
-    private Set<String> completedQuestCodes(UUID characterId) {
-        return quests.findByCharacterIdAndStatus(characterId, QuestStatus.COMPLETED).stream()
-                .map(progress -> progress.getQuest().getCode())
-                .collect(Collectors.toSet());
+    private QuestCodes questCodes(UUID characterId) {
+        return QuestCodes.of(quests.findByCharacterId(characterId));
     }
 
     private GameCharacter load(UUID characterId) {

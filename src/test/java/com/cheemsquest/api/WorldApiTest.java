@@ -81,6 +81,7 @@ class WorldApiTest {
     @Test
     void stairsLeadToFloorsStackedOverTheReception() throws Exception {
         TestPlayers.teleport(context, id, "BUFF_DOGE_RECEPTION");
+        TestPlayers.giveItem(context, id, "GYM_CARD");
         mvc.perform(post("/api/characters/{id}/move", id).contentType(MediaType.APPLICATION_JSON).content("""
                 {"direction": "UP"}
                 """))

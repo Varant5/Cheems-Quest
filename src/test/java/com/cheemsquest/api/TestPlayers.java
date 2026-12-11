@@ -8,6 +8,7 @@ import com.cheemsquest.persistence.Quest;
 import com.cheemsquest.persistence.QuestProgress;
 import com.cheemsquest.persistence.QuestProgressRepository;
 import com.cheemsquest.persistence.QuestRepository;
+import com.cheemsquest.engine.quest.QuestStatus;
 import com.cheemsquest.engine.skilltree.Talent;
 import com.jayway.jsonpath.JsonPath;
 import org.springframework.http.HttpHeaders;
@@ -91,8 +92,18 @@ final class TestPlayers {
             Quest quest = quests.findById(questCode).orElseThrow();
             QuestProgress progress = new QuestProgress(character, quest);
             IntStream.range(0, quest.getRequiredAmount()).forEach(i -> progress.advance());
+            if (progress.getStatus() == QuestStatus.READY) {
+                progress.turnIn();
+            }
             progresses.save(progress);
         });
+    }
+
+    static void startQuest(WebApplicationContext context, String characterId, String questCode) {
+        QuestRepository quests = context.getBean(QuestRepository.class);
+        QuestProgressRepository progresses = context.getBean(QuestProgressRepository.class);
+        update(context, characterId, character ->
+                progresses.save(new QuestProgress(character, quests.findById(questCode).orElseThrow())));
     }
 
     static void grantTalents(WebApplicationContext context, String characterId, Talent... talents) {

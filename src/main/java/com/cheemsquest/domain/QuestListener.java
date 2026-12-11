@@ -20,7 +20,7 @@ class QuestListener {
 
     private final QuestProgressRepository progresses;
     private final GameCharacterRepository characters;
-    private final ItemRewards itemRewards;
+    private final QuestRewards questRewards;
 
     @EventListener
     @Order(ListenerOrder.QUEST)
@@ -52,22 +52,17 @@ class QuestListener {
             if (progress.getStatus() != QuestStatus.ACTIVE || !quest.objective().countsTowards(type, targetCode)) {
                 continue;
             }
-            boolean completed = progress.advance();
+            QuestStatus status = progress.advance();
             log.add("Quest progress: " + quest.getName() + " " + progress.getProgress() + "/"
                     + quest.getRequiredAmount() + ".");
-            if (completed) {
-                reward(characterId, quest, log);
+            if (status == QuestStatus.COMPLETED) {
+                GameCharacter character = characters.findById(characterId)
+                        .orElseThrow(() -> new NotFoundException("Character " + characterId + " not found"));
+                questRewards.grant(character, quest, log);
+            } else if (status == QuestStatus.READY) {
+                quest.giver().ifPresent(giver -> log.add("Quest ready: " + quest.getName() + ". Report back to "
+                        + giver.getName() + " in " + giver.getLocation().getName() + "."));
             }
         }
-    }
-
-    private void reward(UUID characterId, Quest quest, GameLog log) {
-        GameCharacter character = characters.findById(characterId)
-                .orElseThrow(() -> new NotFoundException("Character " + characterId + " not found"));
-
-        log.add("QUEST COMPLETE! " + quest.getName() + ". Much hero. Very reward.");
-        Rewards.grantExperience(character, quest.getRewardExp(), log);
-        quest.rewardItem().ifPresent(item -> itemRewards.grant(character, item,
-                character.getName() + " receives " + item.getName() + " (" + item.getRarity() + ").", log));
     }
 }

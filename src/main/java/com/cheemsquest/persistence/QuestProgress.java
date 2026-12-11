@@ -58,16 +58,30 @@ public class QuestProgress {
         this.acceptedAt = Instant.now();
     }
 
-    public boolean advance() {
+    public QuestStatus advance() {
         if (status != QuestStatus.ACTIVE) {
             throw new IllegalStateException("quest " + quest.getCode() + " is not active");
         }
         progress++;
         if (quest.objective().isMet(progress)) {
-            status = QuestStatus.COMPLETED;
-            completedAt = Instant.now();
-            return true;
+            if (quest.giver().isPresent()) {
+                status = QuestStatus.READY;
+            } else {
+                complete();
+            }
         }
-        return false;
+        return status;
+    }
+
+    public void turnIn() {
+        if (status != QuestStatus.READY) {
+            throw new IllegalStateException("quest " + quest.getCode() + " is not ready to turn in");
+        }
+        complete();
+    }
+
+    private void complete() {
+        status = QuestStatus.COMPLETED;
+        completedAt = Instant.now();
     }
 }
