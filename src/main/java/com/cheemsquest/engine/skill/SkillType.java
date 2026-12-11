@@ -18,7 +18,12 @@ public enum SkillType {
     DOUBLE_NIBBLE(new DoubleNibble(), true),
     POISON_PAW(new PoisonPaw(), true),
     BACKSTAB(new Backstab(), true),
-    SMOKE_BORK(new SmokeBork(), true);
+    SMOKE_BORK(new SmokeBork(), true),
+    QUICK_STEPS(new QuickSteps(), false),
+    FLASHING_LIGHT(new FlashingLight(), false),
+    FAME(new Fame(), false),
+    CARNET_TOSS(new CarnetToss(), false),
+    HAMMERFIST(new Hammerfist(), false);
 
     private final Skill skill;
     private final boolean playerSkill;

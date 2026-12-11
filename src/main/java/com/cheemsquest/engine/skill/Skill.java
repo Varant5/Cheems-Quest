@@ -38,4 +38,20 @@ public interface Skill {
     default DamageType damageType() {
         return DamageType.PHYSICAL;
     }
+
+    default boolean worksOn(Combatant target) {
+        return true;
+    }
+
+    default int cooldown() {
+        return 0;
+    }
+
+    default boolean extraAction() {
+        return false;
+    }
+
+    default Optional<String> summons() {
+        return Optional.empty();
+    }
 }

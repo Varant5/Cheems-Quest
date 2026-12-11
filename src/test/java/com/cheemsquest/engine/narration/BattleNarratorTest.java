@@ -37,6 +37,26 @@ class BattleNarratorTest {
     }
 
     @Test
+    void onlyTheLastBlowOfTheRoundKnocksDown() {
+        Combatant fainted = new Combatant("Cheems", CombatStats.basic(65, 14, 3), 0);
+        Combatant karen = enemy("Wild Karen Doge", 30);
+        Combatant newYear = enemy("New Year New Me Doge", 30);
+        RoundResult round = new RoundResult(List.of(
+                new StatusTick(fainted, StatusType.BLEED, 4),
+                new SkillResult("BONK", "Bonk", karen, List.of(new Hit(fainted, 9, HitOutcome.HIT))),
+                new SkillResult("CARNET_TOSS", "Carnet Toss", newYear, List.of(new Hit(fainted, 3, HitOutcome.HIT)))),
+                BattleStatus.DEFEAT);
+
+        assertThat(BattleNarrator.narrate(round)).containsExactly(
+                "Cheems bleeds for 4 HP.",
+                "Wild Karen Doge uses Bonk!",
+                "Cheems loses 9 HP.",
+                "New Year New Me Doge uses Carnet Toss!",
+                "Cheems loses 3 HP.",
+                "Cheems is down!");
+    }
+
+    @Test
     void narratesMiss() {
         Combatant karen = enemy("Wild Karen Doge", 30);
 

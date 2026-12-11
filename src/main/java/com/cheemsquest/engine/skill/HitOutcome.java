@@ -5,7 +5,9 @@ public enum HitOutcome {
     CRITICAL,
     MISS,
     HEAL,
-    LUCK;
+    LUCK,
+    EFFECT,
+    BLINDED;
 
     public boolean dealsDamage() {
         return this == HIT || this == CRITICAL;

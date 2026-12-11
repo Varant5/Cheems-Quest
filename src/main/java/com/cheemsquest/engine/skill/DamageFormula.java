@@ -3,6 +3,7 @@ package com.cheemsquest.engine.skill;
 import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.attribute.DamageType;
 import com.cheemsquest.engine.model.Combatant;
+import com.cheemsquest.engine.model.StatusType;
 
 import java.util.random.RandomGenerator;
 
@@ -39,10 +40,14 @@ final class DamageFormula {
                               int critBonusPercent, double defenseFactor, RandomGenerator rng) {
         CombatStats attacker = user.getStats();
         CombatStats defender = target.getStats();
-        if (!lucky && rolls(defender.dodgePercent(), rng)) {
+        boolean exposed = target.has(StatusType.VULNERABLE);
+        if (exposed) {
+            target.cure(StatusType.VULNERABLE);
+        }
+        if (!lucky && !exposed && rolls(defender.dodgePercent(), rng)) {
             return Hit.miss(target);
         }
-        boolean crit = lucky || rolls(Math.min(100, attacker.critPercent() + critBonusPercent), rng);
+        boolean crit = lucky || exposed || rolls(Math.min(100, attacker.critPercent() + critBonusPercent), rng);
         double finalMultiplier = crit ? multiplier * CRIT_MULTIPLIER : multiplier;
         int defense = (int) Math.round(defender.defense(type) * defenseFactor);
         int damage = compute(attacker.attack(type), finalMultiplier, defense, rng);

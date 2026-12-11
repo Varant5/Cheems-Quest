@@ -3,16 +3,24 @@ package com.cheemsquest.engine.narration;
 import com.cheemsquest.engine.combat.RoundResult;
 import com.cheemsquest.engine.model.BattleEvent;
 import com.cheemsquest.engine.model.Combatant;
+import com.cheemsquest.engine.model.ExtraAction;
 import com.cheemsquest.engine.model.PhaseShift;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusTick;
+import com.cheemsquest.engine.model.StatusType;
+import com.cheemsquest.engine.model.Summon;
 import com.cheemsquest.engine.skill.Hit;
 import com.cheemsquest.engine.skill.SkillResult;
 import com.cheemsquest.engine.skill.SkillType;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Predicate;
 
 public final class BattleNarrator {
 
@@ -28,16 +36,48 @@ public final class BattleNarrator {
     }
 
     public static List<Beat> beats(RoundResult round) {
+        Set<Object> lethal = lethalBlows(round.actions());
         return round.actions().stream()
-                .flatMap(action -> beats(action).stream())
+                .flatMap(action -> beats(action, lethal::contains).stream())
                 .toList();
     }
 
     public static List<Beat> beats(BattleEvent event) {
+        return beats(event, blow -> switch (blow) {
+            case Hit hit -> !hit.target().isAlive();
+            case StatusTick tick -> !tick.actor().isAlive();
+            default -> false;
+        });
+    }
+
+    private static Set<Object> lethalBlows(List<BattleEvent> events) {
+        Map<Combatant, Object> lastBlow = new IdentityHashMap<>();
+        for (BattleEvent event : events) {
+            if (event instanceof SkillResult result) {
+                result.hits().stream()
+                        .filter(hit -> hit.outcome().dealsDamage() && hit.damage() > 0)
+                        .forEach(hit -> lastBlow.put(hit.target(), hit));
+            } else if (event instanceof StatusTick tick && tick.damage() > 0) {
+                lastBlow.put(tick.actor(), tick);
+            }
+        }
+        Set<Object> lethal = Collections.newSetFromMap(new IdentityHashMap<>());
+        lastBlow.forEach((combatant, blow) -> {
+            if (!combatant.isAlive()) {
+                lethal.add(blow);
+            }
+        });
+        return lethal;
+    }
+
+    private static List<Beat> beats(BattleEvent event, Predicate<Object> lethal) {
         return switch (event) {
-            case SkillResult result -> skillBeats(result);
-            case StatusTick tick -> tickBeats(tick);
+            case SkillResult result -> skillBeats(result, lethal);
+            case StatusTick tick -> tickBeats(tick, lethal);
             case PhaseShift shift -> List.of(Beat.of(BeatType.PHASE_SHIFT, shift.actor(), shift.announcement()));
+            case Summon summon -> summonBeats(summon);
+            case ExtraAction extra -> List.of(Beat.of(BeatType.EXTRA_TURN, extra.actor(),
+                    extra.actor().getName() + " is warmed up and moves again!"));
             default -> throw new IllegalArgumentException("Unknown battle event " + event);
         };
     }
@@ -46,14 +86,14 @@ public final class BattleNarrator {
         return beats.stream().map(Beat::text).toList();
     }
 
-    private static List<Beat> skillBeats(SkillResult result) {
+    private static List<Beat> skillBeats(SkillResult result, Predicate<Object> lethal) {
         Combatant user = result.user();
         List<Beat> beats = new ArrayList<>();
         beats.add(Beat.of(BeatType.SKILL, user, user.getName() + " uses " + result.skillName() + "!"));
         for (Hit hit : result.hits()) {
             Combatant target = hit.target();
             String name = target.getName();
-            beats.add(switch (hit.outcome()) {
+            Beat main = switch (hit.outcome()) {
                 case MISS -> Beat.on(BeatType.MISS, user, target, 0, name + " dodges. Such dodge.");
                 case CRITICAL -> Beat.on(BeatType.CRITICAL, user, target, hit.damage(),
                         "CRITICAL! " + name + " loses " + hit.damage() + " HP.");
@@ -62,11 +102,17 @@ public final class BattleNarrator {
                         name + " heals " + hit.damage() + " HP. " + healFlavor(result));
                 case LUCK -> Beat.on(BeatType.LUCK, user, target, 0,
                         name + " feels lucky. The next attack will crit!");
-            });
+                case BLINDED -> Beat.on(BeatType.MISS, user, target, 0,
+                        user.getName() + " can't see a thing and misses " + name + ".");
+                case EFFECT -> null;
+            };
+            if (main != null) {
+                beats.add(main);
+            }
             if (hit.inflicted() != null) {
                 beats.add(new Beat(BeatType.STATUS, user, target, 0, hit.inflicted(), inflicted(name, hit.inflicted())));
             }
-            if (hit.outcome().dealsDamage() && hit.damage() > 0 && !target.isAlive()) {
+            if (hit.outcome().dealsDamage() && hit.damage() > 0 && lethal.test(hit)) {
                 beats.add(Beat.on(BeatType.DOWN, user, target, 0, name + " is down!"));
             }
         }
@@ -84,22 +130,46 @@ public final class BattleNarrator {
             case STUN -> target + " is stunned! Such dizzy.";
             case DROWSY -> target + " gets drowsy. No more naps "
                     + (effect.turns() == 1 ? "next turn." : "for " + effect.turns() + " turns.");
+            case BLIND -> target + " is blinded by the flash! The next attack will miss.";
+            case BLEED -> target + " is bleeding: " + effect.power() + " damage per turn!";
+            case VULNERABLE -> target + " is wide open! The next hit on it will crit.";
+            case SHADES -> target + " puts on shades. Much cool. No more flashes for " + effect.turns() + " turns.";
         };
     }
 
-    private static List<Beat> tickBeats(StatusTick tick) {
+    private static List<Beat> tickBeats(StatusTick tick, Predicate<Object> lethal) {
         Combatant self = tick.actor();
         String name = self.getName();
         return switch (tick.type()) {
             case POISON -> {
                 Beat poison = Beat.on(BeatType.POISON, self, self, tick.damage(),
                         name + " takes " + tick.damage() + " poison damage.");
-                yield self.isAlive()
+                yield !lethal.test(tick)
                         ? List.of(poison)
                         : List.of(poison, Beat.on(BeatType.DOWN, self, self, 0, name + " is down!"));
             }
+            case BLEED -> {
+                Beat bleed = Beat.on(BeatType.BLEED, self, self, tick.damage(),
+                        name + " bleeds for " + tick.damage() + " HP.");
+                yield !lethal.test(tick)
+                        ? List.of(bleed)
+                        : List.of(bleed, Beat.on(BeatType.DOWN, self, self, 0, name + " is down!"));
+            }
             case STUN -> List.of(Beat.on(BeatType.STUNNED, self, self, 0, name + " is stunned and can't move."));
-            case DROWSY -> List.of();
+            case DROWSY, BLIND, VULNERABLE, SHADES -> List.of();
         };
+    }
+
+    private static List<Beat> summonBeats(Summon summon) {
+        Combatant caller = summon.actor();
+        Combatant fan = summon.summoned();
+        StatusEffect stun = fan.getStatuses().stream()
+                .filter(effect -> effect.type() == StatusType.STUN)
+                .findFirst()
+                .orElse(StatusEffect.stun(1));
+        return List.of(
+                Beat.on(BeatType.SUMMON, caller, fan, 0, fan.getName() + " spots the livestream and joins the fight!"),
+                new Beat(BeatType.STATUS, caller, fan, 0, stun,
+                        fan.getName() + " is starstruck by " + caller.getName() + " and can't move."));
     }
 }

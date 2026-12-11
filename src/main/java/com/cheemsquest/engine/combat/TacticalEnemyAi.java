@@ -6,6 +6,7 @@ import com.cheemsquest.engine.skill.Skill;
 import com.cheemsquest.engine.skill.Targeting;
 
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 
 public final class TacticalEnemyAi implements EnemyAi {
@@ -21,23 +22,38 @@ public final class TacticalEnemyAi implements EnemyAi {
 
     @Override
     public Skill chooseSkill(Combatant enemy, Combatant target, RandomGenerator rng) {
-        WeightedTable.Builder<Skill> adjusted = WeightedTable.builder();
-        boolean anyLeft = false;
+        return chooseSkill(enemy, target, skill -> true, rng);
+    }
+
+    @Override
+    public Skill chooseSkill(Combatant enemy, Combatant target, Predicate<Skill> usable, RandomGenerator rng) {
+        WeightedTable.Builder<Skill> tactical = WeightedTable.builder();
+        WeightedTable.Builder<Skill> fallback = WeightedTable.builder();
+        boolean anyTactical = false;
+        boolean anyUsable = false;
         for (WeightedTable.Entry<Skill> entry : skills.entries()) {
+            if (!usable.test(entry.value())) {
+                continue;
+            }
+            fallback.add(entry.value(), entry.weight());
+            anyUsable = true;
             int weight = weight(entry.value(), entry.weight(), target);
             if (weight > 0) {
-                adjusted.add(entry.value(), weight);
-                anyLeft = true;
+                tactical.add(entry.value(), weight);
+                anyTactical = true;
             }
         }
-        return anyLeft ? adjusted.build().pick(rng) : skills.pick(rng);
+        if (anyTactical) {
+            return tactical.build().pick(rng);
+        }
+        return anyUsable ? fallback.build().pick(rng) : skills.pick(rng);
     }
 
     static int weight(Skill skill, int baseWeight, Combatant target) {
         if (skill.targeting() == Targeting.ALL_ENEMIES) {
             return 0;
         }
-        if (skill.inflicts().filter(target::has).isPresent()) {
+        if (skill.inflicts().filter(target::has).isPresent() || !skill.worksOn(target)) {
             return 0;
         }
         if (skill.finisher() && target.getHp() <= target.getStats().maxHp() * FINISH_THRESHOLD) {

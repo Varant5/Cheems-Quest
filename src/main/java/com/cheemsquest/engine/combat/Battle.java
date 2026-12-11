@@ -2,6 +2,8 @@ package com.cheemsquest.engine.combat;
 
 import com.cheemsquest.engine.model.BattleEvent;
 import com.cheemsquest.engine.model.Combatant;
+import com.cheemsquest.engine.model.StatusEffect;
+import com.cheemsquest.engine.model.Summon;
 import com.cheemsquest.engine.skill.Skill;
 
 import java.util.ArrayList;
@@ -17,15 +19,24 @@ public class Battle {
     private final List<Combatant> enemies;
     private final EnemyAi enemyAi;
     private final RandomGenerator rng;
+    private final Summoner summoner;
     private final List<BattleEvent> log = new ArrayList<>();
+    private boolean summonUsed;
     private final Map<Combatant, Integer> hpAtRoundStart = new IdentityHashMap<>();
     private BattleState state = new PlayerTurn();
 
     public Battle(Combatant player, List<Combatant> enemies, EnemyAi enemyAi, RandomGenerator rng) {
+        this(player, enemies, enemyAi, rng, Summoner.NONE, false);
+    }
+
+    public Battle(Combatant player, List<Combatant> enemies, EnemyAi enemyAi, RandomGenerator rng,
+                  Summoner summoner, boolean summonUsed) {
         this.player = Objects.requireNonNull(player, "player");
-        this.enemies = List.copyOf(enemies);
+        this.enemies = new ArrayList<>(enemies);
         this.enemyAi = Objects.requireNonNull(enemyAi, "enemyAi");
         this.rng = Objects.requireNonNull(rng, "rng");
+        this.summoner = Objects.requireNonNull(summoner, "summoner");
+        this.summonUsed = summonUsed;
         if (!player.isAlive()) {
             throw new IllegalArgumentException("player must be alive to start a battle");
         }
@@ -67,7 +78,11 @@ public class Battle {
     }
 
     public List<Combatant> getEnemies() {
-        return enemies;
+        return List.copyOf(enemies);
+    }
+
+    public boolean isSummonUsed() {
+        return summonUsed;
     }
 
     public List<BattleEvent> getLog() {
@@ -95,6 +110,21 @@ public class Battle {
                 yield List.of(target);
             }
         };
+    }
+
+    boolean usable(Combatant enemy, Skill skill) {
+        return enemy.isReady(skill.code()) && (skill.summons().isEmpty() || !summonUsed);
+    }
+
+    void summon(Combatant caller, String enemyCode) {
+        if (summonUsed) {
+            throw new IllegalStateException("Only one summon per battle");
+        }
+        Combatant summoned = summoner.summon(enemyCode);
+        summonUsed = true;
+        enemies.add(summoned);
+        summoned.afflict(StatusEffect.stun(1));
+        record(new Summon(caller, summoned));
     }
 
     void record(BattleEvent event) {

@@ -1,9 +1,11 @@
 package com.cheemsquest.engine.combat;
 
 import com.cheemsquest.engine.model.Combatant;
+import com.cheemsquest.engine.model.ExtraAction;
 import com.cheemsquest.engine.model.PhaseShift;
 import com.cheemsquest.engine.model.StatusTick;
 import com.cheemsquest.engine.skill.Skill;
+import com.cheemsquest.engine.skill.Targeting;
 
 import java.util.List;
 
@@ -28,12 +30,30 @@ record EnemyTurn() implements BattleState {
             if (ticks.stream().anyMatch(StatusTick::skipsTurn)) {
                 continue;
             }
-            Skill skill = battle.enemyAi().chooseSkill(enemy, player, battle.rng());
-            battle.record(skill.use(enemy, List.of(player), battle.rng()));
+            Skill skill = takeAction(battle, enemy, player);
+            if (player.isAlive() && skill.extraAction()) {
+                battle.record(new ExtraAction(enemy));
+                takeAction(battle, enemy, player);
+            }
             if (!player.isAlive()) {
                 return new Defeat();
             }
         }
         return battle.livingEnemies().isEmpty() ? new Victory() : new PlayerTurn();
+    }
+
+    private static Skill takeAction(Battle battle, Combatant enemy, Combatant player) {
+        Skill skill = battle.enemyAi().chooseSkill(enemy, player, candidate -> battle.usable(enemy, candidate),
+                battle.rng());
+        if (!battle.usable(enemy, skill)) {
+            throw new IllegalStateException(enemy.getName() + " cannot use " + skill.name() + " right now");
+        }
+        List<Combatant> targets = skill.targeting() == Targeting.SELF ? List.of(enemy) : List.of(player);
+        battle.record(skill.use(enemy, targets, battle.rng()));
+        if (skill.cooldown() > 0) {
+            enemy.startCooldown(skill.code(), skill.cooldown());
+        }
+        skill.summons().ifPresent(code -> battle.summon(enemy, code));
+        return skill;
     }
 }

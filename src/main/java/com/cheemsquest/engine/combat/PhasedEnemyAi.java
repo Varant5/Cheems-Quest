@@ -6,6 +6,7 @@ import com.cheemsquest.engine.skill.Skill;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 
 public final class PhasedEnemyAi implements EnemyAi {
@@ -36,9 +37,17 @@ public final class PhasedEnemyAi implements EnemyAi {
 
     @Override
     public Skill chooseSkill(Combatant enemy, Combatant target, RandomGenerator rng) {
+        return current(enemy).chooseSkill(enemy, target, rng);
+    }
+
+    @Override
+    public Skill chooseSkill(Combatant enemy, Combatant target, Predicate<Skill> usable, RandomGenerator rng) {
+        return current(enemy).chooseSkill(enemy, target, usable, rng);
+    }
+
+    private EnemyAi current(Combatant enemy) {
         int phase = phaseAt(enemy.getHp(), enemy.getStats().maxHp());
-        EnemyAi ai = phase == 0 ? opening : phases.get(phase - 1).ai();
-        return ai.chooseSkill(enemy, target, rng);
+        return phase == 0 ? opening : phases.get(phase - 1).ai();
     }
 
     @Override

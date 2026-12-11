@@ -4,6 +4,7 @@ import com.cheemsquest.engine.attribute.CombatStats;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ public class Combatant {
     private final String name;
     private final CombatStats stats;
     private final Map<StatusType, StatusEffect> statuses = new EnumMap<>(StatusType.class);
+    private final Map<String, Integer> cooldowns = new HashMap<>();
     private int hp;
     private boolean lucky;
 
@@ -53,7 +55,32 @@ public class Combatant {
 
     public void afflict(StatusEffect effect) {
         Objects.requireNonNull(effect, "effect");
-        statuses.merge(effect.type(), effect, StatusEffect::strongest);
+        statuses.merge(effect.type(), effect, StatusEffect::merge);
+    }
+
+    public void cure(StatusType type) {
+        statuses.remove(type);
+    }
+
+    public void startCooldown(String skill, int turns) {
+        if (turns <= 0) {
+            throw new IllegalArgumentException("cooldown must last at least one turn, got " + turns);
+        }
+        cooldowns.put(skill, turns + 1);
+    }
+
+    public void restoreCooldown(String skill, int remaining) {
+        if (remaining > 0) {
+            cooldowns.put(skill, remaining);
+        }
+    }
+
+    public boolean isReady(String skill) {
+        return !cooldowns.containsKey(skill);
+    }
+
+    public Map<String, Integer> getCooldowns() {
+        return Map.copyOf(cooldowns);
     }
 
     public List<StatusEffect> getStatuses() {
@@ -70,6 +97,10 @@ public class Combatant {
         if (poison != null && isAlive()) {
             ticks.add(new StatusTick(this, StatusType.POISON, takeDamage(poison.power())));
         }
+        StatusEffect bleed = statuses.get(StatusType.BLEED);
+        if (bleed != null && isAlive()) {
+            ticks.add(new StatusTick(this, StatusType.BLEED, takeDamage(bleed.power())));
+        }
         if (statuses.containsKey(StatusType.STUN) && isAlive()) {
             ticks.add(new StatusTick(this, StatusType.STUN, 0));
         }
@@ -77,12 +108,17 @@ public class Combatant {
         while (entries.hasNext()) {
             Map.Entry<StatusType, StatusEffect> entry = entries.next();
             StatusEffect effect = entry.getValue();
+            if (!effect.type().wearsOff()) {
+                continue;
+            }
             if (effect.turns() == 1) {
                 entries.remove();
             } else {
                 entry.setValue(new StatusEffect(effect.type(), effect.turns() - 1, effect.power()));
             }
         }
+        cooldowns.replaceAll((skill, remaining) -> remaining - 1);
+        cooldowns.values().removeIf(remaining -> remaining <= 0);
         return ticks;
     }
 

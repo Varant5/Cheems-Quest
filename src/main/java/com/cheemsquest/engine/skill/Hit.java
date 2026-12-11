@@ -16,4 +16,12 @@ public record Hit(Combatant target, int damage, HitOutcome outcome, StatusEffect
     public static Hit miss(Combatant target) {
         return new Hit(target, 0, HitOutcome.MISS);
     }
+
+    public static Hit blinded(Combatant target) {
+        return new Hit(target, 0, HitOutcome.BLINDED);
+    }
+
+    public static Hit effect(Combatant target, StatusEffect effect) {
+        return new Hit(target, 0, HitOutcome.EFFECT, effect);
+    }
 }

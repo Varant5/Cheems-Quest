@@ -6,6 +6,7 @@ import com.cheemsquest.engine.skill.Skill;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 
 public final class PerEnemyAi implements EnemyAi {
@@ -20,6 +21,11 @@ public final class PerEnemyAi implements EnemyAi {
     @Override
     public Skill chooseSkill(Combatant enemy, Combatant target, RandomGenerator rng) {
         return aiOf(enemy).chooseSkill(enemy, target, rng);
+    }
+
+    @Override
+    public Skill chooseSkill(Combatant enemy, Combatant target, Predicate<Skill> usable, RandomGenerator rng) {
+        return aiOf(enemy).chooseSkill(enemy, target, usable, rng);
     }
 
     @Override

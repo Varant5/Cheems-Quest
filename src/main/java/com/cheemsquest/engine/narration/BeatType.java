@@ -11,5 +11,8 @@ public enum BeatType {
     POISON,
     STUNNED,
     DOWN,
-    PHASE_SHIFT
+    PHASE_SHIFT,
+    BLEED,
+    SUMMON,
+    EXTRA_TURN
 }

@@ -4,6 +4,8 @@ import java.util.Objects;
 
 public record StatusEffect(StatusType type, int turns, int power) {
 
+    public static final int MAX_BLEED_STACKS = 3;
+
     public StatusEffect {
         Objects.requireNonNull(type, "type");
         if (turns <= 0) {
@@ -26,7 +28,27 @@ public record StatusEffect(StatusType type, int turns, int power) {
         return new StatusEffect(StatusType.DROWSY, turns, 0);
     }
 
-    StatusEffect strongest(StatusEffect other) {
-        return new StatusEffect(type, Math.max(turns, other.turns), Math.max(power, other.power));
+    public static StatusEffect blind() {
+        return new StatusEffect(StatusType.BLIND, 1, 0);
+    }
+
+    public static StatusEffect bleed(int turns, int damagePerStack) {
+        return new StatusEffect(StatusType.BLEED, turns, damagePerStack);
+    }
+
+    public static StatusEffect shades(int turns) {
+        return new StatusEffect(StatusType.SHADES, turns, 0);
+    }
+
+    public static StatusEffect vulnerable() {
+        return new StatusEffect(StatusType.VULNERABLE, 1, 0);
+    }
+
+    StatusEffect merge(StatusEffect added) {
+        int turns = Math.max(this.turns, added.turns);
+        if (type == StatusType.BLEED) {
+            return new StatusEffect(type, turns, Math.min(power + added.power, added.power * MAX_BLEED_STACKS));
+        }
+        return new StatusEffect(type, turns, Math.max(power, added.power));
     }
 }
