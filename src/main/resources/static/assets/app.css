@@ -721,6 +721,7 @@ kbd {
 
 .badge.ACTIVE { color: var(--accent); }
 .badge.COMPLETED { color: var(--good); }
+.badge.READY { color: var(--good); font-weight: 700; }
 .badge.AVAILABLE { color: var(--muted); }
 .badge.LOCKED { color: var(--muted); }
 #quests .item.locked { opacity: 0.6; }
@@ -892,6 +893,109 @@ kbd {
 
 .map-dialog-header h2 {
     margin: 0;
+}
+
+.talk-dialog {
+    width: min(92vw, 640px);
+}
+
+.talk {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.talk-portrait {
+    flex: none;
+    width: 128px;
+    height: 128px;
+    border-radius: 10px;
+    border: 2px solid var(--accent);
+    background: var(--bg);
+    object-fit: cover;
+    transform-origin: 50% 90%;
+}
+
+.talk-dialog.speaking .talk-portrait {
+    animation: talk-bob 0.5s ease-in-out infinite;
+}
+
+@keyframes talk-bob {
+    50% {
+        transform: translateY(-2px) rotate(-1.5deg);
+    }
+}
+
+.talk-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.talk-line {
+    min-height: 4.5em;
+    margin: 10px 0 12px;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.talk-line em {
+    color: var(--muted);
+}
+
+.talk-dialog.speaking .talk-line::after {
+    content: "▍";
+    color: var(--accent);
+    animation: talk-caret 0.7s steps(1) infinite;
+}
+
+@keyframes talk-caret {
+    50% {
+        opacity: 0;
+    }
+}
+
+.talk-choices {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.talk-choice {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel-2);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.talk-choice:hover,
+.talk-choice:focus-visible {
+    border-color: var(--accent);
+    outline: none;
+}
+
+.talk-key {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+@media (max-width: 520px) {
+    .talk {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .talk-portrait {
+        width: 96px;
+        height: 96px;
+    }
 }
 
 .statuses {

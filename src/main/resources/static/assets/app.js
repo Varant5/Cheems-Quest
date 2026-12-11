@@ -55,6 +55,7 @@ const EXIT_SPOTS = {
     DOWN: {x: 75, y: 45, arrow: "⇩", key: "F"}
 };
 const VERTICAL = new Set(["UP", "DOWN"]);
+const TYPE_DELAY = 18;
 const MAP_CELL = {width: 96, height: 50, gapX: 26, gapY: 22, padding: 16};
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PLAYER = -1;
@@ -875,6 +876,7 @@ function renderScene() {
     state.sceneCode = location.code;
     $("#scene-exits").replaceChildren(
         ...location.features.map((feature) => featureSpot(feature, blocked)).filter(Boolean),
+        ...location.npcs.map((npc) => npcSpot(npc, blocked)),
         ...location.exits.map((exit) => exitHotspot(exit, blocked)));
 }
 
@@ -903,6 +905,104 @@ function featureSpot(feature, blocked) {
     button.style.left = `${feature.position.x}%`;
     button.style.top = `${feature.position.y}%`;
     return button;
+}
+
+function npcSpot(npc, blocked) {
+    const button = el("button", {
+            type: "button",
+            className: "feature feature-npc",
+            title: `Talk to ${npc.name}`,
+            disabled: blocked,
+            onclick: () => talkTo(npc.code)
+        },
+        el("span", {className: "feature-icon", textContent: "💬", ariaHidden: "true"}),
+        el("span", {className: "feature-name", textContent: npc.name}));
+    button.setAttribute("aria-label", `Talk to ${npc.name}`);
+    button.style.left = `${npc.position.x}%`;
+    button.style.top = `${npc.position.y}%`;
+    return button;
+}
+
+async function talkTo(npc) {
+    await guarded(async () => {
+        const view = await api("POST", `/characters/${state.character.id}/npcs/${npc}/talk`);
+        const dialog = $("#talk-dialog");
+        if (!dialog.open) {
+            dialog.showModal();
+        }
+        showDialogue(view);
+    });
+}
+
+async function answerNpc(view, choice) {
+    await guarded(async () => {
+        const next = await api("POST", `/characters/${state.character.id}/npcs/${view.npc}/answer`,
+            {node: view.node, choice: choice.index});
+        next.log.forEach((line) => log(line));
+        if (next.log.length) {
+            await refreshGame();
+        }
+        if (next.node) {
+            showDialogue(next);
+        } else {
+            $("#talk-dialog").close();
+        }
+    });
+}
+
+function showDialogue(view) {
+    const close = () => $("#talk-dialog").close();
+    $("#talk-portrait").src = `assets/img/npc/${view.npc.toLowerCase()}_portrait.webp`;
+    $("#talk-name").textContent = view.name;
+    const answers = view.ended
+        ? [{text: "Leave", onclick: close}]
+        : view.choices.map((choice) => ({text: choice.text, onclick: () => answerNpc(view, choice)}));
+    $("#talk-choices").replaceChildren(...answers.map((answer, index) => el("li", {},
+        el("button", {type: "button", className: "talk-choice", onclick: answer.onclick},
+            el("span", {className: "talk-key", textContent: `${index + 1}.`}),
+            el("span", {textContent: answer.text})))));
+    typeLine($("#talk-line"), view.line, $("#talk-choices"));
+}
+
+function typeLine(target, text, after) {
+    clearInterval(state.typing);
+    const segments = text.split(/(\*[^*]+\*)/).filter(Boolean).map((part) => {
+        const emote = part.length > 2 && part.startsWith("*") && part.endsWith("*");
+        return {node: el(emote ? "em" : "span"), text: emote ? part.slice(1, -1) : part};
+    });
+    target.replaceChildren(...segments.map((segment) => segment.node));
+    const dialog = target.closest("dialog");
+    const finish = () => {
+        clearInterval(state.typing);
+        state.typing = null;
+        segments.forEach((segment) => {
+            segment.node.textContent = segment.text;
+        });
+        dialog.classList.remove("speaking");
+        after.hidden = false;
+    };
+    target.onclick = finish;
+    if (REDUCED_MOTION.matches) {
+        finish();
+        return;
+    }
+    after.hidden = true;
+    dialog.classList.add("speaking");
+    let index = 0;
+    let shown = 0;
+    state.typing = setInterval(() => {
+        const segment = segments[index];
+        if (!segment) {
+            finish();
+            return;
+        }
+        shown++;
+        segment.node.textContent = segment.text.slice(0, shown);
+        if (shown >= segment.text.length) {
+            index++;
+            shown = 0;
+        }
+    }, TYPE_DELAY);
 }
 
 function focusPanel(panel) {
@@ -2055,12 +2155,18 @@ function renderQuests(quests) {
     $("#quests").replaceChildren(...quests.map((quest) => {
         const progress = el("div", {className: "bar"}, el("div", {className: "fill exp"}));
         progress.firstChild.style.width = `${(quest.progress / quest.requiredAmount) * 100}%`;
-        const reward = [`${quest.rewardExp} EXP`, quest.rewardItem].filter(Boolean).join(" + ");
-        const started = quest.status === "ACTIVE" || quest.status === "COMPLETED";
+        const reward = [`${quest.rewardExp} EXP`, quest.rewardGold ? `${quest.rewardGold} gold` : null, quest.rewardItem]
+            .filter(Boolean).join(" + ");
+        const started = ["ACTIVE", "READY", "COMPLETED"].includes(quest.status);
         const objective = `${OBJECTIVE_VERBS[quest.objectiveType]} ${quest.target}: ${quest.progress}/${quest.requiredAmount}`;
-        const meta = quest.status === "LOCKED"
-            ? `Requires: ${quest.requires} · Reward: ${reward}`
-            : `${objective} · Reward: ${reward}`;
+        const requires = [quest.requires, quest.requiredLevel ? `level ${quest.requiredLevel}` : null]
+            .filter(Boolean).join(", ");
+        const task = {
+            LOCKED: `Requires: ${requires}`,
+            AVAILABLE: quest.giver ? `Talk to ${quest.giver} in ${quest.giverLocation}` : objective,
+            READY: `Report back to ${quest.giver} in ${quest.giverLocation}`
+        }[quest.status] || objective;
+        const meta = `${task} · Reward: ${reward}`;
         return el("li", {className: `item${quest.status === "LOCKED" ? " locked" : ""}`},
             el("div", {className: "row"},
                 el("span", {className: "name", textContent: quest.name}),
@@ -2069,7 +2175,7 @@ function renderQuests(quests) {
             started ? progress : null,
             el("div", {className: "row meta"},
                 el("span", {textContent: meta}),
-                quest.status === "AVAILABLE"
+                quest.status === "AVAILABLE" && !quest.giver
                     ? el("button", {type: "button", className: "primary", textContent: "Accept", onclick: () => acceptQuest(quest)})
                     : null));
     }));
@@ -2319,6 +2425,17 @@ function onKey(event) {
     const direction = KEY_DIRECTIONS[event.key];
     const digit = /^[1-9]$/.test(event.key) ? Number(event.key) : null;
     const skill = digit && digit < FIRST_ITEM_KEY ? learnedSkills()[digit - 1] : null;
+    if ($("#talk-dialog").open) {
+        const answer = digit && !$("#talk-choices").hidden && $("#talk-choices").children[digit - 1];
+        if (state.typing && (event.key === " " || event.key === "Enter")) {
+            event.preventDefault();
+            $("#talk-line").click();
+        } else if (answer) {
+            event.preventDefault();
+            answer.querySelector("button").click();
+        }
+        return;
+    }
     if (event.key === "k" || event.key === "K") {
         event.preventDefault();
         closeDialogs("#map-dialog", "#attr-dialog");
@@ -2369,6 +2486,11 @@ async function init() {
     $("#dungeon-leave").addEventListener("click", leaveDungeon);
     $("#dungeon-seed").addEventListener("click", copySeed);
     $("#map-dialog-close").addEventListener("click", () => $("#map-dialog").close());
+    $("#talk-close").addEventListener("click", () => $("#talk-dialog").close());
+    $("#talk-dialog").addEventListener("close", () => {
+        clearInterval(state.typing);
+        state.typing = null;
+    });
     $("#map-dialog").addEventListener("click", (event) => {
         if (event.target === event.currentTarget) {
             event.currentTarget.close();

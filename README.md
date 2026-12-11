@@ -128,7 +128,9 @@ curl -s -X POST localhost:8080/api/characters/$ID/encounter/action \
 | POST | `/api/characters/{id}/workbench/craft` | Craft items from unequipped ingredients |
 | POST | `/api/characters/{id}/heal` | Pay the healer in the current location for missing HP (partial if gold runs out) |
 | GET | `/api/characters/{id}/quests` | Quest log |
-| POST | `/api/characters/{id}/quests/{code}/accept` | Accept a quest |
+| POST | `/api/characters/{id}/quests/{code}/accept` | Accept a quest (NPC quests are accepted by talking) |
+| POST | `/api/characters/{id}/npcs/{npc}/talk` | Start talking to an NPC in the current location |
+| POST | `/api/characters/{id}/npcs/{npc}/answer` | Pick an answer; some accept or turn in a quest |
 | GET | `/api/dungeons` | Dungeons with their entrance and required level |
 | POST | `/api/characters/{id}/dungeon` | Enter a dungeon at its entrance, with an optional `seed` (0 to 999 999 999) |
 | GET | `/api/characters/{id}/dungeon` | Active run: rooms per layer (hidden ones beyond the next layer), bag and seed |
@@ -257,6 +259,12 @@ reached by stairs (R / F):
 
 The map shows the floor Cheems stands on, and a ⇅ marks a location with stairs.
 
+Owner Doge sits in the Tower Office and is the first NPC to talk to. What he says depends on Cheems' quests: he
+hands out Never Skip Leg Day once Cheems is strong enough, takes the report back and pays out, and greets regulars
+with a random line. The basement opens once the quest is accepted, the gym floors need the Gym Card he gives as a
+reward. Dialogues live in the database (`dialogue_node`, `dialogue_line`, `dialogue_choice`), so new NPCs need no code.
+Only the doghouse is a nap spot that restores HP.
+
 Gated exits only open when Cheems reaches a level, finishes a quest or carries an item. {Bonk Mines} and
 {Forbidden Archive} are dungeons entered from Echo Cave and the Forbidden Section. The way back is always open.
 
@@ -286,7 +294,7 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Quest | Objective | Requires | Reward |
 |---|---|---|---|
 | Karen Problems | Defeat 3 Wild Karen Doges | - | 60 EXP, Stonks Helmet |
-| Never Skip Leg Day | Defeat Buff Doge | Karen Problems | 150 EXP, Doge Coin |
+| Never Skip Leg Day | Defeat Buff Doge, report to Owner Doge | Karen Problems, level 4, talk to Owner Doge | 150 EXP, 150 gold, Gym Card |
 | Much Mystery Smell | Visit Much Swamp | - | 25 EXP, Cheemsburger |
 | Manager Material | Find 2 Karen's Wigs | - | 80 EXP, Spiky Collar |
 | The Abominable Snow Doge | Defeat the boss on Bonk Peak | Never Skip Leg Day | 300 EXP, Snow Crown |
