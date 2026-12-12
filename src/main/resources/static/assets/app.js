@@ -1491,8 +1491,16 @@ function statusBadges(statuses) {
         const lasting = status.type === "BLIND" || status.type === "VULNERABLE";
         const turns = status.turns === 1 ? "1 turn" : `${status.turns} turns`;
         const title = lasting ? `${label}: ${note}` : `${label} for ${turns}${note ? `, ${note}` : ""}`;
-        return el("span", {className: `status ${status.type}`, title, textContent: lasting ? icon : `${icon}${status.turns}`});
+        return el("span", {className: `status ${status.type}`, title},
+            statusIcon(status.type), lasting ? null : String(status.turns));
     });
+}
+
+function statusIcon(type) {
+    const fallback = el("span", {className: "status-icon placeholder", textContent: STATUS_ICONS[type].icon, ariaHidden: "true"});
+    const image = el("img", {className: "status-icon", src: `assets/img/statuses/${type.toLowerCase()}.webp`, alt: ""});
+    image.onerror = () => image.replaceWith(fallback);
+    return image;
 }
 
 function renderEnemies() {
@@ -1633,7 +1641,9 @@ function floatText(position, text, kind) {
     if (!host) {
         return;
     }
-    const node = el("span", {className: `float ${kind}`, textContent: text, ariaHidden: "true"});
+    const node = typeof text === "string"
+        ? el("span", {className: `float ${kind}`, textContent: text, ariaHidden: "true"})
+        : el("span", {className: `float ${kind}`, ariaHidden: "true"}, text);
     host.append(node);
     setTimeout(() => node.remove(), 1200);
 }
@@ -1908,7 +1918,7 @@ function playBeat(event, hp, result, index) {
             floatText(target, "🍀", "info");
             break;
         case "STATUS":
-            floatText(target, STATUS_ICONS[event.status].icon, "info");
+            floatText(target, statusIcon(event.status), "info");
             break;
         case "POISON":
         case "BLEED":
@@ -1933,7 +1943,7 @@ function playBeat(event, hp, result, index) {
             break;
         case "STUNNED":
             animateAvatar(actor, "wobble");
-            floatText(actor, STATUS_ICONS.STUN.icon, "info");
+            floatText(actor, statusIcon("STUN"), "info");
             break;
         case "DOWN":
             if (target === PLAYER) {

@@ -1020,6 +1020,41 @@ kbd {
     color: var(--accent);
 }
 
+.status.DROWSY,
+.status.SHADES {
+    color: var(--muted);
+}
+
+.status.BLIND {
+    color: var(--text);
+}
+
+.status.BLEED {
+    color: #e0475b;
+}
+
+.status.VULNERABLE {
+    color: #d9622b;
+}
+
+.status-icon {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
+    object-fit: contain;
+}
+
+.status-icon.placeholder {
+    width: auto;
+    height: auto;
+}
+
+.float .status-icon {
+    width: 30px;
+    height: 30px;
+}
+
 .hero,
 .enemy {
     position: relative;
