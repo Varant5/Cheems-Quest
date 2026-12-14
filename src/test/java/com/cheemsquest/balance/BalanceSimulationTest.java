@@ -88,7 +88,7 @@ class BalanceSimulationTest {
                 new Scenario("Swamp: Soggy Shibe", 2, Stage.BASEMENT, List.of("SOGGY_SHIBE"), 0.95, 1.0),
                 new Scenario("Swamp: 2 Soggy Shibes", 2, Stage.BASEMENT, List.of("SOGGY_SHIBE", "SOGGY_SHIBE"),
                         0.75, 1.0),
-                new Scenario("Tower: Buff Doge", 3, Stage.BASEMENT, List.of("BUFF_DOGE"), 0.4, 0.75),
+                new Scenario("Basement boss: Buff Doge", 4, Stage.BASEMENT, List.of("BUFF_DOGE"), 0.4, 0.75),
                 new Scenario("Pass: Mountain Goat", 4, Stage.TOWER, List.of("MOUNTAIN_GOAT_DOGE"), 0.95, 1.0),
                 new Scenario("Pass: 2 Mountain Goats", 4, Stage.TOWER,
                         List.of("MOUNTAIN_GOAT_DOGE", "MOUNTAIN_GOAT_DOGE"), 0.45, 0.9),

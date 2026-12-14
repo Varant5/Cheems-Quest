@@ -3,6 +3,7 @@ package com.cheemsquest.engine.skill;
 import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.attribute.DamageType;
 import com.cheemsquest.engine.model.Combatant;
+import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
 
 import java.util.random.RandomGenerator;
@@ -40,6 +41,14 @@ final class DamageFormula {
                               int critBonusPercent, double defenseFactor, RandomGenerator rng) {
         CombatStats attacker = user.getStats();
         CombatStats defender = target.getStats();
+        int pumped = user.getStatuses().stream()
+                .filter(effect -> effect.type() == StatusType.PUMPED)
+                .mapToInt(StatusEffect::power)
+                .sum();
+        if (pumped > 0) {
+            user.cure(StatusType.PUMPED);
+            multiplier = multiplier * (100 + pumped) / 100;
+        }
         boolean exposed = target.has(StatusType.VULNERABLE);
         if (exposed) {
             target.cure(StatusType.VULNERABLE);

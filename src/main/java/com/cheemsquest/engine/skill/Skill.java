@@ -43,6 +43,10 @@ public interface Skill {
         return true;
     }
 
+    default boolean usefulFor(Combatant user) {
+        return true;
+    }
+
     default int cooldown() {
         return 0;
     }

@@ -46,7 +46,8 @@ const STATUS_ICONS = {
     BLIND: {icon: "📸", label: "Blinded", note: "the next attack misses"},
     BLEED: {icon: "🩸", label: "Bleeding"},
     VULNERABLE: {icon: "🎯", label: "Wide open", note: "the next hit on it crits"},
-    SHADES: {icon: "😎", label: "Shades on", note: "immune to flashes"}
+    SHADES: {icon: "😎", label: "Shades on", note: "immune to flashes"},
+    PUMPED: {icon: "💪", label: "Pumped", note: "the next hit deals 60% more"}
 };
 const SKILL_BLOCKERS = {MANA_NAP: "DROWSY"};
 const OBJECTIVE_VERBS = {DEFEAT_ENEMY: "Defeat", VISIT_LOCATION: "Visit", COLLECT_ITEM: "Find", CLEAR_DUNGEON: "Clear"};
@@ -60,6 +61,16 @@ const EXIT_SPOTS = {
 };
 const VERTICAL = new Set(["UP", "DOWN"]);
 const TYPE_DELAY = 18;
+const ENEMY_POSES = {
+    BUFF_DOGE: {
+        FLEX: "buff_doge_flex",
+        PROTEIN_SHAKE: "buff_doge_drink",
+        LEG_DAY_STOMP: "buff_doge_phase2_attack",
+        "BONK@2": "buff_doge_phase2_attack",
+        PHASE_SHIFT: "buff_doge_phase2_roar"
+    }
+};
+const POSE_DURATION = 900;
 const MAP_CELL = {width: 96, height: 50, gapX: 26, gapY: 22, padding: 16};
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PLAYER = -1;
@@ -1468,6 +1479,7 @@ function setEncounter(encounter) {
         }
         renderEnemies();
         renderCombatItems();
+        preloadPoses(state.encounter);
     } else {
         state.target = null;
     }
@@ -1488,7 +1500,7 @@ function setEncounter(encounter) {
 function statusBadges(statuses) {
     return statuses.map((status) => {
         const {icon, label, note} = STATUS_ICONS[status.type];
-        const lasting = status.type === "BLIND" || status.type === "VULNERABLE";
+        const lasting = ["BLIND", "VULNERABLE", "PUMPED"].includes(status.type);
         const turns = status.turns === 1 ? "1 turn" : `${status.turns} turns`;
         const title = lasting ? `${label}: ${note}` : `${label} for ${turns}${note ? `, ${note}` : ""}`;
         return el("span", {className: `status ${status.type}`, title},
@@ -1714,6 +1726,11 @@ function dash(actor, target, ratio) {
         animateAvatar(actor, "lunge");
         return;
     }
+    const flip = to.x < from.x ? -1 : 1;
+    spawnFx("effects/dust_dash", "💨", {x: from.x - flip * from.size * 0.2, y: from.y + from.size * 0.3}, from.size * 0.6, [
+        {transform: `scaleX(${flip}) scale(0.5)`, opacity: 0.9},
+        {transform: `scaleX(${flip}) scale(1.1)`, opacity: 0}
+    ], {duration: 450});
     const step = `translate(${(to.x - from.x) * ratio}px, ${(to.y - from.y) * ratio}px)`;
     avatar.animate([{transform: "none"}, {transform: step, offset: 0.45}, {transform: "none"}],
         {duration: 340, easing: "ease-in-out"});
@@ -1831,6 +1848,32 @@ function playSkillFx(event, targets) {
                 {transform: "translateY(-30px) scale(1)", opacity: 0}
             ], 800);
             return;
+        case "FLEX":
+            animateAvatar(actor, "wobble");
+            popFx("effects/flex", "💪", {x: from.x, y: from.y - from.size * 0.5, size: from.size}, [
+                {transform: "scale(0.5)", opacity: 0},
+                {transform: "scale(1.2)", opacity: 1, offset: 0.4},
+                {transform: "scale(1)", opacity: 0}
+            ], 700);
+            return;
+        case "PROTEIN_SHAKE":
+            animateAvatar(actor, "wobble");
+            popFx("effects/protein_shake", "🥤", {x: from.x, y: from.y - from.size * 0.45, size: from.size}, [
+                {transform: "translateY(10px) rotate(-20deg) scale(0.6)", opacity: 0},
+                {transform: "translateY(-6px) rotate(10deg) scale(1)", opacity: 1, offset: 0.4},
+                {transform: "translateY(-24px) rotate(30deg) scale(1)", opacity: 0}
+            ], 750);
+            return;
+        case "LEG_DAY_STOMP":
+            if (!to) break;
+            dash(actor, targets[0], 0.5);
+            popFx("effects/leg_day_stomp", "🦵", {x: to.x, y: to.y + to.size * 0.25, size: to.size}, [
+                {transform: "translateY(-50px) scale(1.1)", opacity: 0},
+                {transform: "translateY(0) scale(1)", opacity: 1, offset: 0.45},
+                {transform: "translateY(0) scale(1.3, 0.7)", opacity: 0}
+            ], 450);
+            replay($("#scene"), "quake");
+            return;
         case "QUICK_STEPS":
             animateAvatar(actor, "dodge");
             popFx("effects/quick_steps", "💨", {x: from.x, y: from.y + from.size * 0.3, size: from.size}, [
@@ -1893,10 +1936,48 @@ function playImpact(target, critical) {
     }
 }
 
+function poseKey(enemyCode, key, phase) {
+    const poses = ENEMY_POSES[enemyCode];
+    return poses && (poses[`${key}@${phase}`] || poses[key]);
+}
+
+function preloadPoses(encounter) {
+    for (const enemy of encounter.enemies) {
+        Object.values(ENEMY_POSES[enemy.code] || {}).forEach((pose) => {
+            new Image().src = `assets/img/animations/${pose}.webp`;
+        });
+    }
+}
+
+function strikePose(position, enemy, key, duration = POSE_DURATION) {
+    const card = fighter(position);
+    const avatar = card?.querySelector("img.avatar");
+    const pose = enemy && avatar && poseKey(enemy.code, key, card.classList.contains("enraged") ? 2 : 1);
+    if (!pose) {
+        return;
+    }
+    const picture = new Image();
+    picture.onload = () => {
+        const original = avatar.src;
+        avatar.src = picture.src;
+        avatar.classList.add("posing");
+        setTimeout(() => {
+            if (avatar.src === picture.src) {
+                avatar.src = original;
+            }
+            avatar.classList.remove("posing");
+        }, duration);
+    };
+    picture.src = `assets/img/animations/${pose}.webp`;
+}
+
 function playBeat(event, hp, result, index) {
     const {type, actor, target, amount} = event;
     switch (type) {
         case "SKILL":
+            if (actor !== PLAYER) {
+                strikePose(actor, result.encounter.enemies[actor], event.skill);
+            }
             playSkillFx(event, beatTargets(result.events, index));
             break;
         case "HIT":
@@ -1960,6 +2041,7 @@ function playBeat(event, hp, result, index) {
                 card.querySelector(".avatar").replaceWith(enemyAvatar(enemy));
                 card.classList.add("enraged");
                 replay(card, "phase-flash");
+                strikePose(actor, enemy, "PHASE_SHIFT", BEAT_DELAYS.PHASE_SHIFT + 200);
             }
             break;
         }

@@ -23,7 +23,10 @@ public enum SkillType {
     FLASHING_LIGHT(new FlashingLight(), false),
     FAME(new Fame(), false),
     CARNET_TOSS(new CarnetToss(), false),
-    HAMMERFIST(new Hammerfist(), false);
+    HAMMERFIST(new Hammerfist(), false),
+    FLEX(new Flex(), false),
+    PROTEIN_SHAKE(new ProteinShake(), false),
+    LEG_DAY_STOMP(new LegDayStomp(), false);
 
     private final Skill skill;
     private final boolean playerSkill;

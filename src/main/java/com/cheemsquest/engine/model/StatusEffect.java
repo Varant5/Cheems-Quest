@@ -40,6 +40,10 @@ public record StatusEffect(StatusType type, int turns, int power) {
         return new StatusEffect(StatusType.SHADES, turns, 0);
     }
 
+    public static StatusEffect pumped(int bonusPercent) {
+        return new StatusEffect(StatusType.PUMPED, 1, bonusPercent);
+    }
+
     public static StatusEffect vulnerable() {
         return new StatusEffect(StatusType.VULNERABLE, 1, 0);
     }

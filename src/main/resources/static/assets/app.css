@@ -529,6 +529,17 @@ label {
     transition: transform 0.2s, filter 0.2s;
 }
 
+.enemy-avatar.posing {
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 6px var(--accent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .enemy-avatar.posing {
+        transform: none;
+    }
+}
+
 .enemy-avatar.placeholder {
     display: grid;
     place-items: center;

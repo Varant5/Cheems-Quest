@@ -37,7 +37,7 @@ public final class TacticalEnemyAi implements EnemyAi {
             }
             fallback.add(entry.value(), entry.weight());
             anyUsable = true;
-            int weight = weight(entry.value(), entry.weight(), target);
+            int weight = entry.value().usefulFor(enemy) ? weight(entry.value(), entry.weight(), target) : 0;
             if (weight > 0) {
                 tactical.add(entry.value(), weight);
                 anyTactical = true;

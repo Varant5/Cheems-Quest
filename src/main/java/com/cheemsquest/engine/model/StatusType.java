@@ -7,7 +7,8 @@ public enum StatusType {
     BLIND(false),
     BLEED(true),
     VULNERABLE(false),
-    SHADES(true);
+    SHADES(true),
+    PUMPED(false);
 
     private final boolean wearsOff;
 

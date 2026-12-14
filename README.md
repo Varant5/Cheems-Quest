@@ -277,7 +277,7 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Neighbor's Lil Doge | 20 | bites and bonks | Wow Forest, Karen's Basement, Soggy Grove, Much Swamp | Very Stick, Spiky Collar |
 | Wild Karen Doge | 35 | bonks, the occasional bite | Karen's Basement, Wow Forest | Karen's Wig, Sneaky Dagger, Spiky Collar |
 | Soggy Shibe | 32 | magic Toxic Drool that poisons | Soggy Grove, Much Swamp, Bonk Pass | Soggy Raincoat, Star Wand, Doge Fur |
-| Buff Doge | 115 | heavy bonks | Tower Basement | Buff Harness, Stonks Helmet, Legendary Bonk |
+| Buff Doge (boss) | 140 | Flex (the next hit deals 60% more) and Protein Shake (heals 20%, rests 4 turns), then Leg Day Stomp (1.4x, 40% stun) below half HP | Tower Basement | Buff Harness, Stonks Helmet, Legendary Bonk |
 | Mountain Goat Doge | 60 | stunning headbutts, thick hide | Bonk Pass, Echo Cave, Bonk Mines | Headlamp Hat, Comfy Wizard Robe, Spiky Collar |
 | Fitness Doge | 70 | Quick Steps: an extra move right away, then 3 turns of rest; dodges 15% | Fitness Floor | Cheemsburger, Doge Fur, Green Crystal |
 | Influencer Doge | 45 | Flashing Light blinds (the next attack misses, items still work; after that Cheems wears shades for 2 turns), Fame calls a fan once per fight | Fitness Floor, Weight Room | Lucky Dice, Blue Crystal, Spiky Collar |
@@ -399,7 +399,7 @@ turns, a fixed talent path, gear found along the way) wins:
 | Fight | Level | Bonk Knight | Such Wizard | Sneaky Doge |
 |---|---|---|---|---|
 | Karen + Lil Doge | 1 | 83% | 76% | 81% |
-| Buff Doge | 3 | 55% | 69% | 71% |
+| Buff Doge | 4 | 56% | 52% | 74% |
 | 2 Mountain Goat Doges | 4 | 67% | 55% | 49% |
 | Gold Digger Doge | 5 | 75% | 51% | 60% |
 | Abominable Snow Doge | 5 | 52% | 41% | 49% |
