@@ -1120,7 +1120,8 @@ kbd {
 .avatar.wobble { animation: wobble 0.6s ease-in-out; }
 
 @keyframes lunge {
-    50% { transform: translateY(-8px) scale(1.1); }
+    30% { transform: translateY(2px) scale(1.05, 0.93); }
+    65% { transform: translateY(-8px) scale(1.1); }
 }
 
 @keyframes shake {
@@ -2069,6 +2070,7 @@ main:has(> #game:not([hidden])) {
 }
 
 .stage .enemy {
+    --avatar-size: calc(clamp(56px, 13cqw, 144px) * var(--enemy-scale, 1));
     flex-direction: column;
     gap: 6px;
     width: auto;
@@ -2127,10 +2129,197 @@ main:has(> #game:not([hidden])) {
     background: none;
     image-rendering: pixelated;
     filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.45));
+    transform-origin: 50% 90%;
+    animation: var(--action, none),
+        breathe var(--breath-time, 2.6s) ease-in-out var(--breath-delay, 0s) infinite;
+}
+
+.stage .avatar.lunge { --action: lunge 0.36s ease-out; }
+.stage .avatar.shake { --action: shake 0.35s ease-in-out; }
+.stage .avatar.smash { --action: smash 0.45s ease-in-out; }
+.stage .avatar.dodge { --action: dodge 0.35s ease-out; }
+.stage .avatar.wobble { --action: wobble 0.6s ease-in-out; }
+
+.auras {
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: var(--avatar-size);
+    aspect-ratio: 1;
+    translate: -50% 0;
+    pointer-events: none;
+}
+
+.aura,
+.aura-part {
+    position: absolute;
+    inset: 0;
+}
+
+.aura-part {
+    display: grid;
+    place-items: center;
+    width: 22%;
+    height: 22%;
+    inset: auto;
+    font-size: calc(var(--avatar-size) * 0.14);
+    line-height: 1;
+}
+
+.aura-part .status-icon {
+    width: 100%;
+    height: 100%;
+}
+
+.aura-stun .aura-part {
+    top: -6%;
+    left: 39%;
+    animation: aura-orbit 1.2s linear infinite;
+    animation-delay: calc(var(--i) * -0.4s);
+}
+
+@keyframes aura-orbit {
+    0% { translate: -130% 0; scale: 0.8; opacity: 0.8; z-index: 1; }
+    25% { translate: 0 25%; scale: 1.1; opacity: 1; z-index: 1; }
+    50% { translate: 130% 0; scale: 0.8; opacity: 0.8; z-index: -1; }
+    75% { translate: 0 -25%; scale: 0.55; opacity: 0.45; z-index: -1; }
+    100% { translate: -130% 0; scale: 0.8; opacity: 0.8; z-index: -1; }
+}
+
+.aura-poison {
+    background: radial-gradient(ellipse 45% 18% at 50% 92%, rgba(122, 214, 92, 0.55), transparent 70%);
+}
+
+.aura-poison .aura-part {
+    bottom: 20%;
+    left: calc(22% + var(--i) * 20%);
+    width: 15%;
+    height: 15%;
+    animation: aura-rise 2.1s ease-in infinite;
+    animation-delay: calc(var(--i) * -0.7s);
+}
+
+@keyframes aura-rise {
+    0% { translate: 0 0; scale: 0.5; opacity: 0; }
+    20% { opacity: 0.9; }
+    100% { translate: 10% -320%; scale: 1; opacity: 0; }
+}
+
+.aura-bleed .aura-part {
+    top: 38%;
+    left: calc(34% + var(--i) * 18%);
+    width: 13%;
+    height: 13%;
+    animation: aura-drip 1.6s ease-in infinite;
+    animation-delay: calc(var(--i) * -0.8s);
+}
+
+@keyframes aura-drip {
+    0% { translate: 0 0; scale: 0.6; opacity: 0; }
+    15% { opacity: 1; }
+    80% { translate: 0 300%; scale: 1; opacity: 1; }
+    100% { translate: 0 320%; scale: 1.3 0.5; opacity: 0; }
+}
+
+.aura-drowsy .aura-part {
+    top: 4%;
+    right: 12%;
+    animation: aura-snooze 2.6s ease-out infinite;
+    animation-delay: calc(var(--i) * -1.3s);
+}
+
+@keyframes aura-snooze {
+    0% { translate: 0 30%; scale: 0.5; opacity: 0; }
+    25% { opacity: 1; }
+    100% { translate: 60% -140%; scale: 1.1; opacity: 0; }
+}
+
+.aura-pumped {
+    z-index: -1;
+    background: radial-gradient(circle at 50% 55%, rgba(232, 64, 64, 0.5), transparent 62%);
+    animation: aura-pulse 0.9s ease-in-out infinite;
+}
+
+.aura-pumped .aura-part {
+    top: 18%;
+    right: 2%;
+    animation: aura-pulse 0.9s ease-in-out infinite;
+}
+
+@keyframes aura-pulse {
+    50% { scale: 1.12; opacity: 0.7; }
+}
+
+.aura-vulnerable {
+    z-index: -1;
+}
+
+.aura-vulnerable .aura-part {
+    bottom: -8%;
+    left: 25%;
+    width: 50%;
+    height: 50%;
+    transform: scaleY(0.35);
+    opacity: 0.85;
+}
+
+.aura-vulnerable .aura-part .status-icon {
+    animation: aura-spin 3s linear infinite;
+}
+
+@keyframes aura-spin {
+    to { rotate: 360deg; }
+}
+
+.aura-blind {
+    background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.15) 45%, transparent 70%);
+    animation: aura-pulse 1.4s ease-in-out infinite;
+}
+
+.aura-shades .aura-part {
+    top: 6%;
+    right: 4%;
+    animation: aura-bob 1.6s ease-in-out infinite;
+}
+
+@keyframes aura-bob {
+    50% { translate: 0 -12%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aura,
+    .aura-part,
+    .aura-part .status-icon {
+        animation: none;
+    }
+}
+
+@keyframes breathe {
+    50% { scale: 1 var(--breath-amp, 1.035); }
+}
+
+.stage .enemy.down .avatar,
+.stage .avatar.fainted {
+    animation: none;
+}
+
+.stage .avatar.fainted {
+    transform: rotate(-90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage .avatar,
+    .stage .avatar.lunge,
+    .stage .avatar.shake,
+    .stage .avatar.smash,
+    .stage .avatar.dodge,
+    .stage .avatar.wobble {
+        animation: none;
+    }
 }
 
 .stage .enemy-avatar {
-    width: calc(clamp(56px, 13cqw, 144px) * var(--enemy-scale, 1));
+    width: var(--avatar-size);
     height: auto;
     aspect-ratio: 1;
 }
@@ -2223,8 +2412,12 @@ main:has(> #game:not([hidden])) {
     z-index: -1;
 }
 
+.stage-hero {
+    --avatar-size: clamp(65px, 15.3cqw, 158px);
+}
+
 .stage-avatar {
-    width: clamp(72px, 17cqw, 176px);
+    width: var(--avatar-size);
     height: auto;
     aspect-ratio: 1;
 }

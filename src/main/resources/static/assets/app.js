@@ -80,6 +80,9 @@ const ENEMY_SCALE = {
     ARCANE_GARGOYLE: 1.2,
     UPPERPART_DOGE: 1.2
 };
+const AURA_PARTS = {STUN: 3, POISON: 3, BLEED: 2, DROWSY: 2, PUMPED: 1, VULNERABLE: 1, BLIND: 0, SHADES: 1};
+const BREATH = {normal: 2.6, boss: 3.4, winded: 1.1};
+const WINDED_BELOW = 0.25;
 const STAGE_SPOTS = {
     DEFAULT: {hero: {x: 14, y: 94}, foes: {x: 66, y: 88}},
     BUFF_DOGE_FITNESS: {hero: {x: 40, y: 86}, foes: {x: 74, y: 86}},
@@ -829,6 +832,63 @@ function renderHeroAvatar() {
     if (stageAvatar.getAttribute("src") !== src) {
         stageAvatar.src = src;
     }
+    breathe($("#stage-hero"), state.character.hp, state.character.maxHp, false);
+}
+
+function breathe(host, hp, maxHp, boss) {
+    if (!host) {
+        return;
+    }
+    const winded = hp > 0 && hp < maxHp * WINDED_BELOW;
+    host.style.setProperty("--breath-time", `${winded ? BREATH.winded : boss ? BREATH.boss : BREATH.normal}s`);
+    host.style.setProperty("--breath-amp", boss ? "1.05" : "1.035");
+    if (!host.style.getPropertyValue("--breath-delay")) {
+        host.style.setProperty("--breath-delay", `-${(Math.random() * BREATH.normal).toFixed(2)}s`);
+    }
+}
+
+function facing(actor, target) {
+    const from = fxPoint(actor);
+    const to = fxPoint(target);
+    return from && to && to.x < from.x ? -1 : 1;
+}
+
+function knockBack(target, attacker, critical) {
+    const avatar = fighter(target)?.querySelector(".avatar");
+    if (!avatar || REDUCED_MOTION.matches) {
+        return;
+    }
+    const away = attacker === undefined || attacker === target ? 0 : -facing(target, attacker);
+    const shadow = "drop-shadow(0 6px 4px rgba(0, 0, 0, 0.45))";
+    const flash = critical
+        ? `brightness(1.4) sepia(1) saturate(6) hue-rotate(-35deg) ${shadow}`
+        : `brightness(2.4) ${shadow}`;
+    const push = (critical ? 18 : 9) * (away || 1);
+    avatar.animate([
+        {transform: "none", filter: flash},
+        {transform: `translateX(${push}px) skewX(${-push / 2}deg) scale(0.94, 1.04)`, filter: flash, offset: 0.2},
+        {transform: `translateX(${push * 0.4}px)`, offset: 0.55},
+        {transform: "none"}
+    ], {duration: critical ? 460 : 320, easing: "ease-out"});
+}
+
+function fall(position) {
+    const host = fighter(position);
+    const avatar = host?.querySelector(".avatar");
+    const at = fxPoint(position);
+    if (!avatar || !at || REDUCED_MOTION.matches) {
+        return;
+    }
+    const tip = position === PLAYER ? -90 : 90;
+    avatar.animate([
+        {transform: "none", opacity: 1},
+        {transform: `translateY(-12px) rotate(${-tip / 10}deg)`, opacity: 1, offset: 0.25},
+        {transform: `rotate(${tip}deg)`, opacity: 0.45}
+    ], {duration: 600, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)"});
+    setTimeout(() => spawnFx("effects/dust_dash", "💨", {x: at.x, y: at.y + at.size * 0.35}, at.size * 0.7, [
+        {transform: `scaleX(${position === PLAYER ? -1 : 1}) scale(0.4)`, opacity: 0.9},
+        {transform: `scaleX(${position === PLAYER ? -1 : 1}) scale(1.2)`, opacity: 0}
+    ], {duration: 500}), 420);
 }
 
 function itemIcon(item, size = "") {
@@ -1519,6 +1579,7 @@ function setEncounter(encounter) {
         preloadPoses(state.encounter);
     } else {
         state.target = null;
+        renderAuras($("#stage-hero"), []);
     }
     renderLocation();
     for (const button of document.querySelectorAll("#inventory .item-actions button")) {
@@ -1543,6 +1604,34 @@ function statusBadges(statuses) {
         return el("span", {className: `status ${status.type}`, title},
             statusIcon(status.type), lasting ? null : String(status.turns));
     });
+}
+
+function renderAuras(host, statuses) {
+    if (!host) {
+        return;
+    }
+    host.querySelector(".auras")?.remove();
+    statuses.forEach((status) => addAura(host, status.type));
+}
+
+function addAura(host, type) {
+    if (!host || !(type in AURA_PARTS)) {
+        return;
+    }
+    let layer = host.querySelector(".auras");
+    if (!layer) {
+        layer = el("div", {className: "auras", ariaHidden: "true"});
+        host.append(layer);
+    }
+    if (layer.querySelector(`.aura-${type.toLowerCase()}`)) {
+        return;
+    }
+    const parts = Array.from({length: AURA_PARTS[type]}, (_, index) => {
+        const part = el("span", {className: "aura-part"}, statusIcon(type));
+        part.style.setProperty("--i", index);
+        return part;
+    });
+    layer.append(el("div", {className: `aura aura-${type.toLowerCase()}`}, ...parts));
 }
 
 function statusIcon(type) {
@@ -1579,6 +1668,10 @@ function enemyCard(enemy) {
         enemyAvatar(enemy));
     if (scale) {
         button.style.setProperty("--enemy-scale", scale);
+    }
+    breathe(button, enemy.hp, enemy.maxHp, (scale || 1) >= 1.35);
+    if (!down) {
+        renderAuras(button, enemy.statuses);
     }
     const item = el("li", {}, button);
     item.dataset.position = enemy.position;
@@ -1713,6 +1806,7 @@ function showHp(position, hp) {
         return;
     }
     card.querySelector(".fill").style.width = `${Math.max(0, hp / enemy.maxHp) * 100}%`;
+    breathe(card, hp, enemy.maxHp, (ENEMY_SCALE[enemy.code] || 1) >= 1.35);
     card.querySelector(".enemy-hp").textContent = hp > 0 ? `${hp} / ${enemy.maxHp}` : "down";
 }
 
@@ -1768,13 +1862,14 @@ function dash(actor, target, ratio) {
         return;
     }
     const flip = to.x < from.x ? -1 : 1;
+    const windUp = `translateX(${-flip * 8}px) rotate(${-flip * 5}deg) scale(0.96, 1.03)`;
     spawnFx("effects/dust_dash", "💨", {x: from.x - flip * from.size * 0.2, y: from.y + from.size * 0.3}, from.size * 0.6, [
         {transform: `scaleX(${flip}) scale(0.5)`, opacity: 0.9},
         {transform: `scaleX(${flip}) scale(1.1)`, opacity: 0}
     ], {duration: 450});
     const step = `translate(${(to.x - from.x) * ratio}px, ${(to.y - from.y) * ratio}px)`;
-    avatar.animate([{transform: "none"}, {transform: step, offset: 0.45}, {transform: "none"}],
-        {duration: 340, easing: "ease-in-out"});
+    avatar.animate([{transform: "none"}, {transform: windUp, offset: 0.25}, {transform: step, offset: 0.55},
+        {transform: "none"}], {duration: 400, easing: "ease-in-out"});
 }
 
 function equippedWeapon() {
@@ -2023,7 +2118,11 @@ function playBeat(event, hp, result, index) {
             break;
         case "HIT":
         case "CRITICAL":
-            animateAvatar(target, type === "CRITICAL" ? "smash" : "shake");
+            if (REDUCED_MOTION.matches) {
+                animateAvatar(target, type === "CRITICAL" ? "smash" : "shake");
+            } else {
+                knockBack(target, actor, type === "CRITICAL");
+            }
             playImpact(target, type === "CRITICAL");
             floatText(target, type === "CRITICAL" ? `-${amount}!` : `-${amount}`, type === "CRITICAL" ? "crit" : "damage");
             changeHp(hp, target, -amount);
@@ -2041,6 +2140,7 @@ function playBeat(event, hp, result, index) {
             break;
         case "STATUS":
             floatText(target, statusIcon(event.status), "info");
+            addAura(fighter(target), event.status);
             break;
         case "POISON":
         case "BLEED":
@@ -2068,6 +2168,8 @@ function playBeat(event, hp, result, index) {
             floatText(actor, statusIcon("STUN"), "info");
             break;
         case "DOWN":
+            fall(target);
+            fighter(target)?.querySelector(".auras")?.remove();
             if (target === PLAYER) {
                 $("#hero-avatar").classList.add("fainted");
                 $("#stage-hero-avatar").classList.add("fainted");
@@ -2133,6 +2235,7 @@ function renderCombatItems() {
     }
     $("#lucky").hidden = !state.encounter.lucky;
     $("#player-statuses").replaceChildren(...statusBadges(state.encounter.playerStatuses));
+    renderAuras($("#stage-hero"), state.encounter.playerStatuses);
     updateSkillLocks();
     const items = combatItems();
     $("#combat-items").hidden = items.length === 0;
