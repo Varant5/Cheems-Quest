@@ -872,6 +872,11 @@ function knockBack(target, attacker, critical) {
     ], {duration: critical ? 460 : 320, easing: "ease-out"});
 }
 
+function setActing(position) {
+    document.querySelectorAll("#stage .acting").forEach((node) => node.classList.remove("acting"));
+    fighter(position)?.classList.add("acting");
+}
+
 function fall(position) {
     const host = fighter(position);
     const avatar = host?.querySelector(".avatar");
@@ -1567,6 +1572,7 @@ function enemyNames(encounter) {
 }
 
 function setEncounter(encounter) {
+    const previousId = state.encounter?.id;
     state.encounter = encounter && encounter.status === "PLAYER_TURN" ? encounter : null;
     $("#combat").hidden = !state.encounter;
     if (state.encounter) {
@@ -1593,6 +1599,84 @@ function setEncounter(encounter) {
     }
     renderDungeon();
     renderCombatScene();
+    if (state.encounter) {
+        setActing(PLAYER);
+    }
+    if (state.encounter && state.encounter.id !== previousId) {
+        requestAnimationFrame(playEntrance);
+    }
+}
+
+function playEntrance() {
+    if (REDUCED_MOTION.matches || !state.encounter) {
+        return;
+    }
+    const width = $("#scene").getBoundingClientRect().width;
+    $("#stage-hero").animate([
+        {transform: `translateX(${-width * 0.12}px)`, opacity: 0},
+        {transform: "none", opacity: 1}
+    ], {duration: 380, easing: "ease-out"});
+    state.encounter.enemies.forEach((enemy, index) => {
+        const item = document.querySelector(`#enemies li[data-position="${enemy.position}"]`);
+        if (!item) {
+            return;
+        }
+        const delay = 120 + index * 160;
+        if ((ENEMY_SCALE[enemy.code] || 1) >= 1.35) {
+            item.animate([
+                {transform: `translateY(${-width * 0.45}px)`, opacity: 0},
+                {transform: `translateY(${-width * 0.45}px)`, opacity: 1, offset: 0.05},
+                {transform: "none", opacity: 1}
+            ], {duration: 520, delay, easing: "cubic-bezier(0.55, 0, 1, 0.45)", fill: "backwards"});
+            setTimeout(() => {
+                replay($("#scene"), "quake");
+                const at = fxPoint(enemy.position);
+                if (at) {
+                    [-1, 1].forEach((side) => spawnFx("effects/dust_dash", "💨",
+                        {x: at.x + side * at.size * 0.35, y: at.y + at.size * 0.4}, at.size * 0.6, [
+                            {transform: `scaleX(${side}) scale(0.4)`, opacity: 0.9},
+                            {transform: `scaleX(${side}) scale(1.2)`, opacity: 0}
+                        ], {duration: 500}));
+                }
+            }, delay + 520);
+        } else {
+            item.animate([
+                {transform: `translateX(${width * 0.35}px)`, opacity: 0},
+                {transform: "translateX(-6px)", opacity: 1, offset: 0.8},
+                {transform: "none", opacity: 1}
+            ], {duration: 480, delay, easing: "ease-out", fill: "backwards"});
+        }
+    });
+}
+
+async function celebrate(result) {
+    if (REDUCED_MOTION.matches) {
+        return;
+    }
+    const exp = result.log.reduce((sum, line) => sum + Number(/ gains (d+) EXP/.exec(line)?.[1] || 0), 0);
+    const at = fxPoint(PLAYER);
+    $("#stage-hero-avatar").animate([
+        {transform: "none"},
+        {transform: "translateY(-12%) scale(0.98, 1.03)", offset: 0.35},
+        {transform: "scale(1.03, 0.97)", offset: 0.7},
+        {transform: "none"}
+    ], {duration: 700, easing: "ease-in-out"});
+    if (at) {
+        const picture = el("img", {src: "assets/img/effects/exp_star.webp", alt: ""});
+        picture.onerror = () => picture.replaceWith(el("span", {className: "fx-emoji", textContent: "⭐"}));
+        const node = el("div", {className: "fx victory-star"}, picture,
+            exp > 0 ? el("span", {className: "victory-exp", textContent: `+${exp} EXP`}) : null);
+        Object.assign(node.style, {left: `${at.x}px`, top: `${at.y - at.size * 0.55}px`,
+            width: `${at.size * 0.32}px`, fontSize: `${Math.round(at.size * 0.22)}px`});
+        $("#stage-fx").append(node);
+        node.animate([
+            {transform: "translateY(10px) scale(0.6)", opacity: 0},
+            {transform: "translateY(-4px) scale(1)", opacity: 1, offset: 0.25},
+            {transform: "translateY(-18px) scale(1)", opacity: 1, offset: 0.75},
+            {transform: "translateY(-30px) scale(1)", opacity: 0}
+        ], {duration: 1400, easing: "ease-out"}).finished.then(() => node.remove(), () => node.remove());
+    }
+    await pause(1000);
 }
 
 function statusBadges(statuses) {
@@ -1853,6 +1937,58 @@ function spawnFx(image, fallback, at, size, keyframes, options) {
     return node;
 }
 
+const MAGE_CASTS = {
+    BORK_BOLT: {emoji: "⚡", glow: "#8fb8ff"},
+    SUCH_FIREBALL: {emoji: "🔥", glow: "#ff9a4a"},
+    BRAIN_FREEZE: {emoji: "🧊", glow: "#9fe6ff"},
+    MUCH_ZAP_STORM: {emoji: "🌩️", glow: "#c9a6ff"},
+    MANA_NAP: {emoji: "💤", glow: "#9fe6c4"}
+};
+const ROGUE_DASHES = new Set(["SNEAKY_NIBBLE", "DOUBLE_NIBBLE", "POISON_PAW", "BACKSTAB"]);
+
+function castCircle(position, glow) {
+    const at = fxPoint(position);
+    const avatar = fighter(position)?.querySelector(".avatar");
+    if (!at || !avatar) {
+        return;
+    }
+    const ring = el("div", {className: "fx cast-ring"});
+    Object.assign(ring.style, {left: `${at.x}px`, top: `${at.y + at.size * 0.42}px`, width: `${at.size * 0.95}px`,
+        height: `${at.size * 0.3}px`});
+    ring.style.setProperty("--glow", glow);
+    $("#stage-fx").append(ring);
+    ring.animate([
+        {transform: "scale(0.3)", opacity: 0},
+        {transform: "scale(1)", opacity: 1, offset: 0.3},
+        {transform: "scale(1.08)", opacity: 0}
+    ], {duration: 650, easing: "ease-out"}).finished.then(() => ring.remove(), () => ring.remove());
+    const shadow = "drop-shadow(0 6px 4px rgba(0, 0, 0, 0.45))";
+    avatar.animate([
+        {filter: shadow},
+        {filter: `drop-shadow(0 0 12px ${glow}) ${shadow}`, offset: 0.4},
+        {filter: shadow}
+    ], {duration: 650});
+}
+
+function afterimages(actor, target, ratio) {
+    const avatar = fighter(actor)?.querySelector("img.avatar");
+    const from = fxPoint(actor);
+    const to = fxPoint(target);
+    if (!avatar || !from || !to) {
+        return;
+    }
+    [1, 2, 3].forEach((step) => {
+        const ghost = el("img", {className: "fx ghost", src: avatar.currentSrc || avatar.src, alt: ""});
+        const t = (step / 4) * ratio;
+        Object.assign(ghost.style, {left: `${from.x + (to.x - from.x) * t}px`, top: `${from.y + (to.y - from.y) * t}px`,
+            width: `${from.size}px`, height: `${from.size}px`});
+        $("#stage-fx").append(ghost);
+        ghost.animate([{opacity: 0}, {opacity: 0.45, offset: 0.2}, {opacity: 0}],
+            {duration: 320, delay: 60 + step * 45, easing: "ease-out", fill: "backwards"})
+            .finished.then(() => ghost.remove(), () => ghost.remove());
+    });
+}
+
 function dash(actor, target, ratio) {
     const avatar = fighter(actor)?.querySelector(".avatar");
     const from = fxPoint(actor);
@@ -2043,6 +2179,44 @@ function playSkillFx(event, targets) {
             ], 380);
             return;
         default:
+            if (MAGE_CASTS[skill]) {
+                const cast = MAGE_CASTS[skill];
+                castCircle(actor, cast.glow);
+                animateAvatar(actor, "lunge");
+                if (skill === "MUCH_ZAP_STORM") {
+                    points.forEach((point) => popFx(`skills/${skill.toLowerCase()}`, cast.emoji,
+                        {x: point.x, y: point.y - point.size * 0.4, size: point.size}, [
+                            {transform: "translateY(-60px) scale(0.8)", opacity: 0},
+                            {transform: "translateY(0) scale(1)", opacity: 1, offset: 0.5},
+                            {transform: "scale(1.2)", opacity: 0}
+                        ], 420));
+                } else if (to && skill !== "MANA_NAP") {
+                    flyFx(`skills/${skill.toLowerCase()}`, cast.emoji, from, to,
+                        {arc: skill === "SUCH_FIREBALL" ? from.size * 0.3 : 0, spin: skill === "BRAIN_FREEZE" ? 360 : 0,
+                            grow: skill === "SUCH_FIREBALL" ? 1.4 : 1, duration: 340});
+                }
+                return;
+            }
+            if (ROGUE_DASHES.has(skill) && to) {
+                afterimages(actor, targets[0], 0.45);
+                dash(actor, targets[0], 0.45);
+                if (skill === "DOUBLE_NIBBLE") {
+                    setTimeout(() => {
+                        afterimages(actor, targets[0], 0.45);
+                        dash(actor, targets[0], 0.45);
+                    }, 260);
+                }
+                return;
+            }
+            if (skill === "SMOKE_BORK") {
+                animateAvatar(actor, "lunge");
+                points.forEach((point) => popFx("skills/smoke_bork", "💨", point, [
+                    {transform: "scale(0.4)", opacity: 0},
+                    {transform: "scale(1.1)", opacity: 0.9, offset: 0.4},
+                    {transform: "scale(1.4)", opacity: 0}
+                ], 600));
+                return;
+            }
             if (actor === PLAYER && skill) {
                 animateAvatar(actor, "lunge");
                 popFx(`items/${skill.toLowerCase()}`, "✨", {x: from.x, y: from.y - from.size * 0.55, size: from.size}, [
@@ -2111,6 +2285,7 @@ function playBeat(event, hp, result, index) {
     const {type, actor, target, amount} = event;
     switch (type) {
         case "SKILL":
+            setActing(actor);
             if (actor !== PLAYER) {
                 strikePose(actor, result.encounter.enemies[actor], event.skill);
             }
@@ -2159,13 +2334,14 @@ function playBeat(event, hp, result, index) {
             floatText(target, "⭐", "info");
             break;
         }
+        case "STUNNED":
+            setActing(actor);
+            animateAvatar(actor, "wobble");
+            floatText(actor, statusIcon("STUN"), "info");
+            break;
         case "EXTRA_TURN":
             animateAvatar(actor, "dodge");
             floatText(actor, "⚡", "info");
-            break;
-        case "STUNNED":
-            animateAvatar(actor, "wobble");
-            floatText(actor, statusIcon("STUN"), "info");
             break;
         case "DOWN":
             fall(target);
@@ -2212,6 +2388,9 @@ async function playAction(body) {
     await animateRound(result);
     result.log.slice(result.events.length).forEach((line, index) =>
         log(line, index === 0 && result.events.length === 0 ? `${lineTone(line)} turn` : lineTone(line)));
+    if (result.status === "VICTORY") {
+        await celebrate(result);
+    }
     $("#hero-avatar").classList.remove("fainted");
     $("#stage-hero-avatar").classList.remove("fainted");
     state.character.hp = result.hp;
