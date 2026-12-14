@@ -71,6 +71,21 @@ const ENEMY_POSES = {
     }
 };
 const POSE_DURATION = 900;
+const ENEMY_SCALE = {
+    BUFF_DOGE: 1.45,
+    SNOW_DOGE: 1.4,
+    LICH_DOGE: 1.4,
+    GOLD_DIGGER_DOGE: 1.35,
+    HEAD_LIBRARIAN: 1.35,
+    ARCANE_GARGOYLE: 1.2,
+    UPPERPART_DOGE: 1.2
+};
+const STAGE_SPOTS = {
+    DEFAULT: {hero: {x: 14, y: 94}, foes: {x: 66, y: 88}},
+    BUFF_DOGE_FITNESS: {hero: {x: 40, y: 86}, foes: {x: 74, y: 86}},
+    BUFF_DOGE_WEIGHT_ROOM: {hero: {x: 30, y: 88}, foes: {x: 66, y: 86}},
+    BUFF_DOGE_BASEMENT: {hero: {x: 28, y: 92}, foes: {x: 60, y: 88}}
+};
 const MAP_CELL = {width: 96, height: 50, gapX: 26, gapY: 22, padding: 16};
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PLAYER = -1;
@@ -874,6 +889,7 @@ function renderScene() {
     const image = new URL(`assets/img/locations/${location.code.toLowerCase()}.webp`, document.baseURI);
     game.style.setProperty("--scene-image", `url("${image.href}")`);
     game.style.setProperty("--scene-hue", sceneHue(location.code));
+    applyStageSpots(state.run ? state.run.dungeon : location.code);
     if (state.run) {
         const dungeon = new URL(`assets/img/dungeons/${state.run.dungeon.toLowerCase()}_scene.webp`, document.baseURI);
         game.style.setProperty("--dungeon-image", `url("${dungeon.href}")`);
@@ -1068,13 +1084,34 @@ function exitHotspot(exit, blocked) {
     return button;
 }
 
+function applyStageSpots(code) {
+    const spots = {...STAGE_SPOTS.DEFAULT, ...STAGE_SPOTS[code]};
+    const scene = $("#scene");
+    scene.style.setProperty("--hero-x", `${spots.hero.x}%`);
+    scene.style.setProperty("--hero-y", `${spots.hero.y}%`);
+    scene.style.setProperty("--foes-x", `${spots.foes.x}%`);
+    scene.style.setProperty("--foes-y", `${spots.foes.y}%`);
+}
+
 function pickScenePoint(event) {
-    if (event.target !== event.currentTarget && event.target.id !== "scene-exits") {
+    const stagePick = event.shiftKey || event.altKey;
+    if (!stagePick && event.target !== event.currentTarget && event.target.id !== "scene-exits") {
         return;
     }
     const box = event.currentTarget.getBoundingClientRect();
     const x = Math.round(((event.clientX - box.left) / box.width) * 100);
     const y = Math.round(((event.clientY - box.top) / box.height) * 100);
+    if (stagePick) {
+        event.preventDefault();
+        event.stopPropagation();
+        const side = event.shiftKey ? "hero" : "foes";
+        $("#scene").style.setProperty(`--${side}-x`, `${x}%`);
+        $("#scene").style.setProperty(`--${side}-y`, `${y}%`);
+        const code = state.run ? state.run.dungeon : state.character.location.code;
+        log(`Stage spot ${code} ${side}: {x: ${x}, y: ${y}}`, "system");
+        navigator.clipboard?.writeText(`${side}: {x: ${x}, y: ${y}}`).catch(() => {});
+        return;
+    }
     const row = `('${state.character.location.code}', '?', ${x}, ${y})`;
     log(`Scene point ${row}`, "system");
     navigator.clipboard?.writeText(row).catch(() => {});
@@ -1523,6 +1560,7 @@ function enemyCard(enemy) {
     const down = enemy.hp <= 0;
     const bar = el("div", {className: "bar"}, el("div", {className: "fill hp"}));
     bar.firstChild.style.width = `${(enemy.hp / enemy.maxHp) * 100}%`;
+    const scale = ENEMY_SCALE[enemy.code];
     const button = el("button", {
             type: "button",
             className: `enemy${enemy.position === state.target ? " selected" : ""}${down ? " down" : ""}${enemy.phase > 1 ? " enraged" : ""}`,
@@ -1539,6 +1577,9 @@ function enemyCard(enemy) {
                 el("span", {className: "enemy-hp", textContent: down ? "down" : `${enemy.hp} / ${enemy.maxHp}`})),
             bar),
         enemyAvatar(enemy));
+    if (scale) {
+        button.style.setProperty("--enemy-scale", scale);
+    }
     const item = el("li", {}, button);
     item.dataset.position = enemy.position;
     return item;
