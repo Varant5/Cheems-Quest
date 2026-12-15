@@ -135,7 +135,13 @@ class BalanceSimulationTest {
                         List.of("HAUNTED_BOOK_DOGE", "APPRENTICE_CORGI_MAGE"), 140, 0.4, 0.95),
                 new Scenario("Archive elite: Corgi Mage +90%", 8, Stage.LIBRARY, List.of("APPRENTICE_CORGI_MAGE"), 190,
                         0.6, 0.97),
-                new Scenario("Archive boss: Lich Doge", 9, Stage.LIBRARY, List.of("LICH_DOGE"), 0.5, 0.85));
+                new Scenario("Archive boss: Lich Doge", 9, Stage.LIBRARY, List.of("LICH_DOGE"), 0.5, 0.85),
+                new Scenario("Alley: Pickpocket Shibe", 8, Stage.LIBRARY, List.of("PICKPOCKET_SHIBE"), 0.95, 1.0),
+                new Scenario("Alley: Town Watch Doge", 8, Stage.LIBRARY, List.of("TOWN_WATCH_DOGE"), 0.95, 1.0),
+                new Scenario("Alley: Pickpocket + Town Watch", 8, Stage.LIBRARY,
+                        List.of("PICKPOCKET_SHIBE", "TOWN_WATCH_DOGE"), 0.6, 1.0),
+                new Scenario("Alley: 3 Pickpockets", 9, Stage.LIBRARY,
+                        List.of("PICKPOCKET_SHIBE", "PICKPOCKET_SHIBE", "PICKPOCKET_SHIBE"), 0.4, 1.0));
     }
 
     static List<Build> builds() {

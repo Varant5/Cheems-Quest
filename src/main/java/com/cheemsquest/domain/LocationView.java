@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 public record LocationView(String code, String name, String description, List<LocationExitView> exits,
-                           List<SceneFeatureView> features, List<NpcView> npcs, boolean shop, boolean workbench,
+                           List<SceneFeatureView> features, List<NpcView> npcs, boolean shop, String shopkeeper, boolean workbench,
                            Integer healPricePerHp) {
 
     static LocationView of(GameCharacter character, QuestCodes questCodes) {
@@ -35,7 +35,8 @@ public record LocationView(String code, String name, String description, List<Lo
                 .map(feature -> new SceneFeatureView(feature.getKey(), ScenePosition.from(feature.getValue())))
                 .toList();
         return new LocationView(location.getCode(), location.getName(), location.getDescription(), exits,
-                features, location.getNpcs().stream().map(NpcView::of).toList(), location.hasShop(), location.hasWorkbench(),
+                features, location.getNpcs().stream().map(NpcView::of).toList(), location.hasShop(),
+                location.hasShop() ? ShopView.KeeperView.of(location).name() : null, location.hasWorkbench(),
                 location.healPricePerHp().orElse(null));
     }
 }

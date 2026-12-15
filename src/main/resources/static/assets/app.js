@@ -971,15 +971,15 @@ function renderScene() {
     }
     state.sceneCode = location.code;
     $("#scene-exits").replaceChildren(
-        ...location.features.map((feature) => featureSpot(feature, blocked)).filter(Boolean),
+        ...location.features.map((feature) => featureSpot(feature, blocked, location)).filter(Boolean),
         ...location.npcs.map((npc) => npcSpot(npc, blocked)),
         ...location.exits.map((exit) => exitHotspot(exit, blocked)));
 }
 
-function featureSpot(feature, blocked) {
+function featureSpot(feature, blocked, location) {
     const dungeon = dungeonHere();
     const kinds = {
-        SHOP: {icon: "🏪", label: "Shopkeeper", title: "Browse the shopkeeper's wares", open: () => focusPanel("shop")},
+        SHOP: {icon: "🏪", label: location.shopkeeper || "Shopkeeper", title: `Browse ${location.shopkeeper || "the shopkeeper"}'s wares`, open: () => focusPanel("shop")},
         WORKBENCH: {icon: "🔨", label: "Workbench", title: "Craft at the workbench", open: () => focusPanel("workbench")},
         DUNGEON: {icon: "⛏", label: dungeon ? dungeon.name : "Dungeon", title: dungeon ? `Enter ${dungeon.name}` : "Enter the dungeon", open: focusEntrance},
         HEALER: {icon: "🍵", label: "Monk", title: "Ask the monk for healing tea", open: () => focusPanel("healer")}
@@ -2721,8 +2721,7 @@ function renderShop(shop) {
     const gold = state.character.gold;
     $("#shop").replaceChildren(
         el("li", {className: "item npc"},
-            npcCard("merchant", "Shopkeeper Doge",
-                `Welcome to ${shop.location}! Such deals. Very fresh. No refunds.`,
+            npcCard(shop.keeper.code, shop.keeper.name, shop.keeper.greeting,
                 el("span", {className: "price", textContent: `You have ${gold} gold`}))),
         ...shop.offers.map((offer) => el("li", {className: "item"},
             el("div", {className: "row"},

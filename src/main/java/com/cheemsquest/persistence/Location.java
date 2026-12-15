@@ -4,6 +4,7 @@ import com.cheemsquest.engine.world.Direction;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Id;
@@ -64,6 +65,10 @@ public class Location {
     @Getter(AccessLevel.NONE)
     @Column(name = "rest_spot", nullable = false)
     private boolean restSpot;
+
+    @Getter(AccessLevel.NONE)
+    @Embedded
+    private Shopkeeper shopkeeper;
 
     @ElementCollection
     @CollectionTable(name = "exit_gate", joinColumns = @JoinColumn(name = "location_code"))
@@ -126,6 +131,10 @@ public class Location {
 
     public boolean hasShop() {
         return !shopItems.isEmpty();
+    }
+
+    public Optional<Shopkeeper> shopkeeper() {
+        return Optional.ofNullable(shopkeeper);
     }
 
     public Optional<Item> shopItem(String itemCode) {

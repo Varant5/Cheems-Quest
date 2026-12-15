@@ -247,6 +247,18 @@ North of Buff Doge Tower, through the magic mirror, lies the library region:
                          Buff Doge Tower
 ```
 
+West of Shady Path, behind a level 8 gate, lies the village, home of the sneaky doges:
+
+```text
+ Very Back Alley ---- Much Market Square
+                              |
+                        Village Gate ---- Shady Path
+```
+
+On the Market Square nobody fights, and Fence Doge sells goods that fell off a cart, among them the Bandit Mask
+for rogues. Every shop can have its own shopkeeper with a name, a portrait and a greeting. In the Back Alley
+pickpockets and the town watch roam, and a Hooded Doge drops hints about doges who work in the shadows.
+
 Buff Doge Tower is the first location with floors. Its reception stands on the world map, the rest is
 reached by stairs (R / F):
 
@@ -294,6 +306,8 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Arcane Gargoyle | 140 | heavy bonks, stone skin but weak to magic | Much Reading Room, Forbidden Section | Encyclopedia Bonk, Mana Crystal Amulet |
 | Head Librarian (boss) | 295 | bonks, then bites, headbutts and spells once below half HP | Much Reading Room | class weapons, Starry Robe |
 | Lich Doge (boss) | 300 | bonks and drool, then bites and fireballs below 40% HP | bottom of Forbidden Archive | Lich Phylactery (50%) |
+| Pickpocket Shibe | 60 | sneaky and double nibbles, dodges 20% | Back Alley | Lucky Dice, Doge Fur, Bandit Mask |
+| Town Watch Doge | 120 | bonks, stunning respect, thick armor | Back Alley | Cheemsburger, Red Crystal, Spiky Collar |
 
 | Quest | Objective | Requires | Reward |
 |---|---|---|---|

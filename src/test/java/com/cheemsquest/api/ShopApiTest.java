@@ -85,6 +85,8 @@ class ShopApiTest {
         mvc.perform(get("/api/characters/{id}/shop", id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.location").value("Cheems' Doghouse"))
+                .andExpect(jsonPath("$.keeper.code").value("merchant"))
+                .andExpect(jsonPath("$.keeper.name").value("Shopkeeper Doge"))
                 .andExpect(jsonPath("$.gold").value(0))
                 .andExpect(jsonPath("$.offers[*].code").value(contains(
                         "CHEEMSBURGER", "LUCKY_DICE", "DOGE_COIN")))
@@ -95,6 +97,20 @@ class ShopApiTest {
                 .andExpect(jsonPath("$.offers[2].effect").value("PERMANENT_MAIN_ATTRIBUTE"))
                 .andExpect(jsonPath("$.offers[2].effectPower").value(1))
                 .andExpect(jsonPath("$.offers[2].description", containsString("+1 to your main attribute")));
+    }
+
+    @Test
+    void fenceDogeSellsABanditMaskOnTheMarketSquare() throws Exception {
+        TestPlayers.teleport(context, id, "VILLAGE_SQUARE");
+
+        mvc.perform(get("/api/characters/{id}", id))
+                .andExpect(jsonPath("$.location.shopkeeper").value("Fence Doge"));
+        mvc.perform(get("/api/characters/{id}/shop", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.keeper.code").value("fence"))
+                .andExpect(jsonPath("$.keeper.greeting", containsString("fell off a cart")))
+                .andExpect(jsonPath("$.offers[*].code").value(contains("CHEEMSBURGER", "LUCKY_DICE", "BANDIT_MASK")))
+                .andExpect(jsonPath("$.offers[2].requiredClass").value("ROGUE"));
     }
 
     @Test
