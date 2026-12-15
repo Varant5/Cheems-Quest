@@ -259,6 +259,10 @@ On the Market Square nobody fights, and Fence Doge sells goods that fell off a c
 for rogues. Every shop can have its own shopkeeper with a name, a portrait and a greeting. In the Back Alley
 pickpockets and the town watch roam, and a Hooded Doge drops hints about doges who work in the shadows.
 
+The Hooded Doge recruits for the thieves' guild from level 8: three Stolen Purses taken off the pickpockets buy a
+Guild Token, which opens the cellar hatch in the alley. Below lies the Much Sneaky Den (-1), where the Guild Master
+hands out the next job.
+
 Buff Doge Tower is the first location with floors. Its reception stands on the world map, the rest is
 reached by stairs (R / F):
 
@@ -306,7 +310,7 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Arcane Gargoyle | 140 | heavy bonks, stone skin but weak to magic | Much Reading Room, Forbidden Section | Encyclopedia Bonk, Mana Crystal Amulet |
 | Head Librarian (boss) | 295 | bonks, then bites, headbutts and spells once below half HP | Much Reading Room | class weapons, Starry Robe |
 | Lich Doge (boss) | 300 | bonks and drool, then bites and fireballs below 40% HP | bottom of Forbidden Archive | Lich Phylactery (50%) |
-| Pickpocket Shibe | 60 | sneaky and double nibbles, dodges 20% | Back Alley | Lucky Dice, Doge Fur, Bandit Mask |
+| Pickpocket Shibe | 60 | sneaky and double nibbles, dodges 20% | Back Alley | Stolen Purse, Lucky Dice, Doge Fur, Bandit Mask |
 | Town Watch Doge | 120 | bonks, stunning respect, thick armor | Back Alley | Cheemsburger, Red Crystal, Spiky Collar |
 
 | Quest | Objective | Requires | Reward |
@@ -321,6 +325,8 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Much Lost Pages | Find 5 Ancient Pages | Much Paperwork | 200 EXP, Reading Glasses |
 | Very Overdue | Defeat the Head Librarian | Much Lost Pages | 400 EXP, Mana Crystal Amulet |
 | Much Forbidden, Very Knowledge | Clear the Forbidden Archive | Very Overdue | 400 EXP, Doge Coin |
+| Much Sneaky, Very Recruit | Find 3 Stolen Purses, bring them to the Hooded Doge | level 8, talk to the Hooded Doge | 250 EXP, 100 gold, Guild Token |
+| Watch Out | Defeat 4 Town Watch Doges, report to the Guild Master | Much Sneaky, Very Recruit, talk to the Guild Master | 300 EXP, 150 gold, Lucky Dice |
 
 ## Dungeons
 

@@ -116,6 +116,55 @@ class NpcApiTest {
                 .andExpect(jsonPath("$.location.code").value("BUFF_DOGE_BASEMENT"));
     }
 
+    private ResultActions talk(String npc) throws Exception {
+        return mvc.perform(post("/api/characters/{id}/npcs/{npc}/talk", id, npc));
+    }
+
+    private ResultActions answer(String npc, String node, int choice) throws Exception {
+        return mvc.perform(post("/api/characters/{id}/npcs/{npc}/answer", id, npc)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"node\": \"" + node + "\", \"choice\": " + choice + "}"));
+    }
+
+    @Test
+    void hoodedDogeRecruitsOnlyFromLevelEight() throws Exception {
+        TestPlayers.teleport(context, id, "VILLAGE_ALLEY");
+
+        talk("HOODED_DOGE").andExpect(jsonPath("$.node").value("HOODED_GREETING"));
+        answer("HOODED_DOGE", "HOODED_GREETING", 0)
+                .andExpect(jsonPath("$.node").value("HOODED_WHO"))
+                .andExpect(jsonPath("$.choices[0].index").value(0));
+        answer("HOODED_DOGE", "HOODED_WHO", 0).andExpect(jsonPath("$.node").value("HOODED_NOT_READY"));
+
+        TestPlayers.gainExperience(context, id, 1400);
+        answer("HOODED_DOGE", "HOODED_WHO", 1)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.node").value("HOODED_OFFER"));
+        talk("HOODED_DOGE")
+                .andExpect(jsonPath("$.node").value("HOODED_CHECK_IN"))
+                .andExpect(jsonPath("$.choices[0].text").value("Still looking."));
+    }
+
+    @Test
+    void guildTokenOpensTheDenWhereTheGuildMasterHasWork() throws Exception {
+        TestPlayers.teleport(context, id, "VILLAGE_ALLEY");
+
+        move("DOWN")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Such gate. To enter Much Sneaky Den you need Guild Token."));
+
+        TestPlayers.completeQuest(context, id, "SNEAKY_RECRUIT");
+        TestPlayers.giveItem(context, id, "GUILD_TOKEN");
+        move("DOWN")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.location.code").value("THIEVES_DEN"))
+                .andExpect(jsonPath("$.location.npcs[0].code").value("GUILD_MASTER"));
+
+        talk("GUILD_MASTER").andExpect(jsonPath("$.choices[0].text").value("Any work for me?"));
+        answer("GUILD_MASTER", "GM_GREETING", 0).andExpect(jsonPath("$.node").value("GM_OFFER"));
+        talk("GUILD_MASTER").andExpect(jsonPath("$.node").value("GM_CHECK_IN"));
+    }
+
     @Test
     void onlyTheDoghouseIsANapSpot() throws Exception {
         TestPlayers.update(context, id, cheems -> cheems.updateHp(5));
