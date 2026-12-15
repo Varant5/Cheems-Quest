@@ -23,7 +23,7 @@ public record Room(int layer, int column, RoomType type, List<String> enemies, l
         return switch (type) {
             case BOSS -> BASE_POWER;
             case ELITE -> BASE_POWER + layer * POWER_PER_LAYER + ELITE_POWER;
-            case FIGHT, TREASURE, REST -> BASE_POWER + layer * POWER_PER_LAYER;
+            case FIGHT, TREASURE, REST, LOCKED_CHEST, TRAP, GUARD_POST -> BASE_POWER + layer * POWER_PER_LAYER;
         };
     }
 }

@@ -115,7 +115,10 @@ const ROOMS = {
     ELITE: {icon: "💀", name: "Elite pack"},
     TREASURE: {icon: "💰", name: "Treasure"},
     REST: {icon: "🔥", name: "Rest"},
-    BOSS: {icon: "👑", name: "Boss"}
+    BOSS: {icon: "👑", name: "Boss"},
+    LOCKED_CHEST: {icon: "🔒", name: "Locked chest"},
+    TRAP: {icon: "🪤", name: "Trap"},
+    GUARD_POST: {icon: "💂", name: "Guard post"}
 };
 const ROOM_STATES = {CURRENT: "you are here", CLEARED: "cleared", AVAILABLE: "click to enter", LOCKED: "out of reach"};
 const DUNGEON_CELL = {width: 300, row: 62, radius: 21, icon: 32, padding: 26};

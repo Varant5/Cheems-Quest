@@ -261,7 +261,7 @@ pickpockets and the town watch roam, and a Hooded Doge drops hints about doges w
 
 The Hooded Doge recruits for the thieves' guild from level 8: three Stolen Purses taken off the pickpockets buy a
 Guild Token, which opens the cellar hatch in the alley. Below lies the Much Sneaky Den (-1), where the Guild Master
-hands out the next job.
+hands out the next jobs: keeping the town watch busy and, from level 9, the heist on the Bork Bank.
 
 Buff Doge Tower is the first location with floors. Its reception stands on the world map, the rest is
 reached by stairs (R / F):
@@ -312,6 +312,7 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Lich Doge (boss) | 300 | bonks and drool, then bites and fireballs below 40% HP | bottom of Forbidden Archive | Lich Phylactery (50%) |
 | Pickpocket Shibe | 60 | sneaky and double nibbles, dodges 20% | Back Alley | Stolen Purse, Lucky Dice, Doge Fur, Bandit Mask |
 | Town Watch Doge | 120 | bonks, stunning respect, thick armor | Back Alley | Cheemsburger, Red Crystal, Spiky Collar |
+| Much Rich Banker Doge (boss) | 280 | bonks and paper cuts that bleed, then bites and stunning respect below half HP | bottom of Bork Bank Vault | 150 to 230 gold |
 
 | Quest | Objective | Requires | Reward |
 |---|---|---|---|
@@ -327,6 +328,7 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Much Forbidden, Very Knowledge | Clear the Forbidden Archive | Very Overdue | 400 EXP, Doge Coin |
 | Much Sneaky, Very Recruit | Find 3 Stolen Purses, bring them to the Hooded Doge | level 8, talk to the Hooded Doge | 250 EXP, 100 gold, Guild Token |
 | Watch Out | Defeat 4 Town Watch Doges, report to the Guild Master | Much Sneaky, Very Recruit, talk to the Guild Master | 300 EXP, 150 gold, Lucky Dice |
+| Such Heist, Very Vault | Clear the Bork Bank Vault, report to the Guild Master | Watch Out, level 9, talk to the Guild Master | 450 EXP, 300 gold |
 
 ## Dungeons
 
@@ -346,6 +348,19 @@ Only the next layer and the boss are visible. Everything else stays dark until C
 Below the Forbidden Section, the **Forbidden Archive** (level 8+) follows the same rules with seven layers of haunted
 books, librarians and corgi mages. Its treasure rooms hold Ancient Pages and wizard gear, and the Lich Doge at the
 bottom guards the oldest book of all. Clearing it pays 300 EXP and a Mana Crystal Amulet.
+
+From the den of the thieves' guild a tunnel leads into the **Bork Bank Vault** (level 9+), a heist built from three
+room types of its own. Each one tests agility: the chance is 25% plus 4% per point of agility (20% to 95%), and the
+roll comes from the room's seed, so the same seed with the same agility always ends the same way.
+
+| Room | Success | Failure |
+|---|---|---|
+| 🔒 Locked chest | The lock gives up: treasure with double gold | The lockpick snaps and the guards attack |
+| 🪤 Trap | The tripwire is spotted, nothing happens | A sack of coins hits for 20% of max HP, never below 1 HP |
+| 💂 Guard post | Cheems slips by unseen, no fight | A floorboard creaks and the guards attack |
+
+A sneaky doge with plenty of agility skips most guards and empties most chests, while a heavy knight fights his way
+through. The Much Rich Banker Doge waits at the bottom and turns nastier below half HP. Clearing the vault pays 350 EXP.
 
 Gold and items found inside go into a **bag**. EXP counts at once, but the bag pays out only when Cheems beats
 the boss or walks out from a rest room. Fainting, or fleeing from anywhere else, leaves the bag in the tunnels.

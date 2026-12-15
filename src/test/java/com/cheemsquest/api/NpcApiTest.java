@@ -166,6 +166,24 @@ class NpcApiTest {
     }
 
     @Test
+    void guildMasterPlansTheHeistOnceTheWatchIsBusyAndCheemsIsLevelNine() throws Exception {
+        TestPlayers.teleport(context, id, "THIEVES_DEN");
+        TestPlayers.completeQuest(context, id, "SNEAKY_RECRUIT");
+        TestPlayers.completeQuest(context, id, "WATCH_OUT");
+
+        talk("GUILD_MASTER").andExpect(jsonPath("$.node").value("GM_REGULAR"));
+        answer("GUILD_MASTER", "GM_REGULAR", 1).andExpect(jsonPath("$.node").value("GM_HEIST_NOT_YET"));
+
+        TestPlayers.gainExperience(context, id, 1800);
+        answer("GUILD_MASTER", "GM_REGULAR", 2)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.node").value("GM_HEIST_OFFER"));
+        talk("GUILD_MASTER")
+                .andExpect(jsonPath("$.node").value("GM_HEIST_CHECK_IN"))
+                .andExpect(jsonPath("$.choices[0].text").value("Still sneaking."));
+    }
+
+    @Test
     void onlyTheDoghouseIsANapSpot() throws Exception {
         TestPlayers.update(context, id, cheems -> cheems.updateHp(5));
         TestPlayers.teleport(context, id, "BUFF_DOGE_RECEPTION");

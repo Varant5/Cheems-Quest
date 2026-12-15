@@ -104,9 +104,9 @@ public final class DungeonGenerator {
 
     private static List<String> enemiesOf(DungeonBlueprint blueprint, RoomType type, Random rng) {
         return switch (type) {
-            case FIGHT, ELITE -> EncounterGroup.roll(blueprint.enemies(), enemy -> false, rng);
+            case FIGHT, ELITE, LOCKED_CHEST, GUARD_POST -> EncounterGroup.roll(blueprint.enemies(), enemy -> false, rng);
             case BOSS -> List.of(blueprint.boss());
-            case TREASURE, REST -> List.of();
+            case TREASURE, REST, TRAP -> List.of();
         };
     }
 

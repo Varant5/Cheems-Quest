@@ -50,7 +50,7 @@ class PersistenceTest {
     @Test
     void seedsTheWorld() {
         assertThat(locations.count()).isEqualTo(24);
-        assertThat(enemies.count()).isEqualTo(22);
+        assertThat(enemies.count()).isEqualTo(23);
     }
 
     @Test
