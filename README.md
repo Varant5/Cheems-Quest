@@ -22,7 +22,7 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 ## Features
 
 - **Three classes**: Bonk Knight (strength), Such Wizard (intelligence) and Sneaky Doge (agility), each with its own scaling, skill tree and class-locked gear.
-- **Turn-based combat** with fifteen class skills, physical and magic damage, dodging, critical hits, area attacks, multi-enemy fights and status effects (poison, stun, drowsy, blind, stacking bleed, vulnerable). Enemy skills can have cooldowns, grant an extra move or summon a new enemy mid-fight.
+- **Turn-based combat** with seventeen class skills, physical and magic damage, dodging, critical hits, area attacks, multi-enemy fights and status effects (poison, stun, drowsy, blind, stacking bleed, vulnerable, robbed). Enemy skills can have cooldowns, grant an extra move or summon a new enemy mid-fight.
 - **Tactical enemy AI**: weighted skill tables per enemy, adjusted to the fight. Enemies do not re-poison a poisoned Cheems and go for a finishing bite when HP runs low. Bosses switch to a new skill set when their HP drops below a threshold.
 - **World map** of fourteen locations in three regions, with random encounters (packs of up to three enemies from level 3, two before that, while bosses always fight alone), exits gated by level, quest or key item, fog of war over unexplored places, a safe home where Cheems naps to full HP and a monk who heals for gold.
 - **Seeded dungeons**: Bonk Mines and the Forbidden Archive are generated anew for every run from a shareable seed (same seed, same tunnels). Pick a path through layers of fights, elite packs, treasure and rest rooms down to a boss, with loot that is only yours if you get out alive.
@@ -393,7 +393,7 @@ armor and necklaces fit everyone, and a legendary weapon shows up on the avatar.
 |---|---|---|---|---|
 | Bonk Knight | Strength | 5 / 3 / 1 / 5 / 2 | Most HP and armor. Thicc Fur also shields against spells, Bonking Spin clears packs | Very Stick |
 | Such Wizard | Intelligence | 1 / 2 / 5 / 5 / 3 | Magic that ignores armor and strong magic defense, fragile against claws. Mana Nap heals a quarter of max HP, then leaves the wizard drowsy for a turn | Apprentice Wand |
-| Sneaky Doge | Agility | 2 / 4 / 1 / 5 / 4 | Agility adds attack and dodges. Crits, poison and Backstab combos, Smoke Bork stuns a crowd | Rusty Dagger |
+| Sneaky Doge | Agility | 2 / 4 / 1 / 5 / 4 | Agility adds attack and dodges. Crits, poison, bleed and Backstab combos, Smoke Bork stuns a crowd, Yoink picks pockets | Rusty Dagger |
 
 ## Attributes
 
@@ -452,10 +452,15 @@ the tree for 25 gold per spent point. All three trees share one shape:
 | Middle 2 | Thicc Fur: +2 DEF, +2 MDEF | Comfy Robe: +2 MDEF | Poison Paw: 0.5x, poison for 3 turns |
 | Right 2 | Stonks: 0.8x, +10 gold on a kill | Mana Nap: heals 25% of max HP, drowsy next turn | Lucky Tail: +3 LUCK |
 | Bottom left | Bonking Spin: 0.6x to every enemy | Much Zap Storm: 0.6x magic to every enemy | Smoke Bork: 0.5x to every enemy, 30% stun each |
-| Bottom right | Stunning Respect: 0.5x, 60% stun | Brain Freeze: 0.6x magic, 50% stun | Backstab: 1.0x, 1.7x on a stunned or poisoned enemy |
+| Right 3 | Big Brain: +5% EXP | Big Brain: +5% EXP | Yoink: 0.8x, steals gold and maybe an item, once per enemy |
+| Bottom right | Stunning Respect: 0.5x, 60% stun | Brain Freeze: 0.6x magic, 50% stun | Backstab: 1.0x, 1.7x on a stunned, poisoned or bleeding enemy |
 
 Shared passives: Extra Chonk +2 VIT, Such Wealth +10% gold from fights, Critical Bork +5% crit chance,
 Big Brain +5% EXP. Every damaging skill can crit, using the crit chance from luck and talents.
+
+The Sneaky Doge has a twelfth talent: Shank (0.7x, bleeding for 3 turns that stacks up to 3 times) hangs below
+Poison Paw, so poison, bleed and Backstab form one combo branch. Yoink takes the place of Big Brain: the stolen gold
+is half of what the enemy would drop, and the item is rolled from its own loot table, on top of the normal loot.
 
 ## Tech stack
 

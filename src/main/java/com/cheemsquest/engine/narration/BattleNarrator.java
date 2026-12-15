@@ -138,6 +138,7 @@ public final class BattleNarrator {
             case VULNERABLE -> target + " is wide open! The next hit on it will crit.";
             case PUMPED -> target + " is PUMPED! The next hit will hurt " + effect.power() + "% more.";
             case SHADES -> target + " puts on shades. Much cool. No more flashes for " + effect.turns() + " turns.";
+            case ROBBED -> target + " suddenly feels much lighter. Such empty pockets.";
         };
     }
 
@@ -160,7 +161,7 @@ public final class BattleNarrator {
                         : List.of(bleed, Beat.on(BeatType.DOWN, self, self, 0, name + " is down!"));
             }
             case STUN -> List.of(Beat.on(BeatType.STUNNED, self, self, 0, name + " is stunned and can't move."));
-            case DROWSY, BLIND, VULNERABLE, SHADES, PUMPED -> List.of();
+            case DROWSY, BLIND, VULNERABLE, SHADES, PUMPED, ROBBED -> List.of();
         };
     }
 

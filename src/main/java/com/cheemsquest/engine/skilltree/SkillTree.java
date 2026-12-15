@@ -30,6 +30,7 @@ import static com.cheemsquest.engine.skilltree.Talent.MANA_NAP;
 import static com.cheemsquest.engine.skilltree.Talent.MUCH_ZAP_STORM;
 import static com.cheemsquest.engine.skilltree.Talent.POISON_PAW;
 import static com.cheemsquest.engine.skilltree.Talent.QUICK_PAWS;
+import static com.cheemsquest.engine.skilltree.Talent.SHANK;
 import static com.cheemsquest.engine.skilltree.Talent.SMOKE_BORK;
 import static com.cheemsquest.engine.skilltree.Talent.SNEAKY_NIBBLE;
 import static com.cheemsquest.engine.skilltree.Talent.STONKS;
@@ -37,6 +38,7 @@ import static com.cheemsquest.engine.skilltree.Talent.STUNNING_RESPECT;
 import static com.cheemsquest.engine.skilltree.Talent.SUCH_FIREBALL;
 import static com.cheemsquest.engine.skilltree.Talent.SUCH_WEALTH;
 import static com.cheemsquest.engine.skilltree.Talent.THICC_FUR;
+import static com.cheemsquest.engine.skilltree.Talent.YOINK;
 
 public final class SkillTree {
 
@@ -52,11 +54,14 @@ public final class SkillTree {
             CRITICAL_BORK, BIG_BRAIN,
             MUCH_ZAP_STORM, BRAIN_FREEZE);
 
-    public static final SkillTree ROGUE = threeBranches(SNEAKY_NIBBLE,
+    public static final SkillTree ROGUE = threeBranchLayout(SNEAKY_NIBBLE,
             QUICK_PAWS, EXTRA_CHONK, SUCH_WEALTH,
             DOUBLE_NIBBLE, POISON_PAW, LUCKY_TAIL,
-            CRITICAL_BORK, BIG_BRAIN,
-            SMOKE_BORK, BACKSTAB);
+            CRITICAL_BORK, YOINK,
+            SMOKE_BORK, BACKSTAB)
+            .link(POISON_PAW, SHANK)
+            .place(SHANK, 2, 3)
+            .build();
 
     private final Talent root;
     private final Map<Talent, Set<Talent>> neighbours;
@@ -77,6 +82,15 @@ public final class SkillTree {
                                           Talent leftSecond, Talent middleSecond, Talent rightSecond,
                                           Talent leftThird, Talent rightThird,
                                           Talent bottomLeft, Talent bottomRight) {
+        return threeBranchLayout(root, left, middle, right, leftSecond, middleSecond, rightSecond, leftThird,
+                rightThird, bottomLeft, bottomRight).build();
+    }
+
+    public static Builder threeBranchLayout(Talent root,
+                                            Talent left, Talent middle, Talent right,
+                                            Talent leftSecond, Talent middleSecond, Talent rightSecond,
+                                            Talent leftThird, Talent rightThird,
+                                            Talent bottomLeft, Talent bottomRight) {
         return rootedAt(root)
                 .link(root, left).link(root, middle).link(root, right)
                 .link(left, leftSecond).link(leftSecond, leftThird).link(leftThird, bottomLeft)
@@ -86,8 +100,7 @@ public final class SkillTree {
                 .place(left, 0, 1).place(middle, 2, 1).place(right, 4, 1)
                 .place(leftSecond, 0, 2).place(middleSecond, 2, 2).place(rightSecond, 4, 2)
                 .place(leftThird, 0, 3).place(rightThird, 4, 3)
-                .place(bottomLeft, 1, 4).place(bottomRight, 3, 4)
-                .build();
+                .place(bottomLeft, 1, 4).place(bottomRight, 3, 4);
     }
 
     public Talent root() {

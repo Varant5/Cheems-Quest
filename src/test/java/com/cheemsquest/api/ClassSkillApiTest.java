@@ -19,8 +19,10 @@ import java.util.List;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -145,6 +147,25 @@ class ClassSkillApiTest {
                 .andExpect(jsonPath("$.log[0]").value("Sneaky uses Sneaky Nibble!"));
         act(id, "BONK")
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void yoinkEmptiesAnEnemysPocketsOnlyOnce() throws Exception {
+        String id = TestPlayers.createCharacter(mvc, "Sneaky", "ROGUE");
+        TestPlayers.grantTalents(context, id, Talent.YOINK);
+        enterBasement(id);
+
+        act(id, "YOINK")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.log", hasItem("Yoink! Sneaky goes through Wild Karen Doge's pockets.")))
+                .andExpect(jsonPath("$.log", hasItem(
+                        "Wild Karen Doge suddenly feels much lighter. Such empty pockets.")))
+                .andExpect(jsonPath("$.encounter.enemies[0].statuses[0].type").value("ROBBED"));
+        mvc.perform(get("/api/characters/{id}", id)).andExpect(jsonPath("$.gold").value(greaterThan(0)));
+
+        act(id, "YOINK")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.log", not(hasItem("Yoink! Sneaky goes through Wild Karen Doge's pockets."))));
     }
 
     @Test

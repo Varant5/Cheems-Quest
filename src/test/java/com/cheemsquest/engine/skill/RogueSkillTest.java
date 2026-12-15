@@ -26,7 +26,7 @@ class RogueSkillTest {
 
     @ParameterizedTest
     @EnumSource(value = SkillType.class,
-            names = {"SNEAKY_NIBBLE", "DOUBLE_NIBBLE", "POISON_PAW", "BACKSTAB", "SMOKE_BORK"})
+            names = {"SNEAKY_NIBBLE", "DOUBLE_NIBBLE", "POISON_PAW", "BACKSTAB", "SMOKE_BORK", "SHANK", "YOINK"})
     void rogueSkillsArePhysical(SkillType type) {
         assertThat(type.skill().damageType()).isEqualTo(DamageType.PHYSICAL);
     }
@@ -94,14 +94,18 @@ class RogueSkillTest {
         poisoned.afflict(StatusEffect.poison(2, 3));
         Combatant stunned = karen();
         stunned.afflict(StatusEffect.stun(1));
+        Combatant bleeding = karen();
+        bleeding.afflict(StatusEffect.bleed(2, 4));
 
         int normal = new Backstab().use(rogue, List.of(fresh), FixedRandom.of(NEUTRAL_ROLL)).totalDamage();
         int sneaky = new Backstab().use(rogue, List.of(poisoned), FixedRandom.of(NEUTRAL_ROLL)).totalDamage();
         int dizzy = new Backstab().use(rogue, List.of(stunned), FixedRandom.of(NEUTRAL_ROLL)).totalDamage();
+        int cut = new Backstab().use(rogue, List.of(bleeding), FixedRandom.of(NEUTRAL_ROLL)).totalDamage();
 
         assertThat(normal).isEqualTo(18);
         assertThat(sneaky).isEqualTo(32);
         assertThat(dizzy).isEqualTo(32);
+        assertThat(cut).isEqualTo(32);
     }
 
     @Test
@@ -117,5 +121,45 @@ class RogueSkillTest {
         assertThat(second.getStatuses()).isEmpty();
         assertThat(new SmokeBork().targeting()).isEqualTo(Targeting.ALL_ENEMIES);
         assertThat(new SmokeBork().inflicts()).contains(StatusType.STUN);
+    }
+
+    @Test
+    void shankBleedsAndStacksUpToThreeTimes() {
+        Combatant target = karen();
+
+        Hit first = new Shank().use(rogue, List.of(target), FixedRandom.of(NEUTRAL_ROLL)).hits().getFirst();
+        new Shank().use(rogue, List.of(target), FixedRandom.of(NEUTRAL_ROLL));
+        new Shank().use(rogue, List.of(target), FixedRandom.of(NEUTRAL_ROLL));
+        Hit fourth = new Shank().use(rogue, List.of(target), FixedRandom.of(NEUTRAL_ROLL)).hits().getFirst();
+
+        assertThat(first.damage()).isEqualTo(12);
+        assertThat(first.inflicted()).isEqualTo(StatusEffect.bleed(3, 5));
+        assertThat(fourth.inflicted()).isEqualTo(StatusEffect.bleed(3, 15));
+        assertThat(new Shank().inflicts()).contains(StatusType.BLEED);
+    }
+
+    @Test
+    void yoinkRobsEachEnemyOnlyOnce() {
+        Combatant target = karen();
+
+        Hit first = new Yoink().use(rogue, List.of(target), FixedRandom.of(NEUTRAL_ROLL)).hits().getFirst();
+        Hit second = new Yoink().use(rogue, List.of(target), FixedRandom.of(NEUTRAL_ROLL)).hits().getFirst();
+
+        assertThat(first.damage()).isEqualTo(14);
+        assertThat(first.inflicted()).isEqualTo(StatusEffect.robbed());
+        assertThat(second.damage()).isEqualTo(14);
+        assertThat(second.inflicted()).isNull();
+        assertThat(target.getStatuses()).containsExactly(StatusEffect.robbed());
+    }
+
+    @Test
+    void yoinkThatMissesStealsNothing() {
+        Combatant slippery = new Combatant("Cave Bat", new CombatStats(100, 10, 10, 2, 2, 50, 0));
+
+        Hit hit = new Yoink().use(rogue, List.of(slippery), FixedRandom.of(0.4)).hits().getFirst();
+
+        assertThat(hit.outcome()).isEqualTo(HitOutcome.MISS);
+        assertThat(hit.inflicted()).isNull();
+        assertThat(slippery.has(StatusType.ROBBED)).isFalse();
     }
 }

@@ -48,6 +48,10 @@ public record StatusEffect(StatusType type, int turns, int power) {
         return new StatusEffect(StatusType.VULNERABLE, 1, 0);
     }
 
+    public static StatusEffect robbed() {
+        return new StatusEffect(StatusType.ROBBED, 1, 0);
+    }
+
     StatusEffect merge(StatusEffect added) {
         int turns = Math.max(this.turns, added.turns);
         if (type == StatusType.BLEED) {

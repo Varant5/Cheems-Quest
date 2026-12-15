@@ -30,10 +30,12 @@ import static com.cheemsquest.engine.skilltree.Talent.MANA_NAP;
 import static com.cheemsquest.engine.skilltree.Talent.MUCH_ZAP_STORM;
 import static com.cheemsquest.engine.skilltree.Talent.POISON_PAW;
 import static com.cheemsquest.engine.skilltree.Talent.QUICK_PAWS;
+import static com.cheemsquest.engine.skilltree.Talent.SHANK;
 import static com.cheemsquest.engine.skilltree.Talent.SMOKE_BORK;
 import static com.cheemsquest.engine.skilltree.Talent.SNEAKY_NIBBLE;
 import static com.cheemsquest.engine.skilltree.Talent.SUCH_FIREBALL;
 import static com.cheemsquest.engine.skilltree.Talent.SUCH_WEALTH;
+import static com.cheemsquest.engine.skilltree.Talent.YOINK;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -41,14 +43,14 @@ class ClassTreeTest {
 
     @ParameterizedTest
     @EnumSource(CharacterClass.class)
-    void everyClassTreeHasElevenPlacedTalentsOnDistinctSpots(CharacterClass characterClass) {
+    void everyClassTreeHasPlacedTalentsOnDistinctSpots(CharacterClass characterClass) {
         SkillTree tree = characterClass.skillTree();
 
-        assertThat(tree.talents()).hasSize(11);
+        assertThat(tree.talents()).hasSize(characterClass == CharacterClass.ROGUE ? 12 : 11);
         List<TreeSpot> spots = tree.talents().stream().map(talent -> tree.spot(talent).orElseThrow()).toList();
         assertThat(spots).doesNotHaveDuplicates();
         assertThat(tree.spot(tree.root())).contains(new TreeSpot(2, 0));
-        assertThat(tree.talents()).contains(EXTRA_CHONK, SUCH_WEALTH, CRITICAL_BORK, BIG_BRAIN);
+        assertThat(tree.talents()).contains(EXTRA_CHONK, SUCH_WEALTH, CRITICAL_BORK);
     }
 
     @Test
@@ -59,7 +61,7 @@ class ClassTreeTest {
         assertThat(actives(SkillTree.MAGE)).containsExactly(BORK_BOLT, SUCH_FIREBALL, MUCH_ZAP_STORM, BRAIN_FREEZE,
                 MANA_NAP);
         assertThat(actives(SkillTree.ROGUE)).containsExactly(SNEAKY_NIBBLE, DOUBLE_NIBBLE, POISON_PAW, BACKSTAB,
-                SMOKE_BORK);
+                SMOKE_BORK, SHANK, YOINK);
     }
 
     @Test
@@ -98,6 +100,18 @@ class ClassTreeTest {
     }
 
     @Test
+    void rogueShanksUnderPoisonPawAndYoinksAfterLuckyTail() {
+        SkillTree rogue = SkillTree.ROGUE;
+
+        assertThat(rogue.state(SHANK, Set.of(EXTRA_CHONK, POISON_PAW))).isEqualTo(TalentState.AVAILABLE);
+        assertThat(rogue.neighbours(SHANK)).containsExactly(POISON_PAW);
+        assertThat(rogue.spot(SHANK)).contains(new TreeSpot(2, 3));
+        assertThat(rogue.state(YOINK, Set.of(SUCH_WEALTH, LUCKY_TAIL))).isEqualTo(TalentState.AVAILABLE);
+        assertThat(rogue.spot(YOINK)).contains(new TreeSpot(4, 3));
+        assertThat(rogue.contains(BIG_BRAIN)).isFalse();
+    }
+
+    @Test
     void newPassivesRaiseAttributesAndMagicDefense() {
         assertThat(GALAXY_BRAIN.passive().orElseThrow().statBonus())
                 .isEqualTo(new StatBonus(Attributes.ZERO.plus(Attribute.INTELLIGENCE, 1), CombatBonus.NONE));
@@ -111,7 +125,7 @@ class ClassTreeTest {
 
     @Test
     void activeTalentsDescribeThemselves() {
-        assertThat(BACKSTAB.hint()).contains("hurts stunned or poisoned");
+        assertThat(BACKSTAB.hint()).contains("hurts the weakened");
         assertThat(MANA_NAP.detail()).contains("Heals 25% of max HP, then too drowsy to nap next turn");
         assertThat(GALAXY_BRAIN.hint()).isEmpty();
     }

@@ -19,6 +19,8 @@ public enum SkillType {
     POISON_PAW(new PoisonPaw(), true),
     BACKSTAB(new Backstab(), true),
     SMOKE_BORK(new SmokeBork(), true),
+    SHANK(new Shank(), true),
+    YOINK(new Yoink(), true),
     QUICK_STEPS(new QuickSteps(), false),
     FLASHING_LIGHT(new FlashingLight(), false),
     FAME(new Fame(), false),

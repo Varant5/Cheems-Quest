@@ -12,7 +12,9 @@ import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.engine.narration.BattleNarrator;
 import com.cheemsquest.engine.narration.Beat;
 import com.cheemsquest.engine.random.WeightedTable;
+import com.cheemsquest.engine.skill.Hit;
 import com.cheemsquest.engine.skill.Skill;
+import com.cheemsquest.engine.skill.SkillResult;
 import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.engine.world.EncounterGroup;
 import com.cheemsquest.persistence.DungeonRun;
@@ -50,6 +52,7 @@ public class EncounterService {
     private final EnemyRepository enemyTemplates;
     private final RandomGenerator rng;
     private final ApplicationEventPublisher events;
+    private final Robbery robbery;
 
     @Transactional(readOnly = true)
     public EncounterView current(UUID characterId) {
@@ -176,6 +179,22 @@ public class EncounterService {
                     character.addGold(result.gold());
                     rewards.add("Much profit! " + character.getName() + " cashes in " + result.gold() + " gold.");
                 });
+        for (SkillResult result : round.skillResults()) {
+            if (result.user() != player || !result.skill().equals(SkillType.YOINK.name())) {
+                continue;
+            }
+            for (Hit hit : result.hits()) {
+                if (hit.inflicted() == null || hit.inflicted().type() != StatusType.ROBBED) {
+                    continue;
+                }
+                int index = IntStream.range(0, fighters.size())
+                        .filter(i -> fighters.get(i) == hit.target())
+                        .findFirst()
+                        .orElseThrow();
+                robbery.pickPockets(character, encounter.getEnemies().get(index).getEnemy(), hit.target().getName(),
+                        encounter.getDungeonRun(), rewards);
+            }
+        }
         for (int i = 0; i < fighters.size(); i++) {
             boolean aliveBefore = i >= hpBefore.size() || hpBefore.get(i) > 0;
             if (aliveBefore && !fighters.get(i).isAlive()) {

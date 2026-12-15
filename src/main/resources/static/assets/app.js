@@ -14,7 +14,7 @@ const KEY_DIRECTIONS = {
 const TALENT_ICONS = {
     BONK: "🔨", BITE: "🦷", BONKING_SPIN: "🌀", STUNNING_RESPECT: "🫡", STONKS: "📈",
     BORK_BOLT: "⚡", SUCH_FIREBALL: "🔥", MUCH_ZAP_STORM: "🌩️", BRAIN_FREEZE: "🧊", MANA_NAP: "💤",
-    SNEAKY_NIBBLE: "🐾", DOUBLE_NIBBLE: "✌️", POISON_PAW: "🧪", BACKSTAB: "🗡️", SMOKE_BORK: "💨",
+    SNEAKY_NIBBLE: "🐾", DOUBLE_NIBBLE: "✌️", POISON_PAW: "🧪", BACKSTAB: "🗡️", SMOKE_BORK: "💨", SHANK: "🔪", YOINK: "👛",
     BUFF_PAWS: "💪", EXTRA_CHONK: "🍖", SUCH_WEALTH: "💰", THICC_FUR: "🛡️", CRITICAL_BORK: "🎯", BIG_BRAIN: "🧠",
     GALAXY_BRAIN: "🌌", COMFY_ROBE: "🥋", QUICK_PAWS: "👟", LUCKY_TAIL: "🍀"
 };
@@ -47,7 +47,8 @@ const STATUS_ICONS = {
     BLEED: {icon: "🩸", label: "Bleeding"},
     VULNERABLE: {icon: "🎯", label: "Wide open", note: "the next hit on it crits"},
     SHADES: {icon: "😎", label: "Shades on", note: "immune to flashes"},
-    PUMPED: {icon: "💪", label: "Pumped", note: "the next hit deals 60% more"}
+    PUMPED: {icon: "💪", label: "Pumped", note: "the next hit deals 60% more"},
+    ROBBED: {icon: "👛", label: "Robbed", note: "pockets already empty"}
 };
 const SKILL_BLOCKERS = {MANA_NAP: "DROWSY"};
 const OBJECTIVE_VERBS = {DEFEAT_ENEMY: "Defeat", VISIT_LOCATION: "Visit", COLLECT_ITEM: "Find", CLEAR_DUNGEON: "Clear"};
@@ -80,7 +81,7 @@ const ENEMY_SCALE = {
     ARCANE_GARGOYLE: 1.2,
     UPPERPART_DOGE: 1.2
 };
-const AURA_PARTS = {STUN: 3, POISON: 3, BLEED: 2, DROWSY: 2, PUMPED: 1, VULNERABLE: 1, BLIND: 0, SHADES: 1};
+const AURA_PARTS = {STUN: 3, POISON: 3, BLEED: 2, DROWSY: 2, PUMPED: 1, VULNERABLE: 1, BLIND: 0, SHADES: 1, ROBBED: 0};
 const BREATH = {normal: 2.6, boss: 3.4, winded: 1.1};
 const WINDED_BELOW = 0.25;
 const STAGE_SPOTS = {
@@ -1944,7 +1945,7 @@ const MAGE_CASTS = {
     MUCH_ZAP_STORM: {emoji: "🌩️", glow: "#c9a6ff"},
     MANA_NAP: {emoji: "💤", glow: "#9fe6c4"}
 };
-const ROGUE_DASHES = new Set(["SNEAKY_NIBBLE", "DOUBLE_NIBBLE", "POISON_PAW", "BACKSTAB"]);
+const ROGUE_DASHES = new Set(["SNEAKY_NIBBLE", "DOUBLE_NIBBLE", "POISON_PAW", "BACKSTAB", "SHANK", "YOINK"]);
 
 function castCircle(position, glow) {
     const at = fxPoint(position);
