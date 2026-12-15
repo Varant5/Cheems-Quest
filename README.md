@@ -236,15 +236,15 @@ sequenceDiagram
 North of Buff Doge Tower, through the magic mirror, lies the library region:
 
 ```text
-                                                                                Forbidden Section  ..  {Forbidden Archive}
-                                                                                        |
-                                                                                 [Very Overdue]
-                                                                                        |
-   Mossy Glade --[Library Card]-- Wowbrary Hall ---- Endless Stacks --[lvl 7]-- Much Reading Room
-        |                                                                               |
-[lvl 6, Leg Day]                                                                  Monk's Nook
-        |
- Buff Doge Tower
+  Village Gate --[lvl 8]-- Shady Path                                                                   Forbidden Section  ..  {Forbidden Archive}
+                                |                                                                               |
+                                |                                                                        [Very Overdue]
+                                |                                                                               |
+                           Mossy Glade --[Library Card]-- Wowbrary Hall ---- Endless Stacks --[lvl 7]-- Much Reading Room
+                                |                                                                               |
+                        [lvl 6, Leg Day]                                                                   Monk's Nook
+                                |
+                         Buff Doge Tower
 ```
 
 Buff Doge Tower is the first location with floors. Its reception stands on the world map, the rest is

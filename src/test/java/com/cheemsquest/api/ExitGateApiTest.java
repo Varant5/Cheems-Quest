@@ -163,6 +163,20 @@ class ExitGateApiTest {
     }
 
     @Test
+    void villageNeedsLevelEight() throws Exception {
+        TestPlayers.teleport(context, id, "SHADY_PATH");
+
+        move("WEST")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Such gate. To enter Village Gate you need level 8."));
+
+        TestPlayers.gainExperience(context, id, 1400);
+        move("WEST")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.location.code").value("VILLAGE_GATE"));
+    }
+
+    @Test
     void readingRoomNeedsLevelSeven() throws Exception {
         TestPlayers.teleport(context, id, "ENDLESS_STACKS");
 
