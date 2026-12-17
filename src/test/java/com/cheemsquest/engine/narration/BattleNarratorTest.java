@@ -3,11 +3,15 @@ package com.cheemsquest.engine.narration;
 import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.combat.BattleStatus;
 import com.cheemsquest.engine.combat.RoundResult;
+import com.cheemsquest.engine.model.BattleEvent;
+import com.cheemsquest.engine.model.ChargeBroken;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.PhaseShift;
+import com.cheemsquest.engine.model.Reflection;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusTick;
 import com.cheemsquest.engine.model.StatusType;
+import com.cheemsquest.engine.model.Summon;
 import com.cheemsquest.engine.skill.Hit;
 import com.cheemsquest.engine.skill.HitOutcome;
 import com.cheemsquest.engine.skill.SkillResult;
@@ -16,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 class BattleNarratorTest {
@@ -186,5 +191,91 @@ class BattleNarratorTest {
                 .containsExactly("Wild Karen Doge takes 2 poison damage.", "Wild Karen Doge is down!");
         assertThat(BattleNarrator.narrate(new StatusTick(cheems, StatusType.STUN, 0)))
                 .containsExactly("Cheems is stunned and can't move.");
+    }
+
+    @Test
+    void narratesElementalAndPassiveTicks() {
+        Combatant karen = enemy("Wild Karen Doge", 0);
+
+        assertThat(BattleNarrator.narrate(new StatusTick(cheems, StatusType.BURN, 3)))
+                .containsExactly("Cheems burns for 3 HP.");
+        assertThat(BattleNarrator.narrate(new StatusTick(karen, StatusType.BURN, 2)))
+                .containsExactly("Wild Karen Doge burns for 2 HP.", "Wild Karen Doge is down!");
+        assertThat(BattleNarrator.narrate(new StatusTick(karen, StatusType.BLEED, 4)))
+                .containsExactly("Wild Karen Doge bleeds for 4 HP.", "Wild Karen Doge is down!");
+        assertThat(BattleNarrator.narrate(new StatusTick(cheems, StatusType.SHOCKED, 0)))
+                .containsExactly("Cheems twitches from the shock and can't act.");
+        assertThat(BattleNarrator.narrate(new StatusTick(cheems, StatusType.WET, 0))).isEmpty();
+    }
+
+    @Test
+    void narratesReflectedDamage() {
+        Combatant alive = enemy("Wild Karen Doge", 20);
+        Combatant fainted = enemy("Wild Karen Doge", 0);
+
+        assertThat(BattleNarrator.narrate(new Reflection(cheems, alive, 5)))
+                .containsExactly("Wild Karen Doge takes 5 reflected damage.");
+        assertThat(BattleNarrator.narrate(new Reflection(cheems, fainted, 5)))
+                .containsExactly("Wild Karen Doge takes 5 reflected damage.", "Wild Karen Doge is down!");
+    }
+
+    @Test
+    void onlyDamagingBlowsCanBeLethalInARound() {
+        Combatant fainted = enemy("Wild Karen Doge", 0);
+        RoundResult round = new RoundResult(List.of(
+                new StatusTick(cheems, StatusType.STUN, 0),
+                new SkillResult("BITE", "Bite", cheems, List.of(Hit.miss(fainted), new Hit(fainted, 0, HitOutcome.HIT))),
+                new Reflection(cheems, fainted, 0),
+                new Reflection(cheems, fainted, 6)),
+                BattleStatus.VICTORY);
+
+        assertThat(BattleNarrator.narrate(round)).containsExactly(
+                "Cheems is stunned and can't move.",
+                "Cheems uses Bite!",
+                "Wild Karen Doge dodges. Such dodge.",
+                "Wild Karen Doge loses 0 HP.",
+                "Wild Karen Doge takes 0 reflected damage.",
+                "Wild Karen Doge takes 6 reflected damage.",
+                "Wild Karen Doge is down!");
+    }
+
+    @Test
+    void narratesProteinShakeAndSingleTurnBuffs() {
+        assertThat(BattleNarrator.narrate(new SkillResult("PROTEIN_SHAKE", "Protein Shake", cheems,
+                List.of(new Hit(cheems, 10, HitOutcome.HEAL))))).containsExactly(
+                "Cheems uses Protein Shake!",
+                "Cheems heals 10 HP. Much protein. Very gains.");
+        assertThat(BattleNarrator.narrate(new SkillResult("WARM_UP", "Warm Up", cheems, List.of(
+                new Hit(cheems, 0, HitOutcome.EFFECT, StatusEffect.drowsy(1)),
+                new Hit(cheems, 0, HitOutcome.EFFECT, StatusEffect.rage(1, 50)),
+                new Hit(cheems, 0, HitOutcome.EFFECT, StatusEffect.haste(1)))))).containsExactly(
+                "Cheems uses Warm Up!",
+                "Cheems gets drowsy. No more naps next turn.",
+                "Cheems is ENRAGED: 50% more damage for 1 turn.",
+                "Cheems speeds up! Two moves per turn for the next 1 turn.");
+    }
+
+    @Test
+    void summonedFanIsStarstruckEvenWithOtherStatuses() {
+        Combatant fan = enemy("Fan Doge", 10);
+        fan.afflict(StatusEffect.wet(2));
+        fan.afflict(StatusEffect.stun(2));
+
+        assertThat(BattleNarrator.narrate(new Summon(cheems, fan))).containsExactly(
+                "Fan Doge spots the livestream and joins the fight!",
+                "Fan Doge is starstruck by Cheems and can't move.");
+    }
+
+    @Test
+    void unknownChargeFizzlesUnderItsCode() {
+        assertThat(BattleNarrator.narrate(new ChargeBroken(cheems, "MYSTERY")))
+                .containsExactly("Cheems loses focus. MYSTERY fizzles out.");
+    }
+
+    @Test
+    void rejectsUnknownEvents() {
+        BattleEvent unknown = () -> cheems;
+
+        assertThatThrownBy(() -> BattleNarrator.narrate(unknown)).isInstanceOf(IllegalArgumentException.class);
     }
 }

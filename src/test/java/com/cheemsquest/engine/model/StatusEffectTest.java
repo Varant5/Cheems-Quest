@@ -57,4 +57,12 @@ class StatusEffectTest {
         assertThatThrownBy(() -> StatusEffect.poison(2, -1)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new StatusEffect(null, 1, 0)).isInstanceOf(NullPointerException.class);
     }
+
+    @Test
+    void rejectsInvalidElementalAndBuffEffects() {
+        assertThat(StatusEffect.wet(2)).isEqualTo(new StatusEffect(StatusType.WET, 2, 0));
+        assertThatThrownBy(() -> StatusEffect.haste(0)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> StatusEffect.slow(1, -1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> StatusEffect.shocked(1, 101)).isInstanceOf(IllegalArgumentException.class);
+    }
 }
