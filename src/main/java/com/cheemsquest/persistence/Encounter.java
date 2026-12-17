@@ -3,6 +3,7 @@ package com.cheemsquest.persistence;
 import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.combat.BattleStatus;
 import com.cheemsquest.engine.dungeon.Room;
+import com.cheemsquest.engine.model.Charge;
 import com.cheemsquest.engine.model.StatusEffect;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -28,6 +29,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @Entity
@@ -76,6 +78,15 @@ public class Encounter {
 
     @Column(name = "player_resource", nullable = false)
     private int playerResource;
+
+    @Column(name = "player_charge_skill", length = 32)
+    private String playerChargeSkill;
+
+    @Column(name = "player_charge_stage", nullable = false)
+    private int playerChargeStage;
+
+    @Column(name = "player_charge_stored", nullable = false)
+    private int playerChargeStored;
 
     @Column(name = "started_at", nullable = false)
     private Instant startedAt;
@@ -150,6 +161,18 @@ public class Encounter {
 
     public void markSummonUsed() {
         this.summonUsed = true;
+    }
+
+    public Optional<Charge> playerCharge() {
+        return playerChargeSkill == null
+                ? Optional.empty()
+                : Optional.of(new Charge(playerChargeSkill, playerChargeStage, playerChargeStored));
+    }
+
+    public void updatePlayerCharge(Optional<Charge> charge) {
+        this.playerChargeSkill = charge.map(Charge::skill).orElse(null);
+        this.playerChargeStage = charge.map(Charge::stage).orElse(0);
+        this.playerChargeStored = charge.map(Charge::stored).orElse(0);
     }
 
     public void updatePlayerResource(int resource) {
