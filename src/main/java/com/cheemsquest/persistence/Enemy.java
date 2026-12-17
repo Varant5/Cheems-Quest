@@ -1,6 +1,7 @@
 package com.cheemsquest.persistence;
 
 import com.cheemsquest.engine.attribute.CombatStats;
+import com.cheemsquest.engine.attribute.Resistances;
 import com.cheemsquest.engine.combat.EnemyAi;
 import com.cheemsquest.engine.combat.PhasedEnemyAi;
 import com.cheemsquest.engine.combat.TacticalEnemyAi;
@@ -58,6 +59,18 @@ public class Enemy {
     @Column(name = "crit_percent", nullable = false)
     private int critPercent;
 
+    @Column(name = "fire_resist", nullable = false)
+    private int fireResist;
+
+    @Column(name = "water_resist", nullable = false)
+    private int waterResist;
+
+    @Column(name = "earth_resist", nullable = false)
+    private int earthResist;
+
+    @Column(name = "lightning_resist", nullable = false)
+    private int lightningResist;
+
     @Column(name = "exp_reward", nullable = false)
     private int expReward;
 
@@ -94,7 +107,7 @@ public class Enemy {
 
     public CombatStats stats() {
         return new CombatStats(maxHp, physicalAttack, magicAttack, physicalDefense, magicDefense, dodgePercent,
-                critPercent);
+                critPercent, new Resistances(fireResist, waterResist, earthResist, lightningResist));
     }
 
     public EnemyAi ai() {

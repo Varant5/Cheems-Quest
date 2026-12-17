@@ -39,7 +39,7 @@ public class DoubleNibble implements Skill {
         boolean lucky = user.consumeLuck();
         List<Hit> hits = new ArrayList<>();
         for (int bite = 0; bite < BITES && target.isAlive(); bite++) {
-            hits.add(DamageFormula.strike(user, target, MULTIPLIER, damageType(), lucky, rng));
+            hits.add(DamageFormula.strike(this, user, target, MULTIPLIER, lucky, rng));
         }
         return new SkillResult(this, user, hits);
     }

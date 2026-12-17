@@ -1,9 +1,11 @@
 package com.cheemsquest.engine.skill;
 
 import com.cheemsquest.engine.attribute.DamageType;
+import com.cheemsquest.engine.attribute.Element;
 import com.cheemsquest.engine.model.Combatant;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.random.RandomGenerator;
 
 public class MuchZapStorm implements Skill {
@@ -31,6 +33,11 @@ public class MuchZapStorm implements Skill {
     }
 
     @Override
+    public Optional<Element> element() {
+        return Optional.of(Element.LIGHTNING);
+    }
+
+    @Override
     public int cost() {
         return 35;
     }
@@ -42,7 +49,7 @@ public class MuchZapStorm implements Skill {
         boolean lucky = user.consumeLuck();
         List<Hit> hits = targets.stream()
                 .filter(Combatant::isAlive)
-                .map(target -> DamageFormula.sweep(user, target, MULTIPLIER, damageType(), lucky, rng))
+                .map(target -> DamageFormula.sweep(this, user, target, MULTIPLIER, lucky, rng))
                 .toList();
         return new SkillResult(this, user, hits);
     }

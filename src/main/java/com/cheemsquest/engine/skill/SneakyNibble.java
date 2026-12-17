@@ -28,7 +28,7 @@ public class SneakyNibble implements Skill {
     @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
-        Hit hit = DamageFormula.strike(user, targets.getFirst(), MULTIPLIER, damageType(), user.consumeLuck(),
+        Hit hit = DamageFormula.strike(this, user, targets.getFirst(), MULTIPLIER, user.consumeLuck(),
                 CRIT_BONUS_PERCENT, rng);
         return new SkillResult(this, user, List.of(hit));
     }

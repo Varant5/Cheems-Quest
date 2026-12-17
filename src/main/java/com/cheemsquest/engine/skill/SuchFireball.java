@@ -1,9 +1,11 @@
 package com.cheemsquest.engine.skill;
 
 import com.cheemsquest.engine.attribute.DamageType;
+import com.cheemsquest.engine.attribute.Element;
 import com.cheemsquest.engine.model.Combatant;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.random.RandomGenerator;
 
 public class SuchFireball implements Skill {
@@ -32,6 +34,11 @@ public class SuchFireball implements Skill {
     }
 
     @Override
+    public Optional<Element> element() {
+        return Optional.of(Element.FIRE);
+    }
+
+    @Override
     public boolean finisher() {
         return true;
     }
@@ -50,7 +57,7 @@ public class SuchFireball implements Skill {
         if (!lucky && rng.nextDouble() < MISS_CHANCE) {
             return new SkillResult(this, user, List.of(Hit.miss(target)));
         }
-        Hit hit = DamageFormula.strike(user, target, MULTIPLIER, damageType(), lucky, rng);
+        Hit hit = DamageFormula.strike(this, user, target, MULTIPLIER, lucky, rng);
         return new SkillResult(this, user, List.of(hit));
     }
 }

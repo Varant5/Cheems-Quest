@@ -1,6 +1,7 @@
 package com.cheemsquest.engine.skill;
 
 import com.cheemsquest.engine.attribute.DamageType;
+import com.cheemsquest.engine.attribute.Element;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
@@ -40,6 +41,11 @@ public class BrainFreeze implements Skill {
     }
 
     @Override
+    public Optional<Element> element() {
+        return Optional.of(Element.WATER);
+    }
+
+    @Override
     public int cost() {
         return 30;
     }
@@ -49,7 +55,7 @@ public class BrainFreeze implements Skill {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
 
-        Hit hit = DamageFormula.strike(user, target, MULTIPLIER, damageType(), user.consumeLuck(), rng);
+        Hit hit = DamageFormula.strike(this, user, target, MULTIPLIER, user.consumeLuck(), rng);
         if (!hit.outcome().dealsDamage() || !target.isAlive() || rng.nextDouble() >= FREEZE_CHANCE) {
             return new SkillResult(this, user, List.of(hit));
         }

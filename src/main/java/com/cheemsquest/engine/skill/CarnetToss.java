@@ -32,7 +32,7 @@ public class CarnetToss implements Skill {
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
-        Hit hit = DamageFormula.strike(user, target, MULTIPLIER, damageType(), user.consumeLuck(), rng);
+        Hit hit = DamageFormula.strike(this, user, target, MULTIPLIER, user.consumeLuck(), rng);
         if (!hit.outcome().dealsDamage() || !target.isAlive()) {
             return new SkillResult(this, user, List.of(hit));
         }

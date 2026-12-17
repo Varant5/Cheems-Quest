@@ -1,6 +1,7 @@
 package com.cheemsquest.engine.skill;
 
 import com.cheemsquest.engine.attribute.DamageType;
+import com.cheemsquest.engine.attribute.Element;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusType;
 
@@ -37,6 +38,14 @@ public interface Skill {
 
     default DamageType damageType() {
         return DamageType.PHYSICAL;
+    }
+
+    default Optional<Element> element() {
+        return Optional.empty();
+    }
+
+    default int penetrationPercent() {
+        return 0;
     }
 
     default boolean worksOn(Combatant target) {

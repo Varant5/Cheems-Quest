@@ -39,7 +39,7 @@ public class Hammerfist implements Skill {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
         List<Hit> hits = new ArrayList<>();
-        Hit hit = DamageFormula.strike(user, target, MULTIPLIER, damageType(), user.consumeLuck(), rng);
+        Hit hit = DamageFormula.strike(this, user, target, MULTIPLIER, user.consumeLuck(), rng);
         if (hit.outcome().dealsDamage() && target.isAlive() && rng.nextDouble() < STUN_CHANCE) {
             StatusEffect stun = StatusEffect.stun(1);
             target.afflict(stun);

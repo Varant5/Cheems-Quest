@@ -36,7 +36,7 @@ public class Stonks implements Skill {
         Combatant target = targets.getFirst();
 
         boolean wasAlive = target.isAlive();
-        Hit hit = DamageFormula.strike(user, target, MULTIPLIER, damageType(), user.consumeLuck(), rng);
+        Hit hit = DamageFormula.strike(this, user, target, MULTIPLIER, user.consumeLuck(), rng);
         int gold = wasAlive && !target.isAlive() ? GOLD_ON_KILL : 0;
         return new SkillResult(this, user, List.of(hit), gold);
     }

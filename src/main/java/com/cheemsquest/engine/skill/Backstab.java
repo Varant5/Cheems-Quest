@@ -38,7 +38,7 @@ public class Backstab implements Skill {
 
         boolean weakened = target.has(StatusType.STUN) || target.has(StatusType.POISON) || target.has(StatusType.BLEED);
         double multiplier = weakened ? COMBO_MULTIPLIER : MULTIPLIER;
-        Hit hit = DamageFormula.strike(user, target, multiplier, damageType(), user.consumeLuck(), rng);
+        Hit hit = DamageFormula.strike(this, user, target, multiplier, user.consumeLuck(), rng);
         return new SkillResult(this, user, List.of(hit));
     }
 }
