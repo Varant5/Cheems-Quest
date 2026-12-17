@@ -28,6 +28,9 @@ record PlayerTurn() implements BattleState {
         skill.blockedBy().filter(player::has).ifPresent(status -> {
             throw new IllegalStateException(player.getName() + " cannot use " + skill.name() + " while " + status);
         });
+        if (!player.canAfford(skill.cost())) {
+            throw new IllegalStateException(player.getName() + " is too tired for " + skill.name());
+        }
 
         boolean blind = player.has(StatusType.BLIND) && skill.targeting() != Targeting.SELF;
         List<StatusTick> ticks = player.startTurn();
@@ -35,19 +38,20 @@ record PlayerTurn() implements BattleState {
         if (!player.isAlive()) {
             return new Defeat();
         }
-        if (ticks.stream().anyMatch(StatusTick::skipsTurn)) {
-            return new EnemyTurn();
+        if (ticks.stream().noneMatch(StatusTick::skipsTurn)) {
+            player.spend(skill.cost());
+            if (blind) {
+                player.cure(StatusType.BLIND);
+                StatusEffect shades = StatusEffect.shades(SHADES_TURNS);
+                player.afflict(shades);
+                List<Hit> hits = new ArrayList<>(targets.stream().map(Hit::blinded).toList());
+                hits.add(Hit.effect(player, shades));
+                battle.record(new SkillResult(skill, player, hits));
+            } else {
+                battle.record(skill.use(player, targets, battle.rng()));
+            }
         }
-        if (blind) {
-            player.cure(StatusType.BLIND);
-            StatusEffect shades = StatusEffect.shades(SHADES_TURNS);
-            player.afflict(shades);
-            List<Hit> hits = new ArrayList<>(targets.stream().map(Hit::blinded).toList());
-            hits.add(Hit.effect(player, shades));
-            battle.record(new SkillResult(skill, player, hits));
-        } else {
-            battle.record(skill.use(player, targets, battle.rng()));
-        }
+        player.regenerate();
         return battle.livingEnemies().isEmpty() ? new Victory() : new EnemyTurn();
     }
 }

@@ -13,6 +13,8 @@
     --loot: #72b8ec;
     --hp: #d9503f;
     --exp: #f2b632;
+    --mana: #4f8fe8;
+    --stamina: #7fc35a;
     --common: #b9ad9a;
     --rare: #5aa9e6;
     --epic: #b880e6;
@@ -38,6 +40,8 @@
         --loot: #1f6fb0;
         --hp: #c0392b;
         --exp: #d39a10;
+        --mana: #2a64c0;
+        --stamina: #4f9a2c;
         --common: #6f6352;
         --rare: #1f6fb0;
         --epic: #8040b8;
@@ -315,6 +319,27 @@ label {
 
 .fill.exp {
     background: var(--exp);
+}
+
+.fill.mana {
+    background: var(--mana);
+}
+
+.fill.stamina {
+    background: var(--stamina);
+}
+
+.skill .skill-cost {
+    font-weight: 400;
+    font-size: 11px;
+}
+
+.skill .skill-cost.mana {
+    color: var(--mana);
+}
+
+.skill .skill-cost.stamina {
+    color: var(--stamina);
 }
 
 .stats {

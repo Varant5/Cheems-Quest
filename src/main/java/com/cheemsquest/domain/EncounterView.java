@@ -1,6 +1,8 @@
 package com.cheemsquest.domain;
 
 import com.cheemsquest.engine.combat.BattleStatus;
+import com.cheemsquest.engine.model.ResourcePool;
+import com.cheemsquest.engine.model.ResourceType;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.persistence.Encounter;
@@ -15,7 +17,10 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 public record EncounterView(UUID id, BattleStatus status, List<EnemyView> enemies, boolean lucky,
-                            List<StatusView> playerStatuses) {
+                            List<StatusView> playerStatuses, ResourceView resource) {
+
+    public record ResourceView(ResourceType type, int current, int max) {
+    }
 
     public record EnemyView(int position, String code, String name, int hp, int maxHp, int phase,
                             List<StatusView> statuses) {
@@ -45,6 +50,7 @@ public record EncounterView(UUID id, BattleStatus status, List<EnemyView> enemie
     static EncounterView from(Encounter encounter) {
         List<EncounterEnemy> enemies = encounter.getEnemies();
         List<String> labels = enemyLabels(encounter);
+        ResourcePool pool = encounter.getCharacter().getCharacterClass().resourcePool();
         List<EnemyView> views = IntStream.range(0, enemies.size())
                 .mapToObj(i -> {
                     EncounterEnemy e = enemies.get(i);
@@ -55,7 +61,8 @@ public record EncounterView(UUID id, BattleStatus status, List<EnemyView> enemie
                 })
                 .toList();
         return new EncounterView(encounter.getId(), encounter.getStatus(), views, encounter.isPlayerLucky(),
-                StatusView.of(encounter.statusesOf(Encounter.PLAYER)));
+                StatusView.of(encounter.statusesOf(Encounter.PLAYER)),
+                new ResourceView(pool.type(), encounter.getPlayerResource(), pool.max()));
     }
 
     String enemyNames() {

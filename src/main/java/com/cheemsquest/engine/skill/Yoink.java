@@ -27,6 +27,11 @@ public class Yoink implements Skill {
     }
 
     @Override
+    public int cost() {
+        return 15;
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();

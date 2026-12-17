@@ -11,6 +11,7 @@ import java.util.random.RandomGenerator;
 public class ManaNap implements Skill {
 
     static final int HEAL_PERCENT = 25;
+    static final int MANA_PERCENT = 40;
     static final int DROWSY_TURNS = 1;
 
     @Override
@@ -34,6 +35,7 @@ public class ManaNap implements Skill {
         int power = (user.getStats().maxHp() * HEAL_PERCENT + 99) / 100;
         StatusEffect drowsy = StatusEffect.drowsy(DROWSY_TURNS);
         int healed = user.heal(power);
+        user.getPool().ifPresent(pool -> user.restore((pool.max() * MANA_PERCENT + 99) / 100));
         user.afflict(drowsy);
         return new SkillResult(this, user, List.of(new Hit(user, healed, HitOutcome.HEAL).inflicting(drowsy)));
     }

@@ -31,6 +31,11 @@ public class Bite implements Skill {
     }
 
     @Override
+    public int cost() {
+        return 20;
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();

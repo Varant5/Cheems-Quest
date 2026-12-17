@@ -47,6 +47,10 @@ public interface Skill {
         return true;
     }
 
+    default int cost() {
+        return 0;
+    }
+
     default int cooldown() {
         return 0;
     }

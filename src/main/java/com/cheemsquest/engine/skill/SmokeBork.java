@@ -34,6 +34,11 @@ public class SmokeBork implements Skill {
     }
 
     @Override
+    public int cost() {
+        return 30;
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         boolean lucky = user.consumeLuck();

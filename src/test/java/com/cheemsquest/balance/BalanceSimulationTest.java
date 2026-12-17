@@ -279,7 +279,7 @@ class BalanceSimulationTest {
         int wins = 0;
         long hpLeft = 0;
         for (int fight = 0; fight < FIGHTS; fight++) {
-            Combatant player = new Combatant("Cheems", playerStats);
+            Combatant player = new Combatant("Cheems", playerStats).fueledBy(build.characterClass().resourcePool());
             List<Combatant> combatants = new ArrayList<>();
             PerEnemyAi ai = new PerEnemyAi();
             for (int i = 0; i < foes.size(); i++) {
@@ -301,6 +301,9 @@ class BalanceSimulationTest {
                 Combatant target = weakest(combatants);
                 int living = (int) combatants.stream().filter(Combatant::isAlive).count();
                 SkillType skill = build.tactics().choose(known, player, target, living);
+                if (!player.canAfford(skill.skill().cost())) {
+                    skill = SkillType.valueOf(build.characterClass().skillTree().root().name());
+                }
                 battle.act(skill.skill(), target);
                 round++;
             }

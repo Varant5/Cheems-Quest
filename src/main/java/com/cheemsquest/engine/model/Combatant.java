@@ -9,6 +9,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 public class Combatant {
 
@@ -18,6 +19,8 @@ public class Combatant {
     private final Map<String, Integer> cooldowns = new HashMap<>();
     private int hp;
     private boolean lucky;
+    private ResourcePool pool;
+    private int resource;
 
     public Combatant(String name, CombatStats stats) {
         this(name, stats, stats.maxHp());
@@ -51,6 +54,62 @@ public class Combatant {
         int healed = Math.min(amount, stats.maxHp() - hp);
         hp += healed;
         return healed;
+    }
+
+    public Combatant fueledBy(ResourcePool pool, int current) {
+        Objects.requireNonNull(pool, "pool");
+        if (current < 0 || current > pool.max()) {
+            throw new IllegalArgumentException(pool.type().displayName() + " must be in [0, " + pool.max()
+                    + "], got " + current);
+        }
+        this.pool = pool;
+        this.resource = current;
+        return this;
+    }
+
+    public Combatant fueledBy(ResourcePool pool) {
+        return fueledBy(pool, pool.max());
+    }
+
+    public boolean canAfford(int cost) {
+        return pool == null || resource >= cost;
+    }
+
+    public void spend(int cost) {
+        if (cost < 0) {
+            throw new IllegalArgumentException("cost cannot be negative, got " + cost);
+        }
+        if (!canAfford(cost)) {
+            throw new IllegalStateException(name + " needs " + cost + " " + pool.type().displayName()
+                    + " but has " + resource);
+        }
+        if (pool != null) {
+            resource -= cost;
+        }
+    }
+
+    public int restore(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("restored amount cannot be negative, got " + amount);
+        }
+        if (pool == null) {
+            return 0;
+        }
+        int restored = Math.min(amount, pool.max() - resource);
+        resource += restored;
+        return restored;
+    }
+
+    public int regenerate() {
+        return pool == null ? 0 : restore(pool.regenPerTurn());
+    }
+
+    public Optional<ResourcePool> getPool() {
+        return Optional.ofNullable(pool);
+    }
+
+    public int getResource() {
+        return resource;
     }
 
     public void afflict(StatusEffect effect) {

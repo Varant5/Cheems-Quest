@@ -81,6 +81,12 @@ public class EncounterService {
                             + skillType.skill().name() + ". " + effect.turns()
                             + (effect.turns() == 1 ? " more turn." : " more turns.") + " Much yawn.");
                 }));
+        int cost = skillType.skill().cost();
+        if (encounter.getPlayerResource() < cost) {
+            String resource = character.getCharacterClass().resourcePool().type().displayName().toLowerCase();
+            throw new GameRuleException(character.getName() + " needs " + cost + " " + resource + " for "
+                    + skillType.skill().name() + " but has only " + encounter.getPlayerResource() + ". Much tired.");
+        }
         return playRound(character, encounter, skillType.skill(), targetPosition);
     }
 
@@ -112,7 +118,8 @@ public class EncounterService {
 
     private ActionView playRound(GameCharacter character, Encounter encounter, Skill skill, Integer targetPosition) {
         UUID characterId = character.getId();
-        Combatant player = new Combatant(character.getName(), character.stats(), character.getCurrentHp());
+        Combatant player = new Combatant(character.getName(), character.stats(), character.getCurrentHp())
+                .fueledBy(character.getCharacterClass().resourcePool(), encounter.getPlayerResource());
         if (encounter.isPlayerLucky()) {
             player.bless();
         }
@@ -145,6 +152,7 @@ public class EncounterService {
         List<Combatant> fighters = battle.getEnemies();
 
         encounter.updatePlayerLuck(player.isLucky());
+        encounter.updatePlayerResource(player.getResource());
         encounter.updateStatuses(Encounter.PLAYER, player.getStatuses());
         character.updateHp(player.getHp());
         summoned.forEach(encounter::addEnemy);

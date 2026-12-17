@@ -530,8 +530,10 @@ function renderSkills() {
                 index < FIRST_ITEM_KEY - 1 ? el("kbd", {textContent: String(index + 1)}) : null,
                 talentIcon(talent.code, "small"),
                 el("span", {textContent: talent.name})),
-            el("small", {textContent: talent.hint || ""}));
+            el("small", {textContent: talent.hint || ""}),
+            talent.cost ? skillCost(talent.cost) : null);
         button.dataset.code = talent.code;
+        button.dataset.cost = talent.cost || 0;
         button.dataset.title = button.title;
         return button;
     }));
@@ -544,13 +546,35 @@ function skillBlock(code) {
     return blocker ? statuses.find((status) => status.type === blocker) : null;
 }
 
+function skillCost(cost) {
+    const type = (state.skillTree?.resource || "").toLowerCase();
+    return el("span", {className: `skill-cost ${type}`, textContent: `${cost} ${type}`});
+}
+
+function renderResource() {
+    const resource = state.encounter ? state.encounter.resource : null;
+    $("#resource-meter").hidden = !resource;
+    if (!resource) {
+        return;
+    }
+    const type = resource.type.toLowerCase();
+    $("#resource-name").textContent = type.charAt(0).toUpperCase() + type.slice(1);
+    $("#resource-text").textContent = `${resource.current} / ${resource.max}`;
+    $("#resource-bar").className = `fill ${type}`;
+    setBar("#resource-bar", resource.current, resource.max);
+}
+
 function updateSkillLocks() {
+    const resource = state.encounter ? state.encounter.resource : null;
     for (const button of document.querySelectorAll("#skills .skill")) {
         const block = skillBlock(button.dataset.code);
-        button.disabled = Boolean(block);
+        const short = Boolean(resource) && resource.current < Number(button.dataset.cost);
+        button.disabled = Boolean(block) || short;
         button.title = block
             ? `Too sleepy (${block.turns} turn${block.turns === 1 ? "" : "s"})`
-            : button.dataset.title;
+            : short
+                ? `Not enough ${resource.type.toLowerCase()} (${resource.current} / ${button.dataset.cost})`
+                : button.dataset.title;
     }
 }
 
@@ -1593,6 +1617,7 @@ function setEncounter(encounter) {
         state.target = null;
         renderAuras($("#stage-hero"), []);
     }
+    renderResource();
     renderLocation();
     for (const button of document.querySelectorAll("#inventory .item-actions button")) {
         button.disabled = Boolean(state.encounter) || button.classList.contains("locked");

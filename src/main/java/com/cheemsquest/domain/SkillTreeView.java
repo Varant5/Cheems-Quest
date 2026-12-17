@@ -1,6 +1,8 @@
 package com.cheemsquest.domain;
 
 import com.cheemsquest.engine.hero.CharacterClass;
+import com.cheemsquest.engine.model.ResourceType;
+import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.engine.skilltree.Passive;
 import com.cheemsquest.engine.skilltree.PassiveEffect;
 import com.cheemsquest.engine.skilltree.SkillTree;
@@ -14,6 +16,7 @@ import java.util.Set;
 
 public record SkillTreeView(
         CharacterClass characterClass,
+        ResourceType resource,
         int level,
         int skillPoints,
         int resetCost,
@@ -26,6 +29,7 @@ public record SkillTreeView(
             boolean active,
             String hint,
             String detail,
+            Integer cost,
             PassiveEffect effect,
             Integer amount,
             TalentState state,
@@ -39,6 +43,7 @@ public record SkillTreeView(
             return new TalentView(talent, talent.displayName(), talent.isActive(),
                     talent.hint().orElse(null),
                     talent.detail().orElse(null),
+                    talent.isActive() ? SkillType.valueOf(talent.name()).skill().cost() : null,
                     passive == null ? null : passive.effect(),
                     passive == null ? null : passive.amount(),
                     tree.state(talent, learned),
@@ -59,7 +64,8 @@ public record SkillTreeView(
                 .map(talent -> TalentView.of(tree, talent, learned))
                 .toList();
         boolean atHome = GameRules.HOME_LOCATION.equals(character.getLocation().getCode());
-        return new SkillTreeView(character.getCharacterClass(), character.getLevel(), character.skillPoints(),
+        return new SkillTreeView(character.getCharacterClass(),
+                character.getCharacterClass().resourcePool().type(), character.getLevel(), character.skillPoints(),
                 resetCost(character), atHome, talents);
     }
 }

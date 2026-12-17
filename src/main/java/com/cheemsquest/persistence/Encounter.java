@@ -74,6 +74,9 @@ public class Encounter {
     @Column(name = "player_lucky", nullable = false)
     private boolean playerLucky;
 
+    @Column(name = "player_resource", nullable = false)
+    private int playerResource;
+
     @Column(name = "started_at", nullable = false)
     private Instant startedAt;
 
@@ -99,6 +102,7 @@ public class Encounter {
         this.status = BattleStatus.PLAYER_TURN;
         this.dungeonRun = dungeonRun;
         this.powerPercent = powerPercent;
+        this.playerResource = character.getCharacterClass().resourcePool().max();
         enemies.forEach(enemy -> this.enemies.add(new EncounterEnemy(enemy, enemy.stats().scaled(powerPercent).maxHp())));
         this.startedAt = Instant.now();
     }
@@ -146,6 +150,10 @@ public class Encounter {
 
     public void markSummonUsed() {
         this.summonUsed = true;
+    }
+
+    public void updatePlayerResource(int resource) {
+        this.playerResource = resource;
     }
 
     public void updatePlayerLuck(boolean lucky) {
