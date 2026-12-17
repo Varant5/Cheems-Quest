@@ -2,9 +2,13 @@ package com.cheemsquest.engine.combat;
 
 import com.cheemsquest.engine.model.BattleEvent;
 import com.cheemsquest.engine.model.Combatant;
+import com.cheemsquest.engine.model.Reflection;
 import com.cheemsquest.engine.model.StatusEffect;
+import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.engine.model.Summon;
+import com.cheemsquest.engine.skill.Hit;
 import com.cheemsquest.engine.skill.Skill;
+import com.cheemsquest.engine.skill.SkillResult;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -125,6 +129,21 @@ public class Battle {
         enemies.add(summoned);
         summoned.afflict(StatusEffect.stun(1));
         record(new Summon(caller, summoned));
+    }
+
+    void perform(Combatant user, Skill skill, List<Combatant> targets) {
+        SkillResult result = skill.use(user, targets, rng);
+        record(result);
+        for (Hit hit : result.hits()) {
+            int percent = hit.target().power(StatusType.REFLECT);
+            if (percent == 0 || hit.target() == user || !hit.outcome().dealsDamage() || !user.isAlive()) {
+                continue;
+            }
+            int reflected = hit.damage() * percent / 100;
+            if (reflected > 0) {
+                record(new Reflection(hit.target(), user, user.takeDamage(reflected)));
+            }
+        }
     }
 
     void record(BattleEvent event) {

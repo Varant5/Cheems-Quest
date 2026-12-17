@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.DoubleSupplier;
+import java.util.random.RandomGenerator;
 
 public class Combatant {
 
@@ -121,6 +123,18 @@ public class Combatant {
         statuses.remove(type);
     }
 
+    public void useCharge(StatusType type) {
+        StatusEffect effect = statuses.get(type);
+        if (effect == null) {
+            return;
+        }
+        if (effect.power() <= 1) {
+            statuses.remove(type);
+        } else {
+            statuses.put(type, new StatusEffect(type, effect.turns(), effect.power() - 1));
+        }
+    }
+
     public void startCooldown(String skill, int turns) {
         if (turns <= 0) {
             throw new IllegalArgumentException("cooldown must last at least one turn, got " + turns);
@@ -150,7 +164,20 @@ public class Combatant {
         return statuses.containsKey(type);
     }
 
+    public int power(StatusType type) {
+        StatusEffect effect = statuses.get(type);
+        return effect == null ? 0 : effect.power();
+    }
+
     public List<StatusTick> startTurn() {
+        return tick(() -> 1.0);
+    }
+
+    public List<StatusTick> startTurn(RandomGenerator rng) {
+        return tick(rng::nextDouble);
+    }
+
+    private List<StatusTick> tick(DoubleSupplier roll) {
         List<StatusTick> ticks = new ArrayList<>();
         StatusEffect poison = statuses.get(StatusType.POISON);
         if (poison != null && isAlive()) {
@@ -160,8 +187,15 @@ public class Combatant {
         if (bleed != null && isAlive()) {
             ticks.add(new StatusTick(this, StatusType.BLEED, takeDamage(bleed.power())));
         }
+        StatusEffect burn = statuses.get(StatusType.BURN);
+        if (burn != null && isAlive()) {
+            ticks.add(new StatusTick(this, StatusType.BURN, takeDamage(burn.power())));
+        }
         if (statuses.containsKey(StatusType.STUN) && isAlive()) {
             ticks.add(new StatusTick(this, StatusType.STUN, 0));
+        } else if (statuses.containsKey(StatusType.SHOCKED) && isAlive()
+                && roll.getAsDouble() < power(StatusType.SHOCKED) / 100.0) {
+            ticks.add(new StatusTick(this, StatusType.SHOCKED, 0));
         }
         Iterator<Map.Entry<StatusType, StatusEffect>> entries = statuses.entrySet().iterator();
         while (entries.hasNext()) {

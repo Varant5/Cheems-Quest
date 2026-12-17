@@ -14,5 +14,6 @@ public enum BeatType {
     PHASE_SHIFT,
     BLEED,
     SUMMON,
-    EXTRA_TURN
+    EXTRA_TURN,
+    BURN
 }

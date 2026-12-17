@@ -1123,6 +1123,7 @@ kbd {
 .float.heal { color: var(--good); }
 .float.poison { color: #a875e0; }
 .float.bleed { color: #e0475b; }
+.float.burn { color: #f08a24; }
 .float.miss { color: var(--muted); font-style: italic; }
 .float.info { font-size: 22px; }
 
@@ -2970,4 +2971,109 @@ main:has(> #game:not([hidden])) {
 .inv-tile.foreign .item-icon {
     opacity: 0.5;
     filter: grayscale(0.6);
+}
+
+.aura-burn {
+    background: radial-gradient(ellipse 45% 20% at 50% 92%, rgba(240, 138, 36, 0.55), transparent 70%);
+}
+
+.aura-burn .aura-part,
+.aura-melted .aura-part {
+    bottom: 18%;
+    left: calc(22% + var(--i) * 20%);
+    width: 15%;
+    height: 15%;
+    animation: aura-rise 1.6s ease-in infinite;
+    animation-delay: calc(var(--i) * -0.5s);
+}
+
+.aura-melted {
+    background: radial-gradient(ellipse 50% 22% at 50% 94%, rgba(214, 72, 32, 0.45), transparent 70%);
+}
+
+.aura-wet .aura-part {
+    top: 6%;
+    left: calc(30% + var(--i) * 26%);
+    width: 12%;
+    height: 12%;
+    animation: aura-drip 1.9s ease-in infinite;
+    animation-delay: calc(var(--i) * -0.95s);
+}
+
+.aura-shocked .aura-part,
+.aura-haste .aura-part {
+    top: -6%;
+    left: 39%;
+    animation: aura-orbit 0.8s linear infinite;
+    animation-delay: calc(var(--i) * -0.4s);
+}
+
+.aura-haste .aura-part {
+    top: 40%;
+    animation-duration: 0.6s;
+}
+
+.aura-slow .aura-part,
+.aura-armor_shred .aura-part {
+    bottom: 0;
+    left: 6%;
+}
+
+.aura-armor_shred .aura-part {
+    left: auto;
+    right: 6%;
+}
+
+.aura-protected,
+.aura-reflect {
+    z-index: -1;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 3px rgba(114, 184, 236, 0.55);
+    animation: aura-pulse 1.4s ease-in-out infinite;
+}
+
+.aura-reflect {
+    box-shadow: inset 0 0 0 3px rgba(220, 220, 240, 0.6);
+}
+
+.aura-protected .aura-part,
+.aura-reflect .aura-part {
+    top: 0;
+    left: 0;
+}
+
+.aura-reflect .aura-part .status-icon {
+    animation: aura-spin 3s linear infinite;
+}
+
+.aura-rage {
+    z-index: -1;
+    background: radial-gradient(circle at 50% 55%, rgba(232, 40, 40, 0.55), transparent 64%);
+    animation: aura-pulse 0.7s ease-in-out infinite;
+}
+
+.aura-rage .aura-part {
+    top: calc(10% + var(--i) * 30%);
+    right: 0;
+    animation: aura-pulse 0.7s ease-in-out infinite;
+}
+
+:has(> .auras .aura-hidden) > .avatar {
+    opacity: 0.4;
+    filter: grayscale(0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aura-burn .aura-part,
+    .aura-melted .aura-part,
+    .aura-wet .aura-part,
+    .aura-shocked .aura-part,
+    .aura-haste .aura-part,
+    .aura-protected,
+    .aura-reflect,
+    .aura-rage,
+    .aura-rage .aura-part,
+    .aura-reflect .aura-part .status-icon {
+        animation: none;
+    }
 }

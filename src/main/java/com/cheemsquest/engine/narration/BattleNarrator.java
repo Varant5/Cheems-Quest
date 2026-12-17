@@ -5,6 +5,7 @@ import com.cheemsquest.engine.model.BattleEvent;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.ExtraAction;
 import com.cheemsquest.engine.model.PhaseShift;
+import com.cheemsquest.engine.model.Reflection;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusTick;
 import com.cheemsquest.engine.model.StatusType;
@@ -46,6 +47,7 @@ public final class BattleNarrator {
         return beats(event, blow -> switch (blow) {
             case Hit hit -> !hit.target().isAlive();
             case StatusTick tick -> !tick.actor().isAlive();
+            case Reflection reflection -> !reflection.target().isAlive();
             default -> false;
         });
     }
@@ -59,6 +61,8 @@ public final class BattleNarrator {
                         .forEach(hit -> lastBlow.put(hit.target(), hit));
             } else if (event instanceof StatusTick tick && tick.damage() > 0) {
                 lastBlow.put(tick.actor(), tick);
+            } else if (event instanceof Reflection reflection && reflection.damage() > 0) {
+                lastBlow.put(reflection.target(), reflection);
             }
         }
         Set<Object> lethal = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -78,6 +82,7 @@ public final class BattleNarrator {
             case Summon summon -> summonBeats(summon);
             case ExtraAction extra -> List.of(Beat.of(BeatType.EXTRA_TURN, extra.actor(),
                     extra.actor().getName() + " is warmed up and moves again!"));
+            case Reflection reflection -> reflectionBeats(reflection, lethal);
             default -> throw new IllegalArgumentException("Unknown battle event " + event);
         };
     }
@@ -139,7 +144,30 @@ public final class BattleNarrator {
             case PUMPED -> target + " is PUMPED! The next hit will hurt " + effect.power() + "% more.";
             case SHADES -> target + " puts on shades. Much cool. No more flashes for " + effect.turns() + " turns.";
             case ROBBED -> target + " suddenly feels much lighter. Such empty pockets.";
+            case BURN -> target + " catches fire: " + effect.power() + " damage per turn! Much hot.";
+            case WET -> target + " is soaked. Such drip.";
+            case SLOW -> target + " is slowed down. Dodging is much harder.";
+            case SHOCKED -> target + " is shocked! " + effect.power() + "% chance to twitch instead of acting.";
+            case ARMOR_SHRED -> target + "'s armor is shredded: " + effect.power() + "% less physical defense.";
+            case MELTED -> target + "'s resistances melt away by " + effect.power() + "%.";
+            case HIDDEN -> target + " hides in the shadows. Much sneak.";
+            case PROTECTED -> target + " is protected: " + effect.power() + "% less damage taken.";
+            case REFLECT -> target + " will reflect " + effect.power() + "% of the damage back.";
+            case RAGE -> target + " is ENRAGED: " + effect.power() + "% more damage for " + effect.turns()
+                    + (effect.turns() == 1 ? " turn." : " turns.");
+            case HASTE -> target + " speeds up! Two moves per turn for the next " + effect.power()
+                    + (effect.power() == 1 ? " turn." : " turns.");
+            case BONUS_ACTION -> target + " gets one more move.";
         };
+    }
+
+    private static List<Beat> reflectionBeats(Reflection reflection, Predicate<Object> lethal) {
+        Combatant attacker = reflection.target();
+        Beat bounce = Beat.on(BeatType.HIT, reflection.actor(), attacker, reflection.damage(),
+                attacker.getName() + " takes " + reflection.damage() + " reflected damage.");
+        return !lethal.test(reflection)
+                ? List.of(bounce)
+                : List.of(bounce, Beat.on(BeatType.DOWN, attacker, attacker, 0, attacker.getName() + " is down!"));
     }
 
     private static List<Beat> tickBeats(StatusTick tick, Predicate<Object> lethal) {
@@ -160,8 +188,17 @@ public final class BattleNarrator {
                         ? List.of(bleed)
                         : List.of(bleed, Beat.on(BeatType.DOWN, self, self, 0, name + " is down!"));
             }
+            case BURN -> {
+                Beat burn = Beat.on(BeatType.BURN, self, self, tick.damage(),
+                        name + " burns for " + tick.damage() + " HP.");
+                yield !lethal.test(tick)
+                        ? List.of(burn)
+                        : List.of(burn, Beat.on(BeatType.DOWN, self, self, 0, name + " is down!"));
+            }
             case STUN -> List.of(Beat.on(BeatType.STUNNED, self, self, 0, name + " is stunned and can't move."));
-            case DROWSY, BLIND, VULNERABLE, SHADES, PUMPED, ROBBED -> List.of();
+            case SHOCKED -> List.of(Beat.on(BeatType.STUNNED, self, self, 0, name + " twitches from the shock and can't act."));
+            case DROWSY, BLIND, VULNERABLE, SHADES, PUMPED, ROBBED, WET, SLOW, ARMOR_SHRED, MELTED, HIDDEN, PROTECTED,
+                 REFLECT, RAGE, HASTE, BONUS_ACTION -> List.of();
         };
     }
 

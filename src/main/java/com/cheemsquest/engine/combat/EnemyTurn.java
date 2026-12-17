@@ -4,7 +4,10 @@ import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.ExtraAction;
 import com.cheemsquest.engine.model.PhaseShift;
 import com.cheemsquest.engine.model.StatusTick;
+import com.cheemsquest.engine.model.StatusType;
+import com.cheemsquest.engine.skill.Hit;
 import com.cheemsquest.engine.skill.Skill;
+import com.cheemsquest.engine.skill.SkillResult;
 import com.cheemsquest.engine.skill.Targeting;
 
 import java.util.List;
@@ -20,7 +23,7 @@ record EnemyTurn() implements BattleState {
     public BattleState advance(Battle battle) {
         Combatant player = battle.getPlayer();
         for (Combatant enemy : battle.livingEnemies()) {
-            List<StatusTick> ticks = enemy.startTurn();
+            List<StatusTick> ticks = enemy.startTurn(battle.rng());
             ticks.forEach(battle::record);
             if (!enemy.isAlive()) {
                 continue;
@@ -31,7 +34,7 @@ record EnemyTurn() implements BattleState {
                 continue;
             }
             Skill skill = takeAction(battle, enemy, player);
-            if (player.isAlive() && skill.extraAction()) {
+            if (player.isAlive() && enemy.isAlive() && skill.extraAction()) {
                 battle.record(new ExtraAction(enemy));
                 takeAction(battle, enemy, player);
             }
@@ -49,7 +52,12 @@ record EnemyTurn() implements BattleState {
             throw new IllegalStateException(enemy.getName() + " cannot use " + skill.name() + " right now");
         }
         List<Combatant> targets = skill.targeting() == Targeting.SELF ? List.of(enemy) : List.of(player);
-        battle.record(skill.use(enemy, targets, battle.rng()));
+        if (enemy.has(StatusType.BLIND) && skill.targeting() != Targeting.SELF) {
+            enemy.cure(StatusType.BLIND);
+            battle.record(new SkillResult(skill, enemy, targets.stream().map(Hit::blinded).toList()));
+        } else {
+            battle.perform(enemy, skill, targets);
+        }
         if (skill.cooldown() > 0) {
             enemy.startCooldown(skill.code(), skill.cooldown());
         }

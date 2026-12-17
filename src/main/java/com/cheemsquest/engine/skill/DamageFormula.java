@@ -15,6 +15,7 @@ final class DamageFormula {
 
     static final double VARIANCE = 0.10;
     static final double CRIT_MULTIPLIER = 1.5;
+    static final int MAX_DODGE = 95;
 
     record Attack(DamageType type, Optional<Element> element, int penetrationPercent) {
 
@@ -89,7 +90,6 @@ final class DamageFormula {
     static Hit strike(Combatant user, Combatant target, double multiplier, Attack attack, boolean lucky,
                       int critBonusPercent, double defenseFactor, RandomGenerator rng) {
         CombatStats attacker = user.getStats();
-        CombatStats defender = target.getStats();
         int pumped = user.getStatuses().stream()
                 .filter(effect -> effect.type() == StatusType.PUMPED)
                 .mapToInt(StatusEffect::power)
@@ -102,19 +102,42 @@ final class DamageFormula {
         if (exposed) {
             target.cure(StatusType.VULNERABLE);
         }
-        if (!lucky && !exposed && rolls(defender.dodgePercent(), rng)) {
+        multiplier = multiplier * (100 + user.power(StatusType.RAGE)) / 100;
+        if (!lucky && !exposed && rolls(dodgeChance(target), rng)) {
             return Hit.miss(target);
         }
         boolean crit = lucky || exposed || rolls(Math.min(100, attacker.critPercent() + critBonusPercent), rng);
         double finalMultiplier = crit ? multiplier * CRIT_MULTIPLIER : multiplier;
-        int defense = effectiveDefense(defender.defense(attack.type()), defenseFactor, attack.penetrationPercent());
+        int defense = effectiveDefense(defenseOf(target, attack.type()), defenseFactor, attack.penetrationPercent());
         int damage = compute(attacker.attack(attack.type()), finalMultiplier, defense, rng);
         if (attack.element().isPresent()) {
-            int resistance = effectiveResistance(defender.resistances().of(attack.element().get()),
+            int resistance = effectiveResistance(resistanceOf(target, attack.element().get()),
                     attack.penetrationPercent());
             damage = applyResistance(damage, resistance);
         }
+        damage = shielded(target, damage);
         return new Hit(target, target.takeDamage(damage), crit ? HitOutcome.CRITICAL : HitOutcome.HIT);
+    }
+
+    static int dodgeChance(Combatant target) {
+        int dodge = target.getStats().dodgePercent() + target.power(StatusType.HIDDEN);
+        int slowed = dodge * (100 - target.power(StatusType.SLOW)) / 100;
+        return Math.min(MAX_DODGE, slowed);
+    }
+
+    static int defenseOf(Combatant target, DamageType type) {
+        int defense = target.getStats().defense(type);
+        return type == DamageType.PHYSICAL ? defense * (100 - target.power(StatusType.ARMOR_SHRED)) / 100 : defense;
+    }
+
+    static int resistanceOf(Combatant target, Element element) {
+        int resistance = target.getStats().resistances().of(element);
+        return resistance > 0 ? resistance * (100 - target.power(StatusType.MELTED)) / 100 : resistance;
+    }
+
+    static int shielded(Combatant target, int damage) {
+        int cut = target.power(StatusType.PROTECTED);
+        return cut == 0 ? damage : (int) Math.max(1, Math.round(damage * (100 - cut) / 100.0));
     }
 
     static boolean rolls(int percent, RandomGenerator rng) {

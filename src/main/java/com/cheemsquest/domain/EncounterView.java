@@ -26,10 +26,10 @@ public record EncounterView(UUID id, BattleStatus status, List<EnemyView> enemie
                             List<StatusView> statuses) {
     }
 
-    public record StatusView(StatusType type, int turns) {
+    public record StatusView(StatusType type, int turns, int power) {
 
         static List<StatusView> of(List<StatusEffect> effects) {
-            return effects.stream().map(effect -> new StatusView(effect.type(), effect.turns())).toList();
+            return effects.stream().map(effect -> new StatusView(effect.type(), effect.turns(), effect.power())).toList();
         }
     }
 

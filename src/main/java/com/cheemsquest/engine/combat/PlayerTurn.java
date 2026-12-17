@@ -1,6 +1,7 @@
 package com.cheemsquest.engine.combat;
 
 import com.cheemsquest.engine.model.Combatant;
+import com.cheemsquest.engine.model.ExtraAction;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusTick;
 import com.cheemsquest.engine.model.StatusType;
@@ -32,13 +33,21 @@ record PlayerTurn() implements BattleState {
             throw new IllegalStateException(player.getName() + " is too tired for " + skill.name());
         }
 
+        boolean bonus = player.has(StatusType.BONUS_ACTION);
         boolean blind = player.has(StatusType.BLIND) && skill.targeting() != Targeting.SELF;
-        List<StatusTick> ticks = player.startTurn();
-        ticks.forEach(battle::record);
+        List<StatusTick> ticks = List.of();
+        if (bonus) {
+            player.cure(StatusType.BONUS_ACTION);
+        } else {
+            ticks = player.startTurn(battle.rng());
+            ticks.forEach(battle::record);
+        }
         if (!player.isAlive()) {
             return new Defeat();
         }
-        if (ticks.stream().noneMatch(StatusTick::skipsTurn)) {
+        boolean acting = ticks.stream().noneMatch(StatusTick::skipsTurn);
+        boolean hasted = !bonus && acting && player.has(StatusType.HASTE);
+        if (acting) {
             player.spend(skill.cost());
             if (blind) {
                 player.cure(StatusType.BLIND);
@@ -48,10 +57,25 @@ record PlayerTurn() implements BattleState {
                 hits.add(Hit.effect(player, shades));
                 battle.record(new SkillResult(skill, player, hits));
             } else {
-                battle.record(skill.use(player, targets, battle.rng()));
+                battle.perform(player, skill, targets);
             }
         }
+        if (!player.isAlive()) {
+            return new Defeat();
+        }
+        if (battle.livingEnemies().isEmpty()) {
+            return new Victory();
+        }
+        if (bonus) {
+            return new EnemyTurn();
+        }
         player.regenerate();
-        return battle.livingEnemies().isEmpty() ? new Victory() : new EnemyTurn();
+        if (hasted) {
+            player.useCharge(StatusType.HASTE);
+            player.afflict(StatusEffect.bonusAction());
+            battle.record(new ExtraAction(player));
+            return new PlayerTurn();
+        }
+        return new EnemyTurn();
     }
 }

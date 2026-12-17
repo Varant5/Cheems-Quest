@@ -48,8 +48,21 @@ const STATUS_ICONS = {
     VULNERABLE: {icon: "🎯", label: "Wide open", note: "the next hit on it crits"},
     SHADES: {icon: "😎", label: "Shades on", note: "immune to flashes"},
     PUMPED: {icon: "💪", label: "Pumped", note: "the next hit deals 60% more"},
-    ROBBED: {icon: "👛", label: "Robbed", note: "pockets already empty"}
+    ROBBED: {icon: "👛", label: "Robbed", note: "pockets already empty"},
+    BURN: {icon: "🔥", label: "Burning", note: (power) => `${power} damage per turn`},
+    WET: {icon: "💧", label: "Wet", note: "soaked through"},
+    SLOW: {icon: "🐌", label: "Slowed", note: (power) => `${power}% less dodge`},
+    SHOCKED: {icon: "⚡", label: "Shocked", note: (power) => `${power}% chance to lose the turn`},
+    ARMOR_SHRED: {icon: "🪓", label: "Armor shred", note: (power) => `${power}% less physical defense`},
+    MELTED: {icon: "🌋", label: "Melted", note: (power) => `${power}% lower resistances`},
+    HIDDEN: {icon: "🥷", label: "Hidden", note: (power) => `+${power}% dodge`},
+    PROTECTED: {icon: "🛡️", label: "Protected", note: (power) => `${power}% less damage taken`},
+    REFLECT: {icon: "🪞", label: "Reflect", note: (power) => `${power}% of damage bounces back`},
+    RAGE: {icon: "😤", label: "Rage", note: (power) => `${power}% more damage`},
+    HASTE: {icon: "💨", label: "Haste", note: (power) => `two moves per turn, ${power} left`},
+    BONUS_ACTION: {icon: "⏩", label: "Extra move", note: "acts again before the enemies"}
 };
+const LASTING_STATUSES = ["BLIND", "VULNERABLE", "PUMPED", "BONUS_ACTION", "HASTE"];
 const SKILL_BLOCKERS = {MANA_NAP: "DROWSY"};
 const OBJECTIVE_VERBS = {DEFEAT_ENEMY: "Defeat", VISIT_LOCATION: "Visit", COLLECT_ITEM: "Find", CLEAR_DUNGEON: "Clear"};
 const EXIT_SPOTS = {
@@ -82,7 +95,11 @@ const ENEMY_SCALE = {
     UPPERPART_DOGE: 1.2,
     BANKER_DOGE: 1.4
 };
-const AURA_PARTS = {STUN: 3, POISON: 3, BLEED: 2, DROWSY: 2, PUMPED: 1, VULNERABLE: 1, BLIND: 0, SHADES: 1, ROBBED: 0};
+const AURA_PARTS = {
+    STUN: 3, POISON: 3, BLEED: 2, DROWSY: 2, PUMPED: 1, VULNERABLE: 1, BLIND: 0, SHADES: 1, ROBBED: 0,
+    BURN: 3, WET: 2, SLOW: 1, SHOCKED: 2, ARMOR_SHRED: 1, MELTED: 2, HIDDEN: 0, PROTECTED: 1, REFLECT: 1, RAGE: 2,
+    HASTE: 2, BONUS_ACTION: 0
+};
 const BREATH = {normal: 2.6, boss: 3.4, winded: 1.1};
 const WINDED_BELOW = 0.25;
 const STAGE_SPOTS = {
@@ -1712,8 +1729,9 @@ async function celebrate(result) {
 
 function statusBadges(statuses) {
     return statuses.map((status) => {
-        const {icon, label, note} = STATUS_ICONS[status.type];
-        const lasting = ["BLIND", "VULNERABLE", "PUMPED"].includes(status.type);
+        const {label, note: describe} = STATUS_ICONS[status.type];
+        const note = typeof describe === "function" ? describe(status.power) : describe;
+        const lasting = LASTING_STATUSES.includes(status.type);
         const turns = status.turns === 1 ? "1 turn" : `${status.turns} turns`;
         const title = lasting ? `${label}: ${note}` : `${label} for ${turns}${note ? `, ${note}` : ""}`;
         return el("span", {className: `status ${status.type}`, title},
@@ -2350,8 +2368,9 @@ function playBeat(event, hp, result, index) {
             break;
         case "POISON":
         case "BLEED":
+        case "BURN":
             animateAvatar(target, "shake");
-            floatText(target, `-${amount}`, type === "BLEED" ? "bleed" : "poison");
+            floatText(target, `-${amount}`, type.toLowerCase());
             changeHp(hp, target, -amount);
             break;
         case "SUMMON": {
