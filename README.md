@@ -24,7 +24,7 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 - **Three classes**: Bonk Knight (strength), Such Wizard (intelligence) and Sneaky Doge (agility), each with its own scaling, skill tree and class-locked gear.
 - **Turn-based combat** with seventeen class skills, physical and magic damage, dodging, critical hits, area attacks, multi-enemy fights and status effects (poison, stun, drowsy, blind, stacking bleed, vulnerable, robbed). Enemy skills can have cooldowns, grant an extra move or summon a new enemy mid-fight.
 - **Tactical enemy AI**: weighted skill tables per enemy, adjusted to the fight. Enemies do not re-poison a poisoned Cheems and go for a finishing bite when HP runs low. Bosses switch to a new skill set when their HP drops below a threshold.
-- **World map** of fourteen locations in three regions, with random encounters (packs of up to three enemies from level 3, two before that, while bosses always fight alone), exits gated by level, quest or key item, fog of war over unexplored places, a safe home where Cheems naps to full HP and a monk who heals for gold.
+- **World map** of twenty-five locations in four regions, with random encounters (packs of up to three enemies from level 3, two before that, while bosses always fight alone), exits gated by level, quest or key item, fog of war over unexplored places, a safe home where Cheems naps to full HP and a monk who heals for gold.
 - **Seeded dungeons**: Bonk Mines and the Forbidden Archive are generated anew for every run from a shareable seed (same seed, same tunnels). Pick a path through layers of fights, elite packs, treasure and rest rooms down to a boss, with loot that is only yours if you get out alive.
 - **Progression**: experience, levels, five attributes and a branching skill tree. Every level after the first gives
   two attribute points to spend on strength, agility, intelligence, vitality or luck, and a skill point for a new
@@ -33,7 +33,7 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 - **Items and equipment** in four slots, with rarities from COMMON to LEGENDARY.
 - **Weighted loot tables** with a drop chance per enemy, plus gold drops.
 - **Gold economy**: sell loot, buy Cheemsburgers, Lucky Dice and Doge Coins in the doghouse shop.
-- **Crafting** at the doghouse workbench: turn sticks, fur, crystals, ancient pages and boss trophies into better gear, up to a legendary necklace and a legendary grimoire.
+- **Crafting** at the doghouse workbench: turn sticks, fur, crystals, ancient pages and boss trophies into better gear, up to a legendary necklace, a legendary grimoire and a legendary stiletto.
 - **Quests** to defeat enemies, visit places, find items or clear a dungeon, with EXP or item rewards and follow-up quests that unlock in a chain.
 - **Accounts** with JWT authentication. Players can only touch their own characters.
 - **Browser client**: a single static page in plain HTML, CSS and JavaScript, served by Spring Boot itself.
@@ -312,7 +312,7 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Lich Doge (boss) | 300 | bonks and drool, then bites and fireballs below 40% HP | bottom of Forbidden Archive | Lich Phylactery (50%) |
 | Pickpocket Shibe | 60 | sneaky and double nibbles, dodges 20% | Back Alley | Stolen Purse, Lucky Dice, Doge Fur, Bandit Mask |
 | Town Watch Doge | 120 | bonks, stunning respect, thick armor | Back Alley | Cheemsburger, Red Crystal, Spiky Collar |
-| Much Rich Banker Doge (boss) | 280 | bonks and paper cuts that bleed, then bites and stunning respect below half HP | bottom of Bork Bank Vault | 150 to 230 gold |
+| Much Rich Banker Doge (boss) | 280 | bonks and paper cuts that bleed, then bites and stunning respect below half HP | bottom of Bork Bank Vault | Golden Vault Key (50%), 150 to 230 gold |
 
 | Quest | Objective | Requires | Reward |
 |---|---|---|---|
@@ -391,13 +391,16 @@ in Cheems' paw is safe. Crafted items count for item quests just like found ones
 | Such Wow Necklace (LEGENDARY neck) | Red + Blue + Green Crystal + Golden Pendant | +20 HP, +5 ATK, +3 DEF |
 | Mana Crystal Amulet (EPIC neck) | 3× Ancient Page + Blue + Red Crystal | +5 HP, +2 MATK, +3 MDEF |
 | Much Wow Grimoire (LEGENDARY wizard weapon) | Galaxy Staff + Lich Phylactery + 5× Ancient Page | +10 MATK, +2 MDEF, +3 INT |
+| Much Sneak Stiletto (LEGENDARY rogue weapon) | Venom Fang + Golden Vault Key + 5× Stolen Purse | +10 ATK, +1 DEF, +3 AGI, +1 LUCK |
 
 Materials cannot be worn or used, only crafted with or sold. Doge Fur drops from Lil Doges and Soggy Shibes.
 Crystals come from the Bonk Mines (treasure rooms and a 25% chance after every enemy beaten underground) and from
 the creatures of Mossy Glade. Ancient Pages are torn out of the library's enemies and the Forbidden Archive.
 The Golden Pendant is in the Gold Digger Doge's hoard (50%) and the Lich Phylactery in the Lich Doge's (50%).
 Materials found in a dungeon go into the bag like any other loot. The Grimoire's path runs through the whole game:
-a Galaxy Staff from Bonk Peak, pages from the library and the Lich at the bottom of the archive.
+a Galaxy Staff from Bonk Peak, pages from the library and the Lich at the bottom of the archive. The Stiletto is the
+rogue's answer: the Venom Fang from the bottom of the Bonk Mines, purses lifted in the village alley and the Golden
+Vault Key from the Banker Doge (50%). Both legendary weapons change the hero's portrait.
 
 ## Classes
 

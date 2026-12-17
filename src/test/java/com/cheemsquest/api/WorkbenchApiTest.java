@@ -72,7 +72,8 @@ class WorkbenchApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.location").value("Cheems' Doghouse"))
                 .andExpect(jsonPath("$.recipes[*].code").value(contains(
-                        "SPIKY_STICK", "FLUFFY_STICK", "SUCH_WOW_NECKLACE", "MANA_CRYSTAL_AMULET", "MUCH_WOW_GRIMOIRE")))
+                        "SPIKY_STICK", "FLUFFY_STICK", "SUCH_WOW_NECKLACE", "MANA_CRYSTAL_AMULET", "MUCH_WOW_GRIMOIRE",
+                        "MUCH_SNEAK_STILETTO")))
                 .andExpect(jsonPath("$.recipes[1].name").value("Fluffy Stick"))
                 .andExpect(jsonPath("$.recipes[1].slot").value("WEAPON"))
                 .andExpect(jsonPath("$.recipes[1].bonus.maxHp").value(10))

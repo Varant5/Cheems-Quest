@@ -79,7 +79,8 @@ const ENEMY_SCALE = {
     GOLD_DIGGER_DOGE: 1.35,
     HEAD_LIBRARIAN: 1.35,
     ARCANE_GARGOYLE: 1.2,
-    UPPERPART_DOGE: 1.2
+    UPPERPART_DOGE: 1.2,
+    BANKER_DOGE: 1.4
 };
 const AURA_PARTS = {STUN: 3, POISON: 3, BLEED: 2, DROWSY: 2, PUMPED: 1, VULNERABLE: 1, BLIND: 0, SHADES: 1, ROBBED: 0};
 const BREATH = {normal: 2.6, boss: 3.4, winded: 1.1};
@@ -108,7 +109,8 @@ const HERO_AVATARS = {
 };
 const LEGENDARY_AVATARS = {
     WARRIOR: "assets/img/hero/hero_baseball.webp",
-    MAGE: "assets/img/hero/mage_legendary.webp"
+    MAGE: "assets/img/hero/mage_legendary.webp",
+    ROGUE: "assets/img/hero/rogue_legendary.webp"
 };
 const ROOMS = {
     FIGHT: {icon: "⚔️", name: "Fight"},

@@ -220,6 +220,31 @@ class BalanceSimulationTest {
         assertThat(grimoire).isGreaterThan(quill + 0.05).isLessThan(0.97);
     }
 
+    @Test
+    void stilettoMakesTheBankerEasierButNotFree() {
+        Scenario banker = scenarios().stream()
+                .filter(scenario -> scenario.foes().equals(List.of("BANKER_DOGE")))
+                .findFirst().orElseThrow();
+        Build rogue = builds().stream()
+                .filter(build -> build.characterClass() == CharacterClass.ROGUE)
+                .findFirst().orElseThrow();
+        Build shiv = withLibraryGear(rogue, "BOOKMARK_SHIV", "BANDIT_MASK", "SHADOW_CLOAK", "MANA_CRYSTAL_AMULET");
+        Build stiletto = withLibraryGear(rogue, "MUCH_SNEAK_STILETTO", "BANDIT_MASK", "SHADOW_CLOAK",
+                "MANA_CRYSTAL_AMULET");
+
+        double before = simulate(banker, shiv).winRate();
+        double after = simulate(banker, stiletto).winRate();
+        System.out.printf("Banker Doge as ROGUE: shiv %.0f%%, stiletto %.0f%%%n", before * 100, after * 100);
+
+        assertThat(after).isGreaterThan(before + 0.05).isLessThan(0.97);
+    }
+
+    private static Build withLibraryGear(Build build, String... items) {
+        Map<Stage, List<String>> gear = new EnumMap<>(build.gear());
+        gear.put(Stage.LIBRARY, List.of(items));
+        return new Build(build.characterClass(), build.pointPattern(), build.talentPath(), gear, build.tactics());
+    }
+
     Outcome simulate(Scenario scenario, Build build) {
         Set<Talent> known = talents(build, scenario.level());
         CombatStats playerStats = playerStats(scenario, build, known);
