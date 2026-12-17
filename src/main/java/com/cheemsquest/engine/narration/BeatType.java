@@ -15,5 +15,7 @@ public enum BeatType {
     BLEED,
     SUMMON,
     EXTRA_TURN,
-    BURN
+    BURN,
+    CHARGE,
+    CHARGE_BROKEN
 }

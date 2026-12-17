@@ -23,6 +23,7 @@ public class Combatant {
     private boolean lucky;
     private ResourcePool pool;
     private int resource;
+    private Charge charge;
 
     public Combatant(String name, CombatStats stats) {
         this(name, stats, stats.maxHp());
@@ -114,6 +115,30 @@ public class Combatant {
         return resource;
     }
 
+    public Optional<Charge> getCharge() {
+        return Optional.ofNullable(charge);
+    }
+
+    public boolean isCharging(String skill) {
+        return charge != null && charge.skill().equals(skill);
+    }
+
+    public void holdCharge(Charge charge) {
+        this.charge = Objects.requireNonNull(charge, "charge");
+    }
+
+    public void absorbIntoCharge(int damage) {
+        if (charge != null && damage > 0) {
+            charge = charge.absorb(damage);
+        }
+    }
+
+    public Optional<Charge> dropCharge() {
+        Optional<Charge> dropped = Optional.ofNullable(charge);
+        charge = null;
+        return dropped;
+    }
+
     public void afflict(StatusEffect effect) {
         Objects.requireNonNull(effect, "effect");
         statuses.merge(effect.type(), effect, StatusEffect::merge);
@@ -123,7 +148,7 @@ public class Combatant {
         statuses.remove(type);
     }
 
-    public void useCharge(StatusType type) {
+    public void consumeOne(StatusType type) {
         StatusEffect effect = statuses.get(type);
         if (effect == null) {
             return;

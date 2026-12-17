@@ -583,15 +583,23 @@ function renderResource() {
 
 function updateSkillLocks() {
     const resource = state.encounter ? state.encounter.resource : null;
+    const charge = state.encounter ? state.encounter.charge : null;
     for (const button of document.querySelectorAll("#skills .skill")) {
         const block = skillBlock(button.dataset.code);
-        const short = Boolean(resource) && resource.current < Number(button.dataset.cost);
+        const charging = Boolean(charge) && charge.skill === button.dataset.code;
+        const short = !charging && Boolean(resource) && resource.current < Number(button.dataset.cost);
         button.disabled = Boolean(block) || short;
+        button.classList.toggle("charging", charging && !charge.ready);
+        button.classList.toggle("charged", charging && charge.ready);
         button.title = block
             ? `Too sleepy (${block.turns} turn${block.turns === 1 ? "" : "s"})`
             : short
                 ? `Not enough ${resource.type.toLowerCase()} (${resource.current} / ${button.dataset.cost})`
-                : button.dataset.title;
+                : charging
+                    ? (charge.ready ? "Release!" : `Charging ${charge.stage} / ${charge.turns}`)
+                    : charge
+                        ? `${button.dataset.title} (breaks your charge)`
+                        : button.dataset.title;
     }
 }
 
@@ -2392,6 +2400,13 @@ function playBeat(event, hp, result, index) {
         case "EXTRA_TURN":
             animateAvatar(actor, "dodge");
             floatText(actor, "⚡", "info");
+            break;
+        case "CHARGE":
+            setActing(actor);
+            floatText(actor, "⏳", "info");
+            break;
+        case "CHARGE_BROKEN":
+            floatText(actor, "💨", "info");
             break;
         case "DOWN":
             fall(target);

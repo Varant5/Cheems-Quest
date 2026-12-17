@@ -3077,3 +3077,30 @@ main:has(> #game:not([hidden])) {
         animation: none;
     }
 }
+
+.skill.charging {
+    border-style: dashed;
+    animation: skill-charging 1.2s ease-in-out infinite;
+}
+
+.skill.charged {
+    background: var(--accent);
+    color: var(--accent-ink);
+    animation: skill-charging 0.6s ease-in-out infinite;
+}
+
+.skill.charged small,
+.skill.charged .skill-cost {
+    color: var(--accent-ink);
+}
+
+@keyframes skill-charging {
+    50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skill.charging,
+    .skill.charged {
+        animation: none;
+    }
+}

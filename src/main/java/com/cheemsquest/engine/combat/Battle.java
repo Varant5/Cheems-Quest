@@ -135,6 +135,9 @@ public class Battle {
         SkillResult result = skill.use(user, targets, rng);
         record(result);
         for (Hit hit : result.hits()) {
+            if (hit.target() != user && hit.outcome().dealsDamage()) {
+                hit.target().absorbIntoCharge(hit.damage());
+            }
             int percent = hit.target().power(StatusType.REFLECT);
             if (percent == 0 || hit.target() == user || !hit.outcome().dealsDamage() || !user.isAlive()) {
                 continue;

@@ -81,7 +81,10 @@ public class EncounterService {
                             + skillType.skill().name() + ". " + effect.turns()
                             + (effect.turns() == 1 ? " more turn." : " more turns.") + " Much yawn.");
                 }));
-        int cost = skillType.skill().cost();
+        boolean releasing = encounter.playerCharge()
+                .filter(charge -> charge.skill().equals(skillType.name()))
+                .isPresent();
+        int cost = releasing ? 0 : skillType.skill().cost();
         if (encounter.getPlayerResource() < cost) {
             String resource = character.getCharacterClass().resourcePool().type().displayName().toLowerCase();
             throw new GameRuleException(character.getName() + " needs " + cost + " " + resource + " for "
@@ -123,6 +126,7 @@ public class EncounterService {
         if (encounter.isPlayerLucky()) {
             player.bless();
         }
+        encounter.playerCharge().ifPresent(player::holdCharge);
         encounter.statusesOf(Encounter.PLAYER).forEach(player::afflict);
         List<String> labels = EncounterView.enemyLabels(encounter);
         List<Combatant> foes = IntStream.range(0, encounter.getEnemies().size())
@@ -153,6 +157,7 @@ public class EncounterService {
 
         encounter.updatePlayerLuck(player.isLucky());
         encounter.updatePlayerResource(player.getResource());
+        encounter.updatePlayerCharge(player.getCharge());
         encounter.updateStatuses(Encounter.PLAYER, player.getStatuses());
         character.updateHp(player.getHp());
         summoned.forEach(encounter::addEnemy);

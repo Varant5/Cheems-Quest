@@ -5,7 +5,7 @@ import com.cheemsquest.engine.model.Combatant;
 
 import java.util.List;
 
-public record SkillResult(String skill, String skillName, Combatant user, List<Hit> hits, int gold)
+public record SkillResult(String skill, String skillName, Combatant user, List<Hit> hits, int gold, boolean charging)
         implements BattleEvent {
 
     public SkillResult {
@@ -13,6 +13,10 @@ public record SkillResult(String skill, String skillName, Combatant user, List<H
         if (gold < 0) {
             throw new IllegalArgumentException("gold cannot be negative, got " + gold);
         }
+    }
+
+    public SkillResult(String skill, String skillName, Combatant user, List<Hit> hits, int gold) {
+        this(skill, skillName, user, hits, gold, false);
     }
 
     public SkillResult(String skill, String skillName, Combatant user, List<Hit> hits) {

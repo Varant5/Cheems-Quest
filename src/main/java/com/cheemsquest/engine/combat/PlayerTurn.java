@@ -1,5 +1,6 @@
 package com.cheemsquest.engine.combat;
 
+import com.cheemsquest.engine.model.ChargeBroken;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.ExtraAction;
 import com.cheemsquest.engine.model.StatusEffect;
@@ -29,7 +30,7 @@ record PlayerTurn() implements BattleState {
         skill.blockedBy().filter(player::has).ifPresent(status -> {
             throw new IllegalStateException(player.getName() + " cannot use " + skill.name() + " while " + status);
         });
-        if (!player.canAfford(skill.cost())) {
+        if (!player.canAfford(skill.costFor(player))) {
             throw new IllegalStateException(player.getName() + " is too tired for " + skill.name());
         }
 
@@ -48,7 +49,13 @@ record PlayerTurn() implements BattleState {
         boolean acting = ticks.stream().noneMatch(StatusTick::skipsTurn);
         boolean hasted = !bonus && acting && player.has(StatusType.HASTE);
         if (acting) {
-            player.spend(skill.cost());
+            player.spend(skill.costFor(player));
+            player.getCharge()
+                    .filter(charge -> !charge.skill().equals(skill.code()))
+                    .ifPresent(charge -> {
+                        player.dropCharge();
+                        battle.record(new ChargeBroken(player, charge.skill()));
+                    });
             if (blind) {
                 player.cure(StatusType.BLIND);
                 StatusEffect shades = StatusEffect.shades(SHADES_TURNS);
@@ -71,7 +78,7 @@ record PlayerTurn() implements BattleState {
         }
         player.regenerate();
         if (hasted) {
-            player.useCharge(StatusType.HASTE);
+            player.consumeOne(StatusType.HASTE);
             player.afflict(StatusEffect.bonusAction());
             battle.record(new ExtraAction(player));
             return new PlayerTurn();

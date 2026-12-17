@@ -2,6 +2,7 @@ package com.cheemsquest.engine.narration;
 
 import com.cheemsquest.engine.combat.RoundResult;
 import com.cheemsquest.engine.model.BattleEvent;
+import com.cheemsquest.engine.model.ChargeBroken;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.ExtraAction;
 import com.cheemsquest.engine.model.PhaseShift;
@@ -83,6 +84,8 @@ public final class BattleNarrator {
             case ExtraAction extra -> List.of(Beat.of(BeatType.EXTRA_TURN, extra.actor(),
                     extra.actor().getName() + " is warmed up and moves again!"));
             case Reflection reflection -> reflectionBeats(reflection, lethal);
+            case ChargeBroken broken -> List.of(Beat.of(BeatType.CHARGE_BROKEN, broken.actor(),
+                    broken.actor().getName() + " loses focus. " + skillName(broken.skill()) + " fizzles out."));
             default -> throw new IllegalArgumentException("Unknown battle event " + event);
         };
     }
@@ -94,7 +97,9 @@ public final class BattleNarrator {
     private static List<Beat> skillBeats(SkillResult result, Predicate<Object> lethal) {
         Combatant user = result.user();
         List<Beat> beats = new ArrayList<>();
-        beats.add(Beat.of(BeatType.SKILL, user, user.getName() + " uses " + result.skillName() + "!"));
+        beats.add(result.charging()
+                ? Beat.of(BeatType.CHARGE, user, user.getName() + " winds up " + result.skillName() + "...")
+                : Beat.of(BeatType.SKILL, user, user.getName() + " uses " + result.skillName() + "!"));
         for (Hit hit : result.hits()) {
             Combatant target = hit.target();
             String name = target.getName();
@@ -122,6 +127,14 @@ public final class BattleNarrator {
             }
         }
         return beats.stream().map(beat -> beat.withSkill(result.skill())).toList();
+    }
+
+    private static String skillName(String code) {
+        return Arrays.stream(SkillType.values())
+                .filter(type -> type.name().equals(code))
+                .map(type -> type.skill().name())
+                .findFirst()
+                .orElse(code);
     }
 
     private static String healFlavor(SkillResult result) {

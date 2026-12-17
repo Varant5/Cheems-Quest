@@ -60,6 +60,10 @@ public interface Skill {
         return 0;
     }
 
+    default int costFor(Combatant user) {
+        return cost();
+    }
+
     default int cooldown() {
         return 0;
     }

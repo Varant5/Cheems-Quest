@@ -1,10 +1,13 @@
 package com.cheemsquest.domain;
 
 import com.cheemsquest.engine.combat.BattleStatus;
+import com.cheemsquest.engine.model.Charge;
 import com.cheemsquest.engine.model.ResourcePool;
 import com.cheemsquest.engine.model.ResourceType;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
+import com.cheemsquest.engine.skill.ChargedSkill;
+import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.persistence.Encounter;
 import com.cheemsquest.persistence.EncounterEnemy;
 
@@ -17,7 +20,17 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 public record EncounterView(UUID id, BattleStatus status, List<EnemyView> enemies, boolean lucky,
-                            List<StatusView> playerStatuses, ResourceView resource) {
+                            List<StatusView> playerStatuses, ResourceView resource, ChargeView charge) {
+
+    public record ChargeView(String skill, int stage, int turns, boolean ready) {
+
+        static ChargeView of(Charge charge) {
+            int turns = SkillType.valueOf(charge.skill()).skill() instanceof ChargedSkill charged
+                    ? charged.chargeTurns()
+                    : 1;
+            return new ChargeView(charge.skill(), charge.stage(), turns, charge.stage() >= turns);
+        }
+    }
 
     public record ResourceView(ResourceType type, int current, int max) {
     }
@@ -62,7 +75,8 @@ public record EncounterView(UUID id, BattleStatus status, List<EnemyView> enemie
                 .toList();
         return new EncounterView(encounter.getId(), encounter.getStatus(), views, encounter.isPlayerLucky(),
                 StatusView.of(encounter.statusesOf(Encounter.PLAYER)),
-                new ResourceView(pool.type(), encounter.getPlayerResource(), pool.max()));
+                new ResourceView(pool.type(), encounter.getPlayerResource(), pool.max()),
+                encounter.playerCharge().map(ChargeView::of).orElse(null));
     }
 
     String enemyNames() {
