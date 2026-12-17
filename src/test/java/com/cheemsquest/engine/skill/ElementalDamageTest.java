@@ -33,7 +33,7 @@ class ElementalDamageTest {
     }
 
     private static DamageFormula.Attack fire(int penetration) {
-        return new DamageFormula.Attack(DamageType.MAGIC, Optional.of(Element.FIRE), penetration);
+        return new DamageFormula.Attack(DamageType.MAGIC, Optional.of(Element.FIRE), penetration, 1.0);
     }
 
     @ParameterizedTest
@@ -63,7 +63,7 @@ class ElementalDamageTest {
         Combatant doge = target(20, Resistances.NONE);
 
         assertThat(hit(doge, DamageFormula.Attack.plain(DamageType.MAGIC))).isEqualTo(20);
-        assertThat(hit(doge, new DamageFormula.Attack(DamageType.MAGIC, Optional.empty(), 30))).isEqualTo(26);
+        assertThat(hit(doge, new DamageFormula.Attack(DamageType.MAGIC, Optional.empty(), 30, 1.0))).isEqualTo(26);
     }
 
     @Test

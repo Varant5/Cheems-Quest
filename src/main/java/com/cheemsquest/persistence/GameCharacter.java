@@ -25,6 +25,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.MapKeyEnumerated;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
@@ -34,9 +36,12 @@ import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -119,6 +124,14 @@ public class GameCharacter {
     @Column(name = "talent_code")
     @Enumerated(EnumType.STRING)
     private Set<Talent> learnedTalents = new HashSet<>();
+
+    @Getter(AccessLevel.NONE)
+    @ElementCollection
+    @CollectionTable(name = "talent_rank", joinColumns = @JoinColumn(name = "character_id"))
+    @MapKeyColumn(name = "talent_code")
+    @MapKeyEnumerated(EnumType.STRING)
+    @Column(name = "rank")
+    private Map<Talent, Integer> talentRanks = new HashMap<>();
 
     @Getter(AccessLevel.NONE)
     @OneToMany(mappedBy = "character", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -222,7 +235,7 @@ public class GameCharacter {
     }
 
     public int skillPoints() {
-        return skillTree().availablePoints(level, learnedTalents());
+        return skillTree().availablePoints(level, learnedTalents(), talentRanks());
     }
 
     public int percentBonus(PassiveEffect effect) {
@@ -238,12 +251,13 @@ public class GameCharacter {
     }
 
     public int spentSkillPoints() {
-        return skillTree().spentPoints(learnedTalents());
+        return skillTree().spentPoints(learnedTalents(), talentRanks());
     }
 
     public int forgetTalents() {
         int forgotten = spentSkillPoints();
         learnedTalents.clear();
+        talentRanks.clear();
         clampHp();
         return forgotten;
     }
@@ -256,10 +270,31 @@ public class GameCharacter {
     }
 
     public void learn(Talent talent) {
-        if (!skillTree().canLearn(talent, level, learnedTalents())) {
+        if (!skillTree().canLearn(talent, level, learnedTalents(), talentRanks())) {
             throw new IllegalArgumentException(name + " cannot learn " + talent + " now");
         }
         learnedTalents.add(talent);
+    }
+
+    public Map<Talent, Integer> talentRanks() {
+        return talentRanks.isEmpty() ? new EnumMap<>(Talent.class) : new EnumMap<>(talentRanks);
+    }
+
+    public int rankOf(Talent talent) {
+        return skillTree().rank(talent, learnedTalents(), talentRanks());
+    }
+
+    public Map<String, Integer> skillRanks() {
+        Map<String, Integer> ranks = new HashMap<>();
+        talentRanks.forEach((talent, rank) -> ranks.put(talent.name(), rank));
+        return ranks;
+    }
+
+    public void upgrade(Talent talent) {
+        if (!skillTree().canUpgrade(talent, level, learnedTalents(), talentRanks())) {
+            throw new IllegalArgumentException(name + " cannot upgrade " + talent + " now");
+        }
+        talentRanks.put(talent, rankOf(talent) + 1);
     }
 
     public List<InventorySlot> getInventory() {

@@ -17,7 +17,7 @@ final class DamageFormula {
     static final double CRIT_MULTIPLIER = 1.5;
     static final int MAX_DODGE = 95;
 
-    record Attack(DamageType type, Optional<Element> element, int penetrationPercent) {
+    record Attack(DamageType type, Optional<Element> element, int penetrationPercent, double rankMultiplier) {
 
         Attack {
             Objects.requireNonNull(type, "type");
@@ -25,14 +25,18 @@ final class DamageFormula {
             if (penetrationPercent < 0 || penetrationPercent > 100) {
                 throw new IllegalArgumentException("penetration must be in [0, 100], got " + penetrationPercent);
             }
+            if (rankMultiplier <= 0) {
+                throw new IllegalArgumentException("rank multiplier must be positive, got " + rankMultiplier);
+            }
         }
 
         static Attack plain(DamageType type) {
-            return new Attack(type, Optional.empty(), 0);
+            return new Attack(type, Optional.empty(), 0, 1.0);
         }
 
-        static Attack of(Skill skill) {
-            return new Attack(skill.damageType(), skill.element(), skill.penetrationPercent());
+        static Attack of(Skill skill, Combatant user) {
+            return new Attack(skill.damageType(), skill.element(), skill.penetrationPercent(),
+                    skill.rankMultiplier(user.rankOf(skill.code())));
         }
     }
 
@@ -74,17 +78,17 @@ final class DamageFormula {
 
     static Hit strike(Skill skill, Combatant user, Combatant target, double multiplier, boolean lucky,
                       RandomGenerator rng) {
-        return strike(user, target, multiplier, Attack.of(skill), lucky, 0, 1.0, rng);
+        return strike(user, target, multiplier, Attack.of(skill, user), lucky, 0, 1.0, rng);
     }
 
     static Hit strike(Skill skill, Combatant user, Combatant target, double multiplier, boolean lucky,
                       int critBonusPercent, RandomGenerator rng) {
-        return strike(user, target, multiplier, Attack.of(skill), lucky, critBonusPercent, 1.0, rng);
+        return strike(user, target, multiplier, Attack.of(skill, user), lucky, critBonusPercent, 1.0, rng);
     }
 
     static Hit sweep(Skill skill, Combatant user, Combatant target, double multiplier, boolean lucky,
                      RandomGenerator rng) {
-        return strike(user, target, multiplier, Attack.of(skill), lucky, 0, multiplier, rng);
+        return strike(user, target, multiplier, Attack.of(skill, user), lucky, 0, multiplier, rng);
     }
 
     static Hit strike(Combatant user, Combatant target, double multiplier, Attack attack, boolean lucky,
@@ -103,6 +107,7 @@ final class DamageFormula {
             target.cure(StatusType.VULNERABLE);
         }
         multiplier = multiplier * (100 + user.power(StatusType.RAGE)) / 100;
+        multiplier = multiplier * attack.rankMultiplier();
         if (!lucky && !exposed && rolls(dodgeChance(target), rng)) {
             return Hit.miss(target);
         }

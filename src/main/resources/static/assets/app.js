@@ -660,16 +660,20 @@ function renderTree() {
 
     const nodes = tree.talents.map((talent) => {
         const learnable = talent.state === "AVAILABLE" && points > 0 && !inFight;
+        const ranked = talent.maxRank > 1;
+        const upgradable = ranked && talent.state === "LEARNED" && talent.rank < talent.maxRank && points > 0 && !inFight;
+        const rankText = ranked ? ` Rank ${Math.max(talent.rank, 1)} / ${talent.maxRank}, +15% damage per rank.` : "";
         const node = el("button", {
                 type: "button",
-                className: `talent ${talent.state}${talent.active ? " active-skill" : " passive"}${learnable ? " learnable" : ""}`,
-                disabled: !learnable,
-                title: `${talent.name}: ${talentText(talent)} (${talent.state.toLowerCase()})`,
-                onclick: () => learnTalent(talent)
+                className: `talent ${talent.state}${talent.active ? " active-skill" : " passive"}${learnable || upgradable ? " learnable" : ""}`,
+                disabled: !learnable && !upgradable,
+                title: `${talent.name}: ${talentText(talent)} (${upgradable ? "click to upgrade" : talent.state.toLowerCase()}).${rankText}`,
+                onclick: () => upgradable ? upgradeTalent(talent) : learnTalent(talent)
             },
             talentIcon(talent.code),
             el("span", {className: "talent-name", textContent: talent.name}),
-            el("small", {textContent: talentText(talent)}));
+            el("small", {textContent: talentText(talent)}),
+            ranked ? rankPips(talent) : null);
         const {x, y} = treePosition(talent);
         node.style.left = `${x}%`;
         node.style.top = `${y}%`;
@@ -713,6 +717,24 @@ async function learnTalent(talent) {
     await guarded(async () => {
         state.skillTree = await api("POST", `/characters/${state.character.id}/skill-tree/learn`, {talent: talent.code});
         log(`${state.character.name} learns ${talent.name}! Much smart.`, "level");
+        await refreshGame();
+    });
+}
+
+function rankPips(talent) {
+    const pips = Array.from({length: talent.maxRank}, (_, index) =>
+        el("span", {className: `rank-pip${index < talent.rank ? " filled" : ""}`}));
+    return el("span", {className: "rank-pips", ariaLabel: `Rank ${talent.rank} of ${talent.maxRank}`}, ...pips);
+}
+
+async function upgradeTalent(talent) {
+    const next = talent.rank + 1;
+    if (!confirm(`Upgrade ${talent.name} to rank ${next}? +15% damage. Skill points can't be refunded.`)) {
+        return;
+    }
+    await guarded(async () => {
+        state.skillTree = await api("POST", `/characters/${state.character.id}/skill-tree/upgrade`, {talent: talent.code});
+        log(`${state.character.name} practices ${talent.name}: rank ${next}! Much skill.`, "level");
         await refreshGame();
     });
 }

@@ -49,6 +49,32 @@ public class SkillTreeService {
     }
 
     @Transactional
+    public SkillTreeView upgrade(UUID characterId, Talent talent) {
+        GameCharacter character = load(characterId);
+        if (encounterService.findActive(characterId).isPresent()) {
+            throw new GameRuleException("No time to practice mid-fight. Such danger!");
+        }
+        SkillTree tree = character.skillTree();
+        if (!tree.contains(talent)) {
+            throw new GameRuleException(talent.displayName() + " is not in the "
+                    + character.getCharacterClass().displayName() + " skill tree. Such confuse.");
+        }
+        int rank = character.rankOf(talent);
+        if (rank == 0) {
+            throw new GameRuleException(character.getName() + " has to learn " + talent.displayName()
+                    + " before upgrading it.");
+        }
+        if (rank >= talent.maxRank()) {
+            throw new GameRuleException(talent.displayName() + " is already at rank " + rank + ". Much mastery.");
+        }
+        if (character.skillPoints() < 1) {
+            throw new GameRuleException("No skill points left. Bonk more, level up.");
+        }
+        character.upgrade(talent);
+        return SkillTreeView.from(character);
+    }
+
+    @Transactional
     public SkillTreeView reset(UUID characterId) {
         GameCharacter character = load(characterId);
         if (encounterService.findActive(characterId).isPresent()) {

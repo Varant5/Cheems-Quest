@@ -153,6 +153,37 @@ public final class SkillTree {
         return state(talent, learned) == TalentState.AVAILABLE && availablePoints(level, learned) > 0;
     }
 
+    public int rank(Talent talent, Set<Talent> learned, Map<Talent, Integer> ranks) {
+        if (state(talent, learned) != TalentState.LEARNED) {
+            return 0;
+        }
+        return ranks.getOrDefault(talent, 1);
+    }
+
+    public int upgradePoints(Map<Talent, Integer> ranks) {
+        return ranks.entrySet().stream()
+                .filter(entry -> contains(entry.getKey()))
+                .mapToInt(entry -> Math.max(0, entry.getValue() - 1))
+                .sum();
+    }
+
+    public int spentPoints(Set<Talent> learned, Map<Talent, Integer> ranks) {
+        return spentPoints(learned) + upgradePoints(ranks);
+    }
+
+    public int availablePoints(int level, Set<Talent> learned, Map<Talent, Integer> ranks) {
+        return availablePoints(level, learned) - upgradePoints(ranks);
+    }
+
+    public boolean canLearn(Talent talent, int level, Set<Talent> learned, Map<Talent, Integer> ranks) {
+        return state(talent, learned) == TalentState.AVAILABLE && availablePoints(level, learned, ranks) > 0;
+    }
+
+    public boolean canUpgrade(Talent talent, int level, Set<Talent> learned, Map<Talent, Integer> ranks) {
+        int rank = rank(talent, learned, ranks);
+        return rank > 0 && rank < talent.maxRank() && availablePoints(level, learned, ranks) > 0;
+    }
+
     public StatBonus statBonus(Set<Talent> learned) {
         return learnedWithRoot(learned).stream()
                 .flatMap(talent -> talent.passive().stream())

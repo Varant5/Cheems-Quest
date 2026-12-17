@@ -11,6 +11,8 @@ import java.util.random.RandomGenerator;
 
 public interface Skill {
 
+    double RANK_DAMAGE_BONUS = 0.15;
+
     String code();
 
     String name();
@@ -62,6 +64,10 @@ public interface Skill {
 
     default int costFor(Combatant user) {
         return cost();
+    }
+
+    default double rankMultiplier(int rank) {
+        return 1.0 + RANK_DAMAGE_BONUS * (rank - 1);
     }
 
     default int cooldown() {

@@ -11,12 +11,12 @@ public enum Talent {
     BONKING_SPIN("Bonking Spin", "hits everyone", "0.6x damage to every enemy"),
     STUNNING_RESPECT("Stunning Respect", "weak, may stun", "0.5x damage, 60% stun"),
     STONKS("Stonks", "+10 gold on a kill", "0.8x damage, +10 gold on a kill"),
-    BORK_BOLT("Bork Bolt", "magic, ignores armor", "1.0x magic damage"),
-    SUCH_FIREBALL("Such Fireball", "big boom, may fizzle", "1.5x magic damage, 25% miss"),
-    MUCH_ZAP_STORM("Much Zap Storm", "zaps everyone", "0.6x magic damage to every enemy"),
-    BRAIN_FREEZE("Brain Freeze", "may freeze", "0.6x magic damage, 50% stun"),
+    BORK_BOLT("Bork Bolt", "magic, ignores armor", "1.0x magic damage", Talent.MAGE_SKILL_RANKS),
+    SUCH_FIREBALL("Such Fireball", "big boom, may fizzle", "1.5x magic damage, 25% miss", Talent.MAGE_SKILL_RANKS),
+    MUCH_ZAP_STORM("Much Zap Storm", "zaps everyone", "0.6x magic damage to every enemy", Talent.MAGE_SKILL_RANKS),
+    BRAIN_FREEZE("Brain Freeze", "may freeze", "0.6x magic damage, 50% stun", Talent.MAGE_SKILL_RANKS),
     MANA_NAP("Mana Nap", "heals, refills mana",
-            "Heals 25% of max HP and restores 40% mana, then too drowsy to nap next turn"),
+            "Heals 25% of max HP and restores 40% mana, then too drowsy to nap next turn", 1),
     SNEAKY_NIBBLE("Sneaky Nibble", "crits often", "1.0x damage, +15% crit"),
     DOUBLE_NIBBLE("Double Nibble", "bites twice", "Two 0.65x bites"),
     POISON_PAW("Poison Paw", "poisons", "0.5x damage, poison for 3 turns"),
@@ -35,16 +35,25 @@ public enum Talent {
     QUICK_PAWS("Quick Paws", PassiveEffect.AGILITY, 1),
     LUCKY_TAIL("Lucky Tail", PassiveEffect.LUCK, 3);
 
+    public static final int DEFAULT_SKILL_RANKS = 3;
+    public static final int MAGE_SKILL_RANKS = 2;
+
     private final String displayName;
     private final String hint;
     private final String detail;
     private final Passive passive;
+    private final int maxRank;
 
     Talent(String displayName, String hint, String detail) {
+        this(displayName, hint, detail, DEFAULT_SKILL_RANKS);
+    }
+
+    Talent(String displayName, String hint, String detail, int maxRank) {
         this.displayName = displayName;
         this.hint = hint;
         this.detail = detail;
         this.passive = null;
+        this.maxRank = maxRank;
     }
 
     Talent(String displayName, PassiveEffect effect, int amount) {
@@ -52,6 +61,7 @@ public enum Talent {
         this.hint = null;
         this.detail = null;
         this.passive = new Passive(effect, amount);
+        this.maxRank = 1;
     }
 
     public static Optional<Talent> forSkill(SkillType skill) {
@@ -74,6 +84,10 @@ public enum Talent {
 
     public Optional<Passive> passive() {
         return Optional.ofNullable(passive);
+    }
+
+    public int maxRank() {
+        return maxRank;
     }
 
     public boolean isActive() {

@@ -168,6 +168,80 @@ class SkillTreeApiTest {
         return mvc.perform(post("/api/characters/{id}/skill-tree/reset", id));
     }
 
+    private ResultActions upgrade(String talent) throws Exception {
+        return mvc.perform(post("/api/characters/{id}/skill-tree/upgrade", id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"talent\": \"" + talent + "\"}"));
+    }
+
+    @Test
+    void upgradingASkillSpendsAPointPerRank() throws Exception {
+        TestPlayers.gainExperience(context, id, 300);
+
+        upgrade("BONK")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.skillPoints").value(2))
+                .andExpect(jsonPath("$.talents[?(@.code == 'BONK')].rank", containsInAnyOrder(2)))
+                .andExpect(jsonPath("$.talents[?(@.code == 'BONK')].maxRank", containsInAnyOrder(3)));
+        upgrade("BONK")
+                .andExpect(jsonPath("$.skillPoints").value(1))
+                .andExpect(jsonPath("$.talents[?(@.code == 'BONK')].rank", containsInAnyOrder(3)));
+
+        upgrade("BONK")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Bonk is already at rank 3. Much mastery."));
+        mvc.perform(get("/api/characters/{id}", id))
+                .andExpect(jsonPath("$.skillPoints").value(1));
+    }
+
+    @Test
+    void onlyLearnedSkillsCanBeUpgraded() throws Exception {
+        TestPlayers.gainExperience(context, id, 150);
+
+        upgrade("BITE")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Cheems has to learn Bite before upgrading it."));
+        learn("BUFF_PAWS");
+        upgrade("BUFF_PAWS")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Buff Paws is already at rank 1. Much mastery."));
+    }
+
+    @Test
+    void upgradeNeedsAPoint() throws Exception {
+        upgrade("BONK")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("No skill points left. Bonk more, level up."));
+    }
+
+    @Test
+    void resetRefundsUpgradesToo() throws Exception {
+        TestPlayers.gainExperience(context, id, 150);
+        upgrade("BONK");
+        learn("BUFF_PAWS");
+        TestPlayers.update(context, id, cheems -> cheems.addGold(50));
+
+        mvc.perform(get("/api/characters/{id}/skill-tree", id))
+                .andExpect(jsonPath("$.resetCost").value(50));
+        reset()
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.skillPoints").value(2))
+                .andExpect(jsonPath("$.talents[?(@.code == 'BONK')].rank", containsInAnyOrder(1)));
+    }
+
+    @Test
+    void upgradedBonkHitsHarder() throws Exception {
+        TestPlayers.gainExperience(context, id, 150);
+        upgrade("BONK");
+        upgrade("BONK");
+        TestPlayers.startFight(context, id, "KAREN_DOGE");
+        rng.set(0.5);
+
+        act("BONK")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.events[?(@.type == 'HIT' && @.actor == -1)].amount", containsInAnyOrder(14)));
+    }
+
     private void learnChonkAndPaws(int gold) throws Exception {
         TestPlayers.gainExperience(context, id, 150);
         learn("BUFF_PAWS");

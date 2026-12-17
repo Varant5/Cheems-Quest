@@ -53,6 +53,19 @@ class SkillTreeController {
         return skillTreeService.learn(id, request.talent());
     }
 
+    @PostMapping("/upgrade")
+    @Operation(summary = "Upgrade a learned skill",
+            description = "Spends one skill point to raise a learned skill by one rank, up to its `maxRank`. "
+                    + "Every rank above the first adds 15% damage.")
+    @ApiResponse(responseCode = "200", description = "Upgraded, updated skill tree")
+    @ApiResponse(responseCode = "400", description = "Invalid request",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "In a fight, not learned, already maxed or no skill points left",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    SkillTreeView upgrade(@PathVariable UUID id, @Valid @RequestBody LearnTalentRequest request) {
+        return skillTreeService.upgrade(id, request.talent());
+    }
+
     @PostMapping("/reset")
     @Operation(summary = "Reset the skill tree",
             description = "Forgets every learned talent and refunds the skill points. Only in Cheems' Doghouse, "

@@ -122,7 +122,8 @@ public class EncounterService {
     private ActionView playRound(GameCharacter character, Encounter encounter, Skill skill, Integer targetPosition) {
         UUID characterId = character.getId();
         Combatant player = new Combatant(character.getName(), character.stats(), character.getCurrentHp())
-                .fueledBy(character.getCharacterClass().resourcePool(), encounter.getPlayerResource());
+                .fueledBy(character.getCharacterClass().resourcePool(), encounter.getPlayerResource())
+                .withRanks(character.skillRanks());
         if (encounter.isPlayerLucky()) {
             player.bless();
         }

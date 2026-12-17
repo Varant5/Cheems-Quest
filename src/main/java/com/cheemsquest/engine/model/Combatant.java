@@ -24,6 +24,7 @@ public class Combatant {
     private ResourcePool pool;
     private int resource;
     private Charge charge;
+    private Map<String, Integer> ranks = Map.of();
 
     public Combatant(String name, CombatStats stats) {
         this(name, stats, stats.maxHp());
@@ -72,6 +73,15 @@ public class Combatant {
 
     public Combatant fueledBy(ResourcePool pool) {
         return fueledBy(pool, pool.max());
+    }
+
+    public Combatant withRanks(Map<String, Integer> ranks) {
+        this.ranks = Map.copyOf(ranks);
+        return this;
+    }
+
+    public int rankOf(String skill) {
+        return ranks.getOrDefault(skill, 1);
     }
 
     public boolean canAfford(int cost) {

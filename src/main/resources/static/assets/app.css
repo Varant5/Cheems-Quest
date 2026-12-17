@@ -3104,3 +3104,20 @@ main:has(> #game:not([hidden])) {
         animation: none;
     }
 }
+
+.rank-pips {
+    display: flex;
+    gap: 3px;
+}
+
+.rank-pip {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    background: transparent;
+}
+
+.rank-pip.filled {
+    background: var(--accent);
+}

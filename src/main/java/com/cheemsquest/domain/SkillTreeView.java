@@ -12,6 +12,7 @@ import com.cheemsquest.engine.skilltree.TreeSpot;
 import com.cheemsquest.persistence.GameCharacter;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public record SkillTreeView(
@@ -30,6 +31,8 @@ public record SkillTreeView(
             String hint,
             String detail,
             Integer cost,
+            int rank,
+            int maxRank,
             PassiveEffect effect,
             Integer amount,
             TalentState state,
@@ -37,13 +40,15 @@ public record SkillTreeView(
             Integer row,
             List<Talent> links) {
 
-        static TalentView of(SkillTree tree, Talent talent, Set<Talent> learned) {
+        static TalentView of(SkillTree tree, Talent talent, Set<Talent> learned, Map<Talent, Integer> ranks) {
             Passive passive = talent.passive().orElse(null);
             TreeSpot spot = tree.spot(talent).orElse(null);
             return new TalentView(talent, talent.displayName(), talent.isActive(),
                     talent.hint().orElse(null),
                     talent.detail().orElse(null),
                     talent.isActive() ? SkillType.valueOf(talent.name()).skill().cost() : null,
+                    tree.rank(talent, learned, ranks),
+                    talent.maxRank(),
                     passive == null ? null : passive.effect(),
                     passive == null ? null : passive.amount(),
                     tree.state(talent, learned),
@@ -60,8 +65,9 @@ public record SkillTreeView(
     static SkillTreeView from(GameCharacter character) {
         SkillTree tree = character.skillTree();
         Set<Talent> learned = character.learnedTalents();
+        Map<Talent, Integer> ranks = character.talentRanks();
         List<TalentView> talents = tree.talents().stream()
-                .map(talent -> TalentView.of(tree, talent, learned))
+                .map(talent -> TalentView.of(tree, talent, learned, ranks))
                 .toList();
         boolean atHome = GameRules.HOME_LOCATION.equals(character.getLocation().getCode());
         return new SkillTreeView(character.getCharacterClass(),
