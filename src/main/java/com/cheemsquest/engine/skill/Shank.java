@@ -43,7 +43,7 @@ public class Shank implements Skill {
             return new SkillResult(this, user, List.of(hit));
         }
         target.afflict(StatusEffect.bleed(BLEED_TURNS,
-                Math.max(MIN_BLEED_DAMAGE, user.getStats().attack(damageType()) / 4)));
+                Math.max(MIN_BLEED_DAMAGE, user.getStats().attack(damageType()) / 5)));
         StatusEffect bleeding = target.getStatuses().stream()
                 .filter(effect -> effect.type() == StatusType.BLEED)
                 .findFirst()

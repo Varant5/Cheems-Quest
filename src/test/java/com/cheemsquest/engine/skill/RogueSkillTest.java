@@ -133,8 +133,8 @@ class RogueSkillTest {
         Hit fourth = new Shank().use(rogue, List.of(target), FixedRandom.of(NEUTRAL_ROLL)).hits().getFirst();
 
         assertThat(first.damage()).isEqualTo(12);
-        assertThat(first.inflicted()).isEqualTo(StatusEffect.bleed(3, 5));
-        assertThat(fourth.inflicted()).isEqualTo(StatusEffect.bleed(3, 15));
+        assertThat(first.inflicted()).isEqualTo(StatusEffect.bleed(3, 4));
+        assertThat(fourth.inflicted()).isEqualTo(StatusEffect.bleed(3, 12));
         assertThat(new Shank().inflicts()).contains(StatusType.BLEED);
     }
 

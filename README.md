@@ -186,7 +186,8 @@ The layers are enforced by [ArchUnit tests](src/test/java/com/cheemsquest/Archit
   200 000 seeded fights in a few seconds. Every scenario has a target win-rate band per class, so a seed change that
   makes Buff Doge trivial or a library pack deadly fails the build. The simulation found real design bugs: area skills
   that lost to single-target ones because flat defense ate their low multipliers, a heal that let the wizard loop
-  forever against bosses, and a rogue with no answer to a pack of three spellcasters.
+  forever against bosses, a rogue with no answer to a pack of three spellcasters, and a Shank whose stacking bleed
+  melted bosses until it was cut from a quarter to a fifth of attack.
 - **State pattern for battles.** A sealed `BattleState` hierarchy (`PlayerTurn`, `EnemyTurn`, `Victory`, `Defeat`)
   rejects illegal moves such as acting after the fight is over.
 - **Stateless encounters.** The battle is rebuilt from the database on every request and saved with optimistic
@@ -436,14 +437,20 @@ turns, a fixed talent path, gear found along the way) wins:
 
 | Fight | Level | Bonk Knight | Such Wizard | Sneaky Doge |
 |---|---|---|---|---|
-| Karen + Lil Doge | 1 | 83% | 76% | 81% |
+| Karen + Lil Doge | 1 | 83% | 76% | 82% |
 | Buff Doge | 4 | 56% | 52% | 74% |
 | 2 Mountain Goat Doges | 4 | 67% | 55% | 49% |
 | Gold Digger Doge | 5 | 75% | 51% | 60% |
 | Abominable Snow Doge | 5 | 52% | 41% | 49% |
-| Head Librarian | 8 | 55% | 48% | 72% |
-| 3 Haunted Books, archive layer 1 | 8 | 64% | 96% | 40% |
-| Lich Doge | 9 | 64% | 67% | 85% |
+| Head Librarian | 8 | 55% | 46% | 72% |
+| 3 Haunted Books, archive layer 1 | 8 | 64% | 96% | 48% |
+| Lich Doge | 9 | 64% | 67% | 80% |
+| 3 Pickpocket Shibes | 9 | 100% | 44% | 56% |
+| Much Rich Banker Doge | 9 | 57% | 51% | 74% |
+
+The Sneaky Doge is simulated twice: the poison build above and a bleeding build that takes Shank before Critical
+Bork and skips Such Wealth. Both have to land in the same bands everywhere. Bleeding is a little stronger against
+bosses (Lich Doge 83%) and a little weaker against packs (3 Haunted Books 41%), so neither path is the obvious one.
 
 ## Skill trees
 

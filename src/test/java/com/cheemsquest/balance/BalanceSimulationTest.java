@@ -177,8 +177,16 @@ class BalanceSimulationTest {
                                 List.of("SNEAKY_DAGGER", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR"),
                                 List.of("SNEAKY_DAGGER", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR"),
                                 List.of("SNEAKY_DAGGER", "STONKS_HELMET", "SHADOW_CLOAK", "BAT_FANG_NECKLACE"),
-                                List.of("BOOKMARK_SHIV", "STONKS_HELMET", "SHADOW_CLOAK", "MANA_CRYSTAL_AMULET")),
+                                List.of("BOOKMARK_SHIV", "BANDIT_MASK", "SHADOW_CLOAK", "MANA_CRYSTAL_AMULET")),
                         BalanceSimulationTest::rogueTactics));
+    }
+
+    static Build bleedingRogue() {
+        Build rogue = builds().getLast();
+        return new Build(rogue.characterClass(), rogue.pointPattern(),
+                List.of(Talent.QUICK_PAWS, Talent.DOUBLE_NIBBLE, Talent.EXTRA_CHONK, Talent.POISON_PAW, Talent.BACKSTAB,
+                        Talent.SHANK, Talent.SMOKE_BORK, Talent.CRITICAL_BORK),
+                rogue.gear(), rogue.tactics());
     }
 
     @Test
@@ -218,6 +226,24 @@ class BalanceSimulationTest {
         System.out.printf("Lich Doge as MAGE: quill %.0f%%, grimoire %.0f%%%n", quill * 100, grimoire * 100);
 
         assertThat(grimoire).isGreaterThan(quill + 0.05).isLessThan(0.97);
+    }
+
+    @Test
+    void bleedingRogueIsAnotherWayThroughTheWholeGame() {
+        Build bleeding = bleedingRogue();
+        StringBuilder report = new StringBuilder("\n| Scenario | Lvl | Poison rogue | Bleeding rogue |\n|---|---|---|---|\n");
+        SoftAssertions softly = new SoftAssertions();
+        for (Scenario scenario : scenarios()) {
+            Outcome poison = simulate(scenario, builds().getLast());
+            Outcome bleed = simulate(scenario, bleeding);
+            report.append(String.format(Locale.ROOT, "| %s | %d | %.0f%% | %.0f%% |%n", scenario.name(),
+                    scenario.level(), poison.winRate() * 100, bleed.winRate() * 100));
+            softly.assertThat(bleed.winRate())
+                    .as("%s as the bleeding rogue", scenario.name())
+                    .isBetween(scenario.minWin(), scenario.maxWin());
+        }
+        System.out.println(report);
+        softly.assertAll();
     }
 
     @Test
@@ -354,7 +380,8 @@ class BalanceSimulationTest {
     }
 
     static SkillType rogueTactics(Set<Talent> known, Combatant player, Combatant target, int livingFoes) {
-        boolean weakened = target.has(StatusType.POISON) || target.has(StatusType.STUN);
+        boolean weakened = target.has(StatusType.POISON) || target.has(StatusType.STUN)
+                || target.has(StatusType.BLEED);
         if (known.contains(Talent.BACKSTAB) && weakened) {
             return SkillType.BACKSTAB;
         }
@@ -362,6 +389,9 @@ class BalanceSimulationTest {
             return SkillType.SMOKE_BORK;
         }
         int nibble = estimate(player, target, 1.2, DamageType.PHYSICAL);
+        if (known.contains(Talent.SHANK) && !weakened && target.getHp() > 2 * nibble) {
+            return SkillType.SHANK;
+        }
         if (known.contains(Talent.POISON_PAW) && !weakened && target.getHp() > 2 * nibble) {
             return SkillType.POISON_PAW;
         }
