@@ -3,12 +3,15 @@ package com.cheemsquest.persistence;
 import com.cheemsquest.engine.attribute.Attribute;
 import com.cheemsquest.engine.attribute.Attributes;
 import com.cheemsquest.engine.attribute.CombatStats;
+import com.cheemsquest.engine.attribute.Resistances;
 import com.cheemsquest.engine.attribute.ScalingProfile;
 import com.cheemsquest.engine.attribute.StatBonus;
 import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.item.EquipmentSlot;
+import com.cheemsquest.engine.item.Loadout;
 import com.cheemsquest.engine.progression.Progression;
 import com.cheemsquest.engine.skill.SkillType;
+import com.cheemsquest.engine.skilltree.Passive;
 import com.cheemsquest.engine.skilltree.PassiveEffect;
 import com.cheemsquest.engine.skilltree.SkillTree;
 import com.cheemsquest.engine.skilltree.Talent;
@@ -47,6 +50,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 // Not named "Character" to avoid clashing with java.lang.Character.
 @Entity
@@ -220,14 +224,33 @@ public class GameCharacter {
     }
 
     public StatBonus equipmentBonus() {
-        return inventory.stream()
-                .filter(InventorySlot::isEquipped)
-                .map(slot -> slot.getItem().bonus())
+        return equippedItems()
+                .map(item -> item.passives().stream()
+                        .map(Passive::statBonus)
+                        .reduce(item.bonus(), StatBonus::plus))
                 .reduce(StatBonus.NONE, StatBonus::plus);
     }
 
     public CombatStats stats() {
-        return profile().combatStats(attributes(), bonuses().combat());
+        return profile().combatStats(attributes(), bonuses().combat()).withResistances(resistances());
+    }
+
+    public Resistances resistances() {
+        return Resistances.clamped(percentBonus(PassiveEffect.FIRE_RESIST), percentBonus(PassiveEffect.WATER_RESIST),
+                percentBonus(PassiveEffect.EARTH_RESIST), percentBonus(PassiveEffect.LIGHTNING_RESIST));
+    }
+
+    public Loadout loadout() {
+        boolean twoHanded = equippedIn(EquipmentSlot.WEAPON).map(Item::isTwoHanded).orElse(false);
+        return new Loadout(twoHanded, equippedIn(EquipmentSlot.OFF_HAND).flatMap(Item::offHandKind));
+    }
+
+    private Stream<Item> equippedItems() {
+        return inventory.stream().filter(InventorySlot::isEquipped).map(InventorySlot::getItem);
+    }
+
+    private Optional<Item> equippedIn(EquipmentSlot slot) {
+        return equippedItems().filter(item -> item.getSlot() == slot).findFirst();
     }
 
     public Set<Talent> learnedTalents() {
@@ -239,7 +262,12 @@ public class GameCharacter {
     }
 
     public int percentBonus(PassiveEffect effect) {
-        return skillTree().percentBonus(effect, learnedTalents());
+        int gear = equippedItems()
+                .flatMap(item -> item.passives().stream())
+                .filter(passive -> passive.effect() == effect)
+                .mapToInt(Passive::amount)
+                .sum();
+        return skillTree().percentBonus(effect, learnedTalents()) + gear;
     }
 
     public boolean knows(Talent talent) {
@@ -399,12 +427,20 @@ public class GameCharacter {
         if (!slot.getItem().usableBy(characterClass)) {
             throw new IllegalArgumentException(slot.getItem().getCode() + " is not for " + characterClass);
         }
-        EquipmentSlot target = slot.getItem().getSlot();
+        Item item = slot.getItem();
         inventory.stream()
-                .filter(other -> other != slot && other.isEquipped() && other.getItem().getSlot() == target)
+                .filter(other -> other != slot && other.isEquipped() && clashes(item, other.getItem()))
                 .forEach(InventorySlot::unequip);
         slot.equip();
         clampHp();
+    }
+
+    private static boolean clashes(Item worn, Item other) {
+        return worn.getSlot() == other.getSlot() || needsBothPaws(worn, other) || needsBothPaws(other, worn);
+    }
+
+    private static boolean needsBothPaws(Item weapon, Item offHand) {
+        return weapon.isTwoHanded() && offHand.getSlot() == EquipmentSlot.OFF_HAND;
     }
 
     public void unequip(InventorySlot slot) {

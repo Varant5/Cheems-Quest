@@ -4,14 +4,22 @@ import com.cheemsquest.engine.attribute.Attribute;
 import com.cheemsquest.engine.attribute.Attributes;
 import com.cheemsquest.engine.attribute.CombatBonus;
 import com.cheemsquest.engine.attribute.CombatStats;
+import com.cheemsquest.engine.attribute.Resistances;
 import com.cheemsquest.engine.attribute.StatBonus;
 import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.item.EquipmentSlot;
+import com.cheemsquest.engine.item.GearRequirement;
 import com.cheemsquest.engine.item.ItemEffect;
+import com.cheemsquest.engine.item.Loadout;
+import com.cheemsquest.engine.item.OffHandKind;
 import com.cheemsquest.engine.item.Rarity;
 import com.cheemsquest.engine.skill.SkillType;
+import com.cheemsquest.engine.skilltree.Passive;
+import com.cheemsquest.engine.skilltree.PassiveEffect;
 import com.cheemsquest.engine.skilltree.Talent;
 import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -116,6 +124,95 @@ class GameCharacterTest {
         assertThat(stick.isEquipped()).isFalse();
         assertThat(bone.isEquipped()).isTrue();
         assertThat(cheems.stats().physicalAttack()).isEqualTo(18);
+    }
+
+    private static Item greatBonk() {
+        return new Item("GREAT_BONK", "Great Bonk", "", EquipmentSlot.WEAPON, Rarity.EPIC,
+                StatBonus.of(new CombatBonus(0, 9, 0, 0, 0, 0, 0)), 80).twoHanded();
+    }
+
+    private static Item potLid() {
+        return new Item("POT_LID", "Pot Lid", "", EquipmentSlot.OFF_HAND, Rarity.COMMON,
+                StatBonus.of(new CombatBonus(0, 0, 0, 2, 1, 0, 0)), 4).offHand(OffHandKind.SHIELD);
+    }
+
+    @Test
+    void twoHandedWeaponTakesOffTheOffHand() {
+        InventorySlot stick = cheems.addItem(STICK);
+        InventorySlot lid = cheems.addItem(potLid());
+        cheems.equip(stick);
+        cheems.equip(lid);
+        assertThat(cheems.loadout()).isEqualTo(new Loadout(false, Optional.of(OffHandKind.SHIELD)));
+
+        InventorySlot bonk = cheems.addItem(greatBonk());
+        cheems.equip(bonk);
+
+        assertThat(stick.isEquipped()).isFalse();
+        assertThat(lid.isEquipped()).isFalse();
+        assertThat(cheems.loadout()).isEqualTo(new Loadout(true, Optional.empty()));
+        assertThat(cheems.loadout().satisfies(GearRequirement.TWO_HANDED_WEAPON)).isTrue();
+    }
+
+    @Test
+    void offHandTakesOffTheTwoHandedWeapon() {
+        InventorySlot bonk = cheems.addItem(greatBonk());
+        InventorySlot helmet = cheems.addItem(HELMET);
+        cheems.equip(bonk);
+        cheems.equip(helmet);
+
+        InventorySlot lid = cheems.addItem(potLid());
+        cheems.equip(lid);
+
+        assertThat(bonk.isEquipped()).isFalse();
+        assertThat(helmet.isEquipped()).isTrue();
+        assertThat(cheems.loadout().satisfies(GearRequirement.SHIELD)).isTrue();
+        assertThat(Loadout.EMPTY).isEqualTo(new GameCharacter(null, "Bare", CharacterClass.ROGUE, null).loadout());
+    }
+
+    @Test
+    void oneHandedWeaponKeepsTheOffHand() {
+        InventorySlot lid = cheems.addItem(potLid());
+        cheems.equip(lid);
+
+        cheems.equip(cheems.addItem(STICK));
+
+        assertThat(lid.isEquipped()).isTrue();
+        assertThat(cheems.stats().physicalDefense()).isEqualTo(3);
+    }
+
+    @Test
+    void gearPassivesAddToTalentsResistancesAndCrit() {
+        Item raincoat = new Item("SOGGY_RAINCOAT", "Soggy Raincoat", "", EquipmentSlot.BODY, Rarity.COMMON,
+                StatBonus.NONE, 1).withPassive(PassiveEffect.WATER_RESIST, 10);
+        Item ring = new Item("GREEDY_RING", "Greedy Ring", "", EquipmentSlot.RING, Rarity.RARE, StatBonus.NONE, 1)
+                .withPassive(PassiveEffect.GOLD_PERCENT, 5)
+                .withPassive(PassiveEffect.CRIT_PERCENT, 4)
+                .withPassive(PassiveEffect.PHYSICAL_DAMAGE_PERCENT, 10);
+        InventorySlot coat = cheems.addItem(raincoat);
+        cheems.equip(coat);
+        cheems.equip(cheems.addItem(ring));
+
+        assertThat(cheems.resistances()).isEqualTo(new Resistances(0, 10, 0, 0));
+        assertThat(cheems.stats().resistances().water()).isEqualTo(10);
+        assertThat(cheems.stats().critPercent()).isEqualTo(14);
+        assertThat(cheems.percentBonus(PassiveEffect.GOLD_PERCENT)).isEqualTo(5);
+        assertThat(cheems.percentBonus(PassiveEffect.PHYSICAL_DAMAGE_PERCENT)).isEqualTo(10);
+        assertThat(ring.passives()).extracting(Passive::effect)
+                .containsExactly(PassiveEffect.GOLD_PERCENT, PassiveEffect.CRIT_PERCENT,
+                        PassiveEffect.PHYSICAL_DAMAGE_PERCENT);
+
+        cheems.unequip(coat);
+
+        assertThat(cheems.resistances()).isEqualTo(Resistances.NONE);
+    }
+
+    @Test
+    void gripAndOffHandKindOnlyFitTheirSlots() {
+        assertThatThrownBy(HELMET::twoHanded).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> STICK.offHand(OffHandKind.ORB)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> STICK.withPassive(PassiveEffect.LUCK, 0)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(STICK.offHandKind()).isEmpty();
+        assertThat(STICK.isTwoHanded()).isFalse();
     }
 
     @Test

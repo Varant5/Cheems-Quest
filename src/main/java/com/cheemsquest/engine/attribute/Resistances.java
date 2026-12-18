@@ -23,12 +23,12 @@ public record Resistances(int fire, int water, int earth, int lightning) {
         };
     }
 
+    public static Resistances clamped(int fire, int water, int earth, int lightning) {
+        return new Resistances(clamp(fire), clamp(water), clamp(earth), clamp(lightning));
+    }
+
     public Resistances plus(Resistances other) {
-        return new Resistances(
-                clamp(fire + other.fire),
-                clamp(water + other.water),
-                clamp(earth + other.earth),
-                clamp(lightning + other.lightning));
+        return clamped(fire + other.fire, water + other.water, earth + other.earth, lightning + other.lightning);
     }
 
     private static int clamp(int value) {

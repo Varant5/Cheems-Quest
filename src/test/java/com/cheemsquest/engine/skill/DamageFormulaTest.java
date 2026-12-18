@@ -124,4 +124,22 @@ class DamageFormulaTest {
         assertThat(new ToxicDrool().damageType()).isEqualTo(DamageType.MAGIC);
         assertThat(new Bonk().damageType()).isEqualTo(DamageType.PHYSICAL);
     }
+
+    @Test
+    void gearDamageBonusBoostsOnlyItsDamageType() {
+        Combatant geared = combatant(20, 20, 0, 0, 0, 0).withDamageBonus(DamageType.PHYSICAL, 50);
+        Combatant target = combatant(0, 0, 0, 0, 0, 0);
+
+        Hit physical = DamageFormula.strike(geared, target, 1.0, DamageType.PHYSICAL, false, FixedRandom.of(NEUTRAL_ROLL));
+        Hit magic = DamageFormula.strike(geared, target, 1.0, DamageType.MAGIC, false, FixedRandom.of(NEUTRAL_ROLL));
+
+        assertThat(physical.damage()).isEqualTo(30);
+        assertThat(magic.damage()).isEqualTo(20);
+        assertThat(geared.damageBonus(DamageType.MAGIC)).isZero();
+    }
+
+    @Test
+    void plainSkillsNeedNoSpecialGear() {
+        assertThat(new Bonk().requires()).isEmpty();
+    }
 }

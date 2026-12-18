@@ -2,7 +2,7 @@
 
 const TOKEN_KEY = "cheemsquest.token";
 const CHARACTER_KEY = "cheemsquest.character";
-const SLOT_ORDER = ["WEAPON", "HEAD", "NECK", "BODY"];
+const SLOT_ORDER = ["WEAPON", "OFF_HAND", "HEAD", "NECK", "BODY", "GLOVES", "BOOTS", "RING"];
 const RARITY_ORDER = ["COMMON", "RARE", "EPIC", "LEGENDARY"];
 const KEY_DIRECTIONS = {
     ArrowUp: "NORTH", w: "NORTH",
@@ -29,8 +29,27 @@ const PASSIVE_TEXT = {
     ALL_DEFENSE: (amount) => `+${amount} DEF, +${amount} MDEF`,
     GOLD_PERCENT: (amount) => `+${amount}% gold from fights`,
     CRIT_PERCENT: (amount) => `+${amount}% crit`,
-    EXPERIENCE_PERCENT: (amount) => `+${amount}% EXP`
+    EXPERIENCE_PERCENT: (amount) => `+${amount}% EXP`,
+    PHYSICAL_DAMAGE_PERCENT: (amount) => `+${amount}% physical damage`,
+    MAGIC_DAMAGE_PERCENT: (amount) => `+${amount}% magic damage`,
+    FIRE_RESIST: (amount) => `+${amount}% fire resist`,
+    WATER_RESIST: (amount) => `+${amount}% water resist`,
+    EARTH_RESIST: (amount) => `+${amount}% earth resist`,
+    LIGHTNING_RESIST: (amount) => `+${amount}% lightning resist`
 };
+const ELEMENTS = [
+    {key: "fire", name: "Fire", icon: "🔥"},
+    {key: "water", name: "Water", icon: "💧"},
+    {key: "earth", name: "Earth", icon: "🪨"},
+    {key: "lightning", name: "Lightning", icon: "⚡"}
+];
+const GEAR_REQUIREMENTS = {
+    TWO_HANDED_WEAPON: {text: "a two-handed weapon", met: (loadout) => loadout.twoHanded},
+    SHIELD: {text: "a shield", met: (loadout) => loadout.offHand === "SHIELD"},
+    OFF_HAND_BLADE: {text: "an off-hand blade", met: (loadout) => ["DAGGER", "HIDDEN_BLADE"].includes(loadout.offHand)}
+};
+const SLOT_LABELS = {OFF_HAND: "OFF-HAND"};
+const OFF_HAND_KINDS = {SHIELD: "Shield", TOME: "Tome", ORB: "Orb", DAGGER: "Dagger", HIDDEN_BLADE: "Hidden blade"};
 const ATTRIBUTES = [
     {key: "strength", label: "STR", name: "Strength", icon: "💪"},
     {key: "agility", label: "AGI", name: "Agility", icon: "🐾"},
@@ -116,7 +135,7 @@ const FX_TARGET_BEATS = new Set(["HIT", "CRITICAL", "MISS", "STATUS"]);
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 const SCENE_DEBUG = new URLSearchParams(window.location.search).get("debug") === "scene";
 const ITEM_FALLBACK_ICONS = {
-    WEAPON: "🗡️", HEAD: "🎩", NECK: "📿", BODY: "🧥",
+    WEAPON: "🗡️", OFF_HAND: "🛡️", HEAD: "🎩", NECK: "📿", BODY: "🧥", GLOVES: "🧤", BOOTS: "🥾", RING: "💍",
     HEAL: "🍔", GUARANTEED_CRIT: "🎲", PERMANENT_MAIN_ATTRIBUTE: "🪙", MATERIAL: "💎"
 };
 const HERO_AVATARS = {
@@ -524,7 +543,8 @@ function talentIcon(code, size = "") {
 
 function talentText(talent) {
     if (talent.active) {
-        return talent.detail || "";
+        const requirement = GEAR_REQUIREMENTS[talent.requires];
+        return [talent.detail, requirement ? `Needs ${requirement.text}.` : null].filter(Boolean).join(" ");
     }
     const text = PASSIVE_TEXT[talent.effect];
     return text ? text(talent.amount) : "";
@@ -551,6 +571,7 @@ function renderSkills() {
             talent.cost ? skillCost(talent.cost) : null);
         button.dataset.code = talent.code;
         button.dataset.cost = talent.cost || 0;
+        button.dataset.requires = talent.requires || "";
         button.dataset.title = button.title;
         return button;
     }));
@@ -581,17 +602,32 @@ function renderResource() {
     setBar("#resource-bar", resource.current, resource.max);
 }
 
+function loadout() {
+    const items = state.inventory ? state.inventory.items : [];
+    const worn = (slot) => items.find((item) => item.equipped && item.slot === slot);
+    return {twoHanded: Boolean(worn("WEAPON")?.twoHanded), offHand: worn("OFF_HAND")?.offHandKind || null};
+}
+
+function missingGear(requires) {
+    const requirement = GEAR_REQUIREMENTS[requires];
+    return requirement && !requirement.met(loadout()) ? requirement : null;
+}
+
 function updateSkillLocks() {
     const resource = state.encounter ? state.encounter.resource : null;
     const charge = state.encounter ? state.encounter.charge : null;
     for (const button of document.querySelectorAll("#skills .skill")) {
         const block = skillBlock(button.dataset.code);
+        const gear = missingGear(button.dataset.requires);
         const charging = Boolean(charge) && charge.skill === button.dataset.code;
         const short = !charging && Boolean(resource) && resource.current < Number(button.dataset.cost);
-        button.disabled = Boolean(block) || short;
+        button.disabled = Boolean(block) || Boolean(gear) || short;
+        button.classList.toggle("needs-gear", Boolean(gear));
         button.classList.toggle("charging", charging && !charge.ready);
         button.classList.toggle("charged", charging && charge.ready);
-        button.title = block
+        button.title = gear
+            ? `Needs ${gear.text}. Check your gear.`
+            : block
             ? `Too sleepy (${block.turns} turn${block.turns === 1 ? "" : "s"})`
             : short
                 ? `Not enough ${resource.type.toLowerCase()} (${resource.current} / ${button.dataset.cost})`
@@ -809,10 +845,22 @@ function combatStatRows(view) {
         ["MDEF", stats.magicDefense, "Blocks magic damage: 1 per 3 INT + gear"],
         ["Dodge", `${stats.dodgePercent}%`, "Chance to dodge a hit: 1% per AGI, max 30%"],
         ["Crit", `${stats.critPercent}%`, "Chance for 1.5x damage: 8% + 1% per LUCK + talents, max 50%"],
-        ["Luck", `+${luckBonus}%`, "Extra gold and loot chance from fights"]
+        ["Luck", `+${luckBonus}%`, "Extra gold and loot chance from fights"],
+        ...gearStatRows(stats)
     ].map(([label, value, title]) => el("div", {title},
         el("dt", {textContent: label}),
         el("dd", {textContent: String(value)})));
+}
+
+function gearStatRows(stats) {
+    const resistances = stats.resistances || {};
+    return [
+        ["ATK dmg", stats.physicalDamagePercent, "Extra physical damage from gear and talents"],
+        ["MATK dmg", stats.magicDamagePercent, "Extra magic damage from gear and talents"],
+        ...ELEMENTS.map((element) => [`${element.icon} res`, resistances[element.key],
+            `Takes less ${element.name.toLowerCase()} damage`])
+    ].filter(([, value]) => value)
+        .map(([label, value, title]) => [label, `${value > 0 ? "+" : ""}${value}%`, title]);
 }
 
 function renderAttributes() {
@@ -2549,6 +2597,7 @@ function renderInventory(inventory) {
     renderCharacter();
     renderInventoryPanel();
     renderCombatItems();
+    updateSkillLocks();
     if (state.shop && !$("#shop").hidden) {
         renderShop(state.shop);
     }
@@ -2594,13 +2643,19 @@ function renderInventoryPanel() {
         itemIcon(item, "tile"),
         item.quantity > 1 ? el("span", {className: "tile-count", textContent: item.quantity}) : null);
 
+    const twoHanded = items.find((item) => item.equipped && item.slot === "WEAPON" && item.twoHanded);
     const slots = SLOT_ORDER.map((slot) => {
         const worn = items.find((item) => item.equipped && item.slot === slot);
+        const blocked = slot === "OFF_HAND" && twoHanded;
         return el("div", {className: "slot"},
             worn
                 ? tile(worn, " worn")
-                : el("span", {className: "inv-tile empty", textContent: ITEM_FALLBACK_ICONS[slot], title: `No ${slot.toLowerCase()} equipped`}),
-            el("span", {className: "slot-label", textContent: slot}));
+                : el("span", {
+                    className: `inv-tile empty${blocked ? " blocked" : ""}`,
+                    textContent: ITEM_FALLBACK_ICONS[slot],
+                    title: blocked ? `${twoHanded.name} needs both paws` : `No ${slotLabel(slot).toLowerCase()} equipped`
+                }),
+            el("span", {className: "slot-label", textContent: slotLabel(slot)}));
     });
 
     const order = (item) => (item.slot ? SLOT_ORDER.indexOf(item.slot) : SLOT_ORDER.length + (item.effect ? 0 : 1));
@@ -2646,17 +2701,52 @@ function statCompare(item, items) {
         return el("div", {className: "compare"},
             el("span", {className: "down", textContent: `Not for a ${classOf(state.character.characterClass)?.name || "Cheems"}. Sell it.`}));
     }
-    const worn = items.find((other) => other.equipped && other.slot === item.slot);
-    const diffs = BONUS_LABELS
-        .map(([stat, label]) => [label, item.bonus[stat] - (worn ? worn.bonus[stat] : 0)])
-        .filter(([, diff]) => diff !== 0);
+    const replaced = items.filter((other) => other.equipped && clashes(item, other));
+    const sum = (list, read) => list.reduce((total, other) => total + read(other), 0);
+    const diffs = [
+        ...BONUS_LABELS.map(([stat, label]) =>
+            [label, item.bonus[stat] - sum(replaced, (other) => other.bonus[stat])]),
+        ...Object.keys(PASSIVE_TEXT).map((effect) =>
+            [effect, passiveAmount(item, effect) - sum(replaced, (other) => passiveAmount(other, effect))])
+    ].filter(([, diff]) => diff !== 0);
+    const versus = replaced.length ? `vs ${replaced.map((other) => other.name).join(" + ")}:` : "Empty slot:";
     return el("div", {className: "compare"},
-        el("span", {className: "muted", textContent: worn ? `vs ${worn.name}:` : "Empty slot:"}),
+        el("span", {className: "muted", textContent: versus}),
         ...diffs.map(([label, diff]) => el("span", {
             className: diff > 0 ? "up" : "down",
-            textContent: `${diff > 0 ? "▲ +" : "▼ −"}${Math.abs(diff)} ${label}`
+            textContent: PASSIVE_TEXT[label]
+                ? `${diff > 0 ? "▲ " : "▼ "}${PASSIVE_TEXT[label](Math.abs(diff)).replace(/^\+/, diff > 0 ? "+" : "−")}`
+                : `${diff > 0 ? "▲ +" : "▼ −"}${Math.abs(diff)} ${label}`
         })),
-        diffs.length ? null : el("span", {className: "muted", textContent: "same stats"}));
+        diffs.length ? null : el("span", {className: "muted", textContent: "same stats"}),
+        replaced.some((other) => other.slot !== item.slot)
+            ? el("span", {className: "down", textContent: item.twoHanded ? "Takes off your off-hand too." : "Takes off your two-handed weapon."})
+            : null);
+}
+
+function clashes(item, other) {
+    const bothPaws = (weapon, offHand) => weapon.twoHanded && offHand.slot === "OFF_HAND";
+    return other.slot === item.slot || bothPaws(item, other) || bothPaws(other, item);
+}
+
+function passiveAmount(item, effect) {
+    const passive = (item.passives || []).find((candidate) => candidate.effect === effect);
+    return passive ? passive.amount : 0;
+}
+
+function passiveText(item) {
+    return (item.passives || []).map((passive) => PASSIVE_TEXT[passive.effect]?.(passive.amount)).filter(Boolean).join(", ");
+}
+
+function slotLabel(slot) {
+    return SLOT_LABELS[slot] || slot;
+}
+
+function gripText(item) {
+    if (item.slot === "WEAPON" && "twoHanded" in item) {
+        return item.twoHanded ? "two-handed" : "one-handed";
+    }
+    return item.offHandKind ? OFF_HAND_KINDS[item.offHandKind] || item.offHandKind : null;
 }
 
 function itemDetails(item, items) {
@@ -2797,7 +2887,9 @@ function itemMeta(item) {
         return `CONSUMABLE · ${item.rarity} · ${effectText(item)}`;
     }
     return item.slot
-        ? `${item.slot} · ${item.rarity} · ${bonusText(item.bonus)}${classTag(item)}`
+        ? [[slotLabel(item.slot), gripText(item)].filter(Boolean).join(" "), item.rarity,
+            [bonusText(item.bonus), passiveText(item)].filter(Boolean).join(", ")].filter(Boolean).join(" · ")
+            + classTag(item)
         : item.keyItem
             ? `KEY ITEM · ${item.rarity} · opens the way`
             : `MATERIAL · ${item.rarity} · for the workbench`;

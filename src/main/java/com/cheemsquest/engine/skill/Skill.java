@@ -2,6 +2,7 @@ package com.cheemsquest.engine.skill;
 
 import com.cheemsquest.engine.attribute.DamageType;
 import com.cheemsquest.engine.attribute.Element;
+import com.cheemsquest.engine.item.GearRequirement;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusType;
 
@@ -31,6 +32,10 @@ public interface Skill {
     }
 
     default Optional<StatusType> blockedBy() {
+        return Optional.empty();
+    }
+
+    default Optional<GearRequirement> requires() {
         return Optional.empty();
     }
 

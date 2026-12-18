@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -182,6 +183,43 @@ class InventoryApiTest {
         sell("DOGE_FUR", 1)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.gold").value(3));
+    }
+
+    private String itemId(String code) throws Exception {
+        String body = mvc.perform(get("/api/characters/{id}/inventory", id)).andReturn().getResponse().getContentAsString();
+        return JsonPath.<List<String>>read(body, "$.items[?(@.code == '" + code + "')].id").getFirst();
+    }
+
+    @Test
+    void twoHandedWeaponAndOffHandShareThePaws() throws Exception {
+        give("POT_LID", 1);
+        give("LEGENDARY_BONK", 1);
+
+        mvc.perform(post("/api/characters/{id}/inventory/{item}/equip", id, itemId("POT_LID")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.code == 'POT_LID')].slot").value("OFF_HAND"))
+                .andExpect(jsonPath("$.items[?(@.code == 'POT_LID')].offHandKind").value("SHIELD"))
+                .andExpect(jsonPath("$.items[?(@.code == 'POT_LID')].equipped").value(true))
+                .andExpect(jsonPath("$.items[?(@.code == 'VERY_STICK')].equipped").value(true));
+
+        mvc.perform(post("/api/characters/{id}/inventory/{item}/equip", id, itemId("LEGENDARY_BONK")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.code == 'LEGENDARY_BONK')].twoHanded").value(true))
+                .andExpect(jsonPath("$.items[?(@.code == 'LEGENDARY_BONK')].equipped").value(true))
+                .andExpect(jsonPath("$.items[?(@.code == 'POT_LID')].equipped").value(false))
+                .andExpect(jsonPath("$.items[?(@.code == 'VERY_STICK')].equipped").value(false));
+    }
+
+    @Test
+    void gearPassivesShowUpOnItemsAndStats() throws Exception {
+        give("SOGGY_RAINCOAT", 1);
+
+        mvc.perform(post("/api/characters/{id}/inventory/{item}/equip", id, itemId("SOGGY_RAINCOAT")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.code == 'SOGGY_RAINCOAT')].passives[0].effect").value("WATER_RESIST"))
+                .andExpect(jsonPath("$.items[?(@.code == 'SOGGY_RAINCOAT')].passives[0].amount").value(10))
+                .andExpect(jsonPath("$.stats.resistances.water").value(10))
+                .andExpect(jsonPath("$.stats.resistances.fire").value(0));
     }
 
     @Test

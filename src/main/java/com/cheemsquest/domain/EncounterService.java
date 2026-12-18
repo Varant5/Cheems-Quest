@@ -1,6 +1,7 @@
 package com.cheemsquest.domain;
 
 import com.cheemsquest.engine.attribute.CombatStats;
+import com.cheemsquest.engine.attribute.DamageType;
 import com.cheemsquest.engine.combat.Battle;
 import com.cheemsquest.engine.combat.BattleStatus;
 import com.cheemsquest.engine.combat.PerEnemyAi;
@@ -16,6 +17,7 @@ import com.cheemsquest.engine.skill.Hit;
 import com.cheemsquest.engine.skill.Skill;
 import com.cheemsquest.engine.skill.SkillResult;
 import com.cheemsquest.engine.skill.SkillType;
+import com.cheemsquest.engine.skilltree.PassiveEffect;
 import com.cheemsquest.engine.world.EncounterGroup;
 import com.cheemsquest.persistence.DungeonRun;
 import com.cheemsquest.persistence.Encounter;
@@ -73,6 +75,12 @@ public class EncounterService {
             throw new GameRuleException(character.getName() + " hasn't learned " + skillType.skill().name()
                     + " yet. Check the skill tree.");
         }
+        skillType.skill().requires()
+                .filter(requirement -> !character.loadout().satisfies(requirement))
+                .ifPresent(requirement -> {
+                    throw new GameRuleException(skillType.skill().name() + " needs " + requirement.description()
+                            + ". Check your gear.");
+                });
         skillType.skill().blockedBy().ifPresent(blocker -> encounter.statusesOf(Encounter.PLAYER).stream()
                 .filter(effect -> effect.type() == blocker)
                 .findFirst()
@@ -123,7 +131,9 @@ public class EncounterService {
         UUID characterId = character.getId();
         Combatant player = new Combatant(character.getName(), character.stats(), character.getCurrentHp())
                 .fueledBy(character.getCharacterClass().resourcePool(), encounter.getPlayerResource())
-                .withRanks(character.skillRanks());
+                .withRanks(character.skillRanks())
+                .withDamageBonus(DamageType.PHYSICAL, character.percentBonus(PassiveEffect.PHYSICAL_DAMAGE_PERCENT))
+                .withDamageBonus(DamageType.MAGIC, character.percentBonus(PassiveEffect.MAGIC_DAMAGE_PERCENT));
         if (encounter.isPlayerLucky()) {
             player.bless();
         }

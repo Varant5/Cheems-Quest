@@ -1,6 +1,7 @@
 package com.cheemsquest.domain;
 
 import com.cheemsquest.engine.hero.CharacterClass;
+import com.cheemsquest.engine.item.GearRequirement;
 import com.cheemsquest.engine.model.ResourceType;
 import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.engine.skilltree.Passive;
@@ -31,6 +32,7 @@ public record SkillTreeView(
             String hint,
             String detail,
             Integer cost,
+            GearRequirement requires,
             int rank,
             int maxRank,
             PassiveEffect effect,
@@ -47,6 +49,7 @@ public record SkillTreeView(
                     talent.hint().orElse(null),
                     talent.detail().orElse(null),
                     talent.isActive() ? SkillType.valueOf(talent.name()).skill().cost() : null,
+                    talent.isActive() ? SkillType.valueOf(talent.name()).skill().requires().orElse(null) : null,
                     tree.rank(talent, learned, ranks),
                     talent.maxRank(),
                     passive == null ? null : passive.effect(),

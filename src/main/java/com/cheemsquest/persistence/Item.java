@@ -6,18 +6,31 @@ import com.cheemsquest.engine.attribute.StatBonus;
 import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.item.ItemEffect;
+import com.cheemsquest.engine.item.OffHandKind;
 import com.cheemsquest.engine.item.Rarity;
+import com.cheemsquest.engine.skilltree.Passive;
+import com.cheemsquest.engine.skilltree.PassiveEffect;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.MapKeyEnumerated;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Entity
@@ -95,6 +108,22 @@ public class Item {
     @Column(name = "key_item", nullable = false)
     private boolean keyItem;
 
+    @Column(name = "two_handed", nullable = false)
+    private boolean twoHanded;
+
+    @Enumerated(EnumType.STRING)
+    @Getter(AccessLevel.NONE)
+    @Column(name = "off_hand_kind", length = 16)
+    private OffHandKind offHandKind;
+
+    @Getter(AccessLevel.NONE)
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "item_passive", joinColumns = @JoinColumn(name = "item_code"))
+    @MapKeyColumn(name = "effect")
+    @MapKeyEnumerated(EnumType.STRING)
+    @Column(name = "amount")
+    private Map<PassiveEffect, Integer> passives = new EnumMap<>(PassiveEffect.class);
+
     public Item(String code, String name, String description, EquipmentSlot slot, Rarity rarity, StatBonus bonus,
                 int sellValue) {
         this.code = code;
@@ -137,6 +166,38 @@ public class Item {
                 new Attributes(bonusStrength, bonusAgility, bonusIntelligence, bonusVitality, bonusLuck),
                 new CombatBonus(bonusMaxHp, bonusPhysicalAttack, bonusMagicAttack, bonusPhysicalDefense,
                         bonusMagicDefense, 0, 0));
+    }
+
+    Item twoHanded() {
+        if (slot != EquipmentSlot.WEAPON) {
+            throw new IllegalStateException(code + " is not a weapon");
+        }
+        this.twoHanded = true;
+        return this;
+    }
+
+    Item offHand(OffHandKind kind) {
+        if (slot != EquipmentSlot.OFF_HAND) {
+            throw new IllegalStateException(code + " is not an off-hand");
+        }
+        this.offHandKind = kind;
+        return this;
+    }
+
+    Item withPassive(PassiveEffect effect, int amount) {
+        passives.put(effect, new Passive(effect, amount).amount());
+        return this;
+    }
+
+    public List<Passive> passives() {
+        return passives.entrySet().stream()
+                .map(entry -> new Passive(entry.getKey(), entry.getValue()))
+                .sorted(Comparator.comparing(Passive::effect))
+                .toList();
+    }
+
+    public Optional<OffHandKind> offHandKind() {
+        return Optional.ofNullable(offHandKind);
     }
 
     public boolean usableBy(CharacterClass characterClass) {

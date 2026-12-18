@@ -4,5 +4,9 @@ public enum EquipmentSlot {
     HEAD,
     NECK,
     BODY,
-    WEAPON
+    WEAPON,
+    OFF_HAND,
+    GLOVES,
+    BOOTS,
+    RING
 }

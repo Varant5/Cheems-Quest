@@ -3,7 +3,9 @@ package com.cheemsquest.domain;
 import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.item.ItemEffect;
+import com.cheemsquest.engine.item.OffHandKind;
 import com.cheemsquest.engine.item.Rarity;
+import com.cheemsquest.engine.skilltree.Passive;
 import com.cheemsquest.persistence.GameCharacter;
 import com.cheemsquest.persistence.InventorySlot;
 import com.cheemsquest.persistence.Item;
@@ -22,9 +24,12 @@ public record InventoryView(List<ItemView> items, int gold, int hp, int maxHp, S
             String name,
             String description,
             EquipmentSlot slot,
+            boolean twoHanded,
+            OffHandKind offHandKind,
             Rarity rarity,
             CharacterClass requiredClass,
             BonusView bonus,
+            List<Passive> passives,
             ItemEffect effect,
             int effectPower,
             int sellValue,
@@ -36,9 +41,9 @@ public record InventoryView(List<ItemView> items, int gold, int hp, int maxHp, S
             InventorySlot first = copies.getFirst();
             Item item = first.getItem();
             return new ItemView(first.getId(), item.getCode(), item.getName(), item.getDescription(),
-                    item.getSlot(), item.getRarity(), item.getRequiredClass(), BonusView.of(item.bonus()),
-                    item.getEffect(), item.getEffectPower(), item.getSellValue(), item.isKeyItem(), copies.size(),
-                    first.isEquipped());
+                    item.getSlot(), item.isTwoHanded(), item.offHandKind().orElse(null), item.getRarity(),
+                    item.getRequiredClass(), BonusView.of(item.bonus()), item.passives(), item.getEffect(),
+                    item.getEffectPower(), item.getSellValue(), item.isKeyItem(), copies.size(), first.isEquipped());
         }
     }
 

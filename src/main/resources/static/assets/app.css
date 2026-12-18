@@ -1805,6 +1805,11 @@ img.legend-dungeon {
     filter: grayscale(1);
 }
 
+.inv-tile.empty.blocked {
+    opacity: 0.2;
+    background: repeating-linear-gradient(135deg, transparent 0 6px, var(--border) 6px 7px);
+}
+
 .item-icon.tile {
     width: 40px;
     height: 40px;
@@ -3081,6 +3086,10 @@ main:has(> #game:not([hidden])) {
 .skill.charging {
     border-style: dashed;
     animation: skill-charging 1.2s ease-in-out infinite;
+}
+
+.skill.needs-gear {
+    border-style: dotted;
 }
 
 .skill.charged {

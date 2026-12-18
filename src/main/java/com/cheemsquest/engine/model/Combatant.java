@@ -1,6 +1,7 @@
 package com.cheemsquest.engine.model;
 
 import com.cheemsquest.engine.attribute.CombatStats;
+import com.cheemsquest.engine.attribute.DamageType;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -25,6 +26,7 @@ public class Combatant {
     private int resource;
     private Charge charge;
     private Map<String, Integer> ranks = Map.of();
+    private final Map<DamageType, Integer> damageBonus = new EnumMap<>(DamageType.class);
 
     public Combatant(String name, CombatStats stats) {
         this(name, stats, stats.maxHp());
@@ -82,6 +84,18 @@ public class Combatant {
 
     public int rankOf(String skill) {
         return ranks.getOrDefault(skill, 1);
+    }
+
+    public Combatant withDamageBonus(DamageType type, int percent) {
+        if (percent < 0) {
+            throw new IllegalArgumentException("damage bonus cannot be negative, got " + percent);
+        }
+        damageBonus.put(type, percent);
+        return this;
+    }
+
+    public int damageBonus(DamageType type) {
+        return damageBonus.getOrDefault(type, 0);
     }
 
     public boolean canAfford(int cost) {

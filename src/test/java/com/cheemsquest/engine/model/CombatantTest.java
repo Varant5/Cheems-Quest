@@ -1,6 +1,7 @@
 package com.cheemsquest.engine.model;
 
 import com.cheemsquest.engine.attribute.CombatStats;
+import com.cheemsquest.engine.attribute.DamageType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -74,5 +75,13 @@ class CombatantTest {
         assertThat(cheems.consumeLuck()).isTrue();
         assertThat(cheems.isLucky()).isFalse();
         assertThat(cheems.consumeLuck()).isFalse();
+    }
+
+    @Test
+    void damageBonusCannotBeNegative() {
+        Combatant cheems = new Combatant("Cheems", STATS);
+
+        assertThatThrownBy(() -> cheems.withDamageBonus(DamageType.MAGIC, -5))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }
