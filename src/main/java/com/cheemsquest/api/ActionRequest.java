@@ -9,9 +9,11 @@ import jakarta.validation.constraints.PositiveOrZero;
 public record ActionRequest(
         @Schema(description = "Skill to use. Send either `skill` or `item`.", example = "BONK",
                 allowableValues = {"BONK", "BITE", "BONKING_SPIN", "STUNNING_RESPECT", "STONKS", "BREAKTHROUGH", "RAGE",
-                        "DEMOLISHING_STRIKE", "REFLECTING", "BORK_BOLT", "SUCH_FIREBALL", "MUCH_ZAP_STORM", "BRAIN_FREEZE",
-                        "MANA_NAP", "CLAW_SWIPE", "DOUBLE_TAP", "FAST_ATTACK", "IN_THE_SHADOW", "BACKSTAB", "TOXIC_FLASK",
-                        "SHANK", "STEAL", "PARALYZING_DART", "FLASH_BANG", "SNEAKY_STAB", "FROM_THE_SHADOW"})
+                        "DEMOLISHING_STRIKE", "REFLECTING", "STAFF_HIT", "FIRE_BREATH", "FLAME_CIRCLE", "WATER_SPLASH",
+                        "STORM", "EARTH_SPIKE", "SAND_STORM", "EARTHQUAKE", "THUNDER_STRIKE", "CHAIN_LIGHTNING",
+                        "LIGHTNING_SPEED", "MANA_NAP", "CLAW_SWIPE", "DOUBLE_TAP", "FAST_ATTACK", "IN_THE_SHADOW",
+                        "BACKSTAB", "TOXIC_FLASK", "SHANK", "STEAL", "PARALYZING_DART", "FLASH_BANG", "SNEAKY_STAB",
+                        "FROM_THE_SHADOW"})
         SkillType skill,
 
         @Schema(description = "Code of a consumable from the inventory to use instead of a skill.",

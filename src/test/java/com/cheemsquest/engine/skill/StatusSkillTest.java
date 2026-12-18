@@ -94,8 +94,10 @@ class StatusSkillTest {
         assertThat(SkillType.values()).filteredOn(SkillType::isPlayerSkill)
                 .containsExactly(SkillType.BONK, SkillType.BITE, SkillType.BONKING_SPIN,
                         SkillType.STUNNING_RESPECT, SkillType.STONKS, SkillType.BREAKTHROUGH, SkillType.RAGE,
-                        SkillType.DEMOLISHING_STRIKE, SkillType.REFLECTING, SkillType.BORK_BOLT, SkillType.SUCH_FIREBALL,
-                        SkillType.MUCH_ZAP_STORM, SkillType.BRAIN_FREEZE, SkillType.MANA_NAP, SkillType.CLAW_SWIPE,
+                        SkillType.DEMOLISHING_STRIKE, SkillType.REFLECTING, SkillType.STAFF_HIT, SkillType.FIRE_BREATH,
+                        SkillType.FLAME_CIRCLE, SkillType.WATER_SPLASH, SkillType.STORM, SkillType.EARTH_SPIKE,
+                        SkillType.SAND_STORM, SkillType.EARTHQUAKE, SkillType.THUNDER_STRIKE, SkillType.CHAIN_LIGHTNING,
+                        SkillType.LIGHTNING_SPEED, SkillType.MANA_NAP, SkillType.CLAW_SWIPE,
                         SkillType.DOUBLE_TAP, SkillType.FAST_ATTACK, SkillType.IN_THE_SHADOW, SkillType.BACKSTAB,
                         SkillType.TOXIC_FLASK, SkillType.SHANK, SkillType.STEAL, SkillType.PARALYZING_DART,
                         SkillType.FLASH_BANG, SkillType.SNEAKY_STAB, SkillType.FROM_THE_SHADOW);

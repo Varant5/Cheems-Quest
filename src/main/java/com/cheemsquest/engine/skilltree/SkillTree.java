@@ -18,38 +18,45 @@ import static com.cheemsquest.engine.skilltree.Talent.BIG_BRAIN;
 import static com.cheemsquest.engine.skilltree.Talent.BITE;
 import static com.cheemsquest.engine.skilltree.Talent.BONK;
 import static com.cheemsquest.engine.skilltree.Talent.BONKING_SPIN;
-import static com.cheemsquest.engine.skilltree.Talent.BORK_BOLT;
-import static com.cheemsquest.engine.skilltree.Talent.BRAIN_FREEZE;
 import static com.cheemsquest.engine.skilltree.Talent.BREAKTHROUGH;
 import static com.cheemsquest.engine.skilltree.Talent.BUFF_PAWS;
+import static com.cheemsquest.engine.skilltree.Talent.CHAIN_LIGHTNING;
 import static com.cheemsquest.engine.skilltree.Talent.CLAW_SWIPE;
 import static com.cheemsquest.engine.skilltree.Talent.COMFY_ROBE;
 import static com.cheemsquest.engine.skilltree.Talent.CRITICAL_BORK;
 import static com.cheemsquest.engine.skilltree.Talent.DEMOLISHING_STRIKE;
 import static com.cheemsquest.engine.skilltree.Talent.DOUBLE_TAP;
+import static com.cheemsquest.engine.skilltree.Talent.EARTHQUAKE;
+import static com.cheemsquest.engine.skilltree.Talent.EARTH_SPIKE;
 import static com.cheemsquest.engine.skilltree.Talent.EXTRA_CHONK;
 import static com.cheemsquest.engine.skilltree.Talent.FAST_ATTACK;
+import static com.cheemsquest.engine.skilltree.Talent.FIRE_BREATH;
+import static com.cheemsquest.engine.skilltree.Talent.FLAME_CIRCLE;
 import static com.cheemsquest.engine.skilltree.Talent.FLASH_BANG;
 import static com.cheemsquest.engine.skilltree.Talent.FROM_THE_SHADOW;
 import static com.cheemsquest.engine.skilltree.Talent.GALAXY_BRAIN;
 import static com.cheemsquest.engine.skilltree.Talent.IN_THE_SHADOW;
+import static com.cheemsquest.engine.skilltree.Talent.LIGHTNING_SPEED;
 import static com.cheemsquest.engine.skilltree.Talent.LUCKY_TAIL;
 import static com.cheemsquest.engine.skilltree.Talent.MANA_NAP;
-import static com.cheemsquest.engine.skilltree.Talent.MUCH_ZAP_STORM;
 import static com.cheemsquest.engine.skilltree.Talent.PARALYZING_DART;
 import static com.cheemsquest.engine.skilltree.Talent.QUICK_PAWS;
 import static com.cheemsquest.engine.skilltree.Talent.RAGE;
 import static com.cheemsquest.engine.skilltree.Talent.REFLECTING;
+import static com.cheemsquest.engine.skilltree.Talent.SAND_STORM;
 import static com.cheemsquest.engine.skilltree.Talent.SHANK;
 import static com.cheemsquest.engine.skilltree.Talent.SHARP_CLAWS;
 import static com.cheemsquest.engine.skilltree.Talent.SNEAKY_STAB;
+import static com.cheemsquest.engine.skilltree.Talent.STAFF_HIT;
 import static com.cheemsquest.engine.skilltree.Talent.STEAL;
 import static com.cheemsquest.engine.skilltree.Talent.STONKS;
+import static com.cheemsquest.engine.skilltree.Talent.STORM;
 import static com.cheemsquest.engine.skilltree.Talent.STUNNING_RESPECT;
-import static com.cheemsquest.engine.skilltree.Talent.SUCH_FIREBALL;
 import static com.cheemsquest.engine.skilltree.Talent.SUCH_WEALTH;
 import static com.cheemsquest.engine.skilltree.Talent.THICC_FUR;
+import static com.cheemsquest.engine.skilltree.Talent.THUNDER_STRIKE;
 import static com.cheemsquest.engine.skilltree.Talent.TOXIC_FLASK;
+import static com.cheemsquest.engine.skilltree.Talent.WATER_SPLASH;
 import static com.cheemsquest.engine.skilltree.Talent.WEATHERPROOF_FUR;
 
 public final class SkillTree {
@@ -69,11 +76,26 @@ public final class SkillTree {
             .place(DEMOLISHING_STRIKE, 1, 6).place(REFLECTING, 3, 6)
             .build();
 
-    public static final SkillTree MAGE = threeBranches(BORK_BOLT,
-            GALAXY_BRAIN, EXTRA_CHONK, SUCH_WEALTH,
-            SUCH_FIREBALL, COMFY_ROBE, MANA_NAP,
-            CRITICAL_BORK, BIG_BRAIN,
-            MUCH_ZAP_STORM, BRAIN_FREEZE);
+    public static final SkillTree MAGE = rootedAt(STAFF_HIT)
+            .link(STAFF_HIT, GALAXY_BRAIN).link(STAFF_HIT, EXTRA_CHONK).link(STAFF_HIT, SUCH_WEALTH)
+            .link(GALAXY_BRAIN, FIRE_BREATH).link(GALAXY_BRAIN, WATER_SPLASH)
+            .link(SUCH_WEALTH, EARTH_SPIKE).link(SUCH_WEALTH, THUNDER_STRIKE)
+            .link(EXTRA_CHONK, COMFY_ROBE)
+            .link(COMFY_ROBE, WATER_SPLASH).link(COMFY_ROBE, EARTH_SPIKE).link(COMFY_ROBE, MANA_NAP)
+            .link(FIRE_BREATH, FLAME_CIRCLE).link(WATER_SPLASH, STORM)
+            .link(EARTH_SPIKE, SAND_STORM).link(THUNDER_STRIKE, CHAIN_LIGHTNING)
+            .link(FLAME_CIRCLE, CRITICAL_BORK).link(STORM, CRITICAL_BORK)
+            .link(MANA_NAP, BIG_BRAIN)
+            .link(SAND_STORM, EARTHQUAKE).link(CHAIN_LIGHTNING, LIGHTNING_SPEED)
+            .place(STAFF_HIT, 2, 0)
+            .place(GALAXY_BRAIN, 0, 1).place(EXTRA_CHONK, 2, 1).place(SUCH_WEALTH, 4, 1)
+            .place(FIRE_BREATH, 0, 2).place(WATER_SPLASH, 1, 2).place(COMFY_ROBE, 2, 2)
+            .place(EARTH_SPIKE, 3, 2).place(THUNDER_STRIKE, 4, 2)
+            .place(FLAME_CIRCLE, 0, 3).place(STORM, 1, 3).place(MANA_NAP, 2, 3)
+            .place(SAND_STORM, 3, 3).place(CHAIN_LIGHTNING, 4, 3)
+            .place(CRITICAL_BORK, 1, 4).place(BIG_BRAIN, 2, 4)
+            .place(EARTHQUAKE, 3, 4).place(LIGHTNING_SPEED, 4, 4)
+            .build();
 
     public static final SkillTree ROGUE = rootedAt(CLAW_SWIPE)
             .link(CLAW_SWIPE, QUICK_PAWS).link(CLAW_SWIPE, EXTRA_CHONK).link(CLAW_SWIPE, SUCH_WEALTH)
@@ -106,15 +128,6 @@ public final class SkillTree {
 
     public static Builder rootedAt(Talent root) {
         return new Builder(root);
-    }
-
-    public static SkillTree threeBranches(Talent root,
-                                          Talent left, Talent middle, Talent right,
-                                          Talent leftSecond, Talent middleSecond, Talent rightSecond,
-                                          Talent leftThird, Talent rightThird,
-                                          Talent bottomLeft, Talent bottomRight) {
-        return threeBranchLayout(root, left, middle, right, leftSecond, middleSecond, rightSecond, leftThird,
-                rightThird, bottomLeft, bottomRight).build();
     }
 
     public static Builder threeBranchLayout(Talent root,

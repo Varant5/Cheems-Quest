@@ -18,30 +18,37 @@ import static com.cheemsquest.engine.skilltree.Talent.BACKSTAB;
 import static com.cheemsquest.engine.skilltree.Talent.BIG_BRAIN;
 import static com.cheemsquest.engine.skilltree.Talent.BITE;
 import static com.cheemsquest.engine.skilltree.Talent.BONK;
-import static com.cheemsquest.engine.skilltree.Talent.BORK_BOLT;
-import static com.cheemsquest.engine.skilltree.Talent.BRAIN_FREEZE;
+import static com.cheemsquest.engine.skilltree.Talent.CHAIN_LIGHTNING;
 import static com.cheemsquest.engine.skilltree.Talent.CLAW_SWIPE;
 import static com.cheemsquest.engine.skilltree.Talent.COMFY_ROBE;
 import static com.cheemsquest.engine.skilltree.Talent.CRITICAL_BORK;
 import static com.cheemsquest.engine.skilltree.Talent.DOUBLE_TAP;
+import static com.cheemsquest.engine.skilltree.Talent.EARTHQUAKE;
+import static com.cheemsquest.engine.skilltree.Talent.EARTH_SPIKE;
 import static com.cheemsquest.engine.skilltree.Talent.EXTRA_CHONK;
 import static com.cheemsquest.engine.skilltree.Talent.FAST_ATTACK;
+import static com.cheemsquest.engine.skilltree.Talent.FIRE_BREATH;
+import static com.cheemsquest.engine.skilltree.Talent.FLAME_CIRCLE;
 import static com.cheemsquest.engine.skilltree.Talent.FLASH_BANG;
 import static com.cheemsquest.engine.skilltree.Talent.FROM_THE_SHADOW;
 import static com.cheemsquest.engine.skilltree.Talent.GALAXY_BRAIN;
 import static com.cheemsquest.engine.skilltree.Talent.IN_THE_SHADOW;
+import static com.cheemsquest.engine.skilltree.Talent.LIGHTNING_SPEED;
 import static com.cheemsquest.engine.skilltree.Talent.LUCKY_TAIL;
 import static com.cheemsquest.engine.skilltree.Talent.MANA_NAP;
-import static com.cheemsquest.engine.skilltree.Talent.MUCH_ZAP_STORM;
 import static com.cheemsquest.engine.skilltree.Talent.PARALYZING_DART;
 import static com.cheemsquest.engine.skilltree.Talent.QUICK_PAWS;
+import static com.cheemsquest.engine.skilltree.Talent.SAND_STORM;
 import static com.cheemsquest.engine.skilltree.Talent.SHANK;
 import static com.cheemsquest.engine.skilltree.Talent.SHARP_CLAWS;
 import static com.cheemsquest.engine.skilltree.Talent.SNEAKY_STAB;
+import static com.cheemsquest.engine.skilltree.Talent.STAFF_HIT;
 import static com.cheemsquest.engine.skilltree.Talent.STEAL;
-import static com.cheemsquest.engine.skilltree.Talent.SUCH_FIREBALL;
+import static com.cheemsquest.engine.skilltree.Talent.STORM;
 import static com.cheemsquest.engine.skilltree.Talent.SUCH_WEALTH;
+import static com.cheemsquest.engine.skilltree.Talent.THUNDER_STRIKE;
 import static com.cheemsquest.engine.skilltree.Talent.TOXIC_FLASK;
+import static com.cheemsquest.engine.skilltree.Talent.WATER_SPLASH;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -54,7 +61,7 @@ class ClassTreeTest {
 
         assertThat(tree.talents()).hasSize(switch (characterClass) {
             case WARRIOR -> 17;
-            case MAGE -> 11;
+            case MAGE -> 18;
             case ROGUE -> 18;
         });
         List<TreeSpot> spots = tree.talents().stream().map(talent -> tree.spot(talent).orElseThrow()).toList();
@@ -66,10 +73,10 @@ class ClassTreeTest {
     @Test
     void eachClassHasItsOwnRootAndSkills() {
         assertThat(CharacterClass.WARRIOR.skillTree().root()).isEqualTo(BONK);
-        assertThat(CharacterClass.MAGE.skillTree().root()).isEqualTo(BORK_BOLT);
+        assertThat(CharacterClass.MAGE.skillTree().root()).isEqualTo(STAFF_HIT);
         assertThat(CharacterClass.ROGUE.skillTree().root()).isEqualTo(CLAW_SWIPE);
-        assertThat(actives(SkillTree.MAGE)).containsExactly(BORK_BOLT, SUCH_FIREBALL, MUCH_ZAP_STORM, BRAIN_FREEZE,
-                MANA_NAP);
+        assertThat(actives(SkillTree.MAGE)).containsExactly(STAFF_HIT, FIRE_BREATH, FLAME_CIRCLE, WATER_SPLASH, STORM,
+                EARTH_SPIKE, SAND_STORM, EARTHQUAKE, THUNDER_STRIKE, CHAIN_LIGHTNING, LIGHTNING_SPEED, MANA_NAP);
         assertThat(actives(SkillTree.ROGUE)).containsExactly(CLAW_SWIPE, DOUBLE_TAP, FAST_ATTACK, IN_THE_SHADOW,
                 BACKSTAB, TOXIC_FLASK, SHANK, STEAL, PARALYZING_DART, FLASH_BANG, SNEAKY_STAB, FROM_THE_SHADOW);
     }
@@ -89,13 +96,18 @@ class ClassTreeTest {
     }
 
     @Test
-    void mageBottomSpellsOpenFromTwoSides() {
+    void mageBranchesIntoTheFourElements() {
         SkillTree mage = SkillTree.MAGE;
 
-        assertThat(mage.state(MUCH_ZAP_STORM, Set.of(GALAXY_BRAIN, SUCH_FIREBALL, CRITICAL_BORK)))
+        assertThat(mage.neighbours(GALAXY_BRAIN)).containsExactlyInAnyOrder(STAFF_HIT, FIRE_BREATH, WATER_SPLASH);
+        assertThat(mage.neighbours(SUCH_WEALTH)).containsExactlyInAnyOrder(STAFF_HIT, EARTH_SPIKE, THUNDER_STRIKE);
+        assertThat(mage.state(WATER_SPLASH, Set.of(EXTRA_CHONK, COMFY_ROBE))).isEqualTo(TalentState.AVAILABLE);
+        assertThat(mage.state(EARTHQUAKE, Set.of(SUCH_WEALTH, EARTH_SPIKE, SAND_STORM)))
                 .isEqualTo(TalentState.AVAILABLE);
-        assertThat(mage.state(MUCH_ZAP_STORM, Set.of(EXTRA_CHONK, COMFY_ROBE))).isEqualTo(TalentState.AVAILABLE);
-        assertThat(mage.state(BRAIN_FREEZE, Set.of(SUCH_WEALTH, MANA_NAP, BIG_BRAIN))).isEqualTo(TalentState.AVAILABLE);
+        assertThat(mage.neighbours(LIGHTNING_SPEED)).containsExactly(CHAIN_LIGHTNING);
+        assertThat(mage.neighbours(CRITICAL_BORK)).containsExactlyInAnyOrder(FLAME_CIRCLE, STORM);
+        assertThat(mage.neighbours(BIG_BRAIN)).containsExactly(MANA_NAP);
+        assertThat(mage.spot(EARTHQUAKE)).contains(new TreeSpot(3, 4));
         assertThatThrownBy(() -> mage.state(BITE, Set.of())).isInstanceOf(IllegalArgumentException.class);
     }
 

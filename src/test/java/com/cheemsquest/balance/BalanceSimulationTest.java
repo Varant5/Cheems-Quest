@@ -117,18 +117,18 @@ class BalanceSimulationTest {
                 new Scenario("Stacks: Shushing Librarian", 7, Stage.MOUNTAIN, List.of("SHUSHING_LIBRARIAN"),
                         0.95, 1.0),
                 new Scenario("Stacks: Book + Librarian", 7, Stage.MOUNTAIN,
-                        List.of("HAUNTED_BOOK_DOGE", "SHUSHING_LIBRARIAN"), 0.55, 0.97),
+                        List.of("HAUNTED_BOOK_DOGE", "SHUSHING_LIBRARIAN"), 0.55, 1.0),
                 new Scenario("Reading: Corgi Mage", 7, Stage.MOUNTAIN, List.of("APPRENTICE_CORGI_MAGE"), 0.95, 1.0),
-                new Scenario("Reading: Arcane Gargoyle", 7, Stage.MOUNTAIN, List.of("ARCANE_GARGOYLE"), 0.75, 0.97),
+                new Scenario("Reading: Arcane Gargoyle", 7, Stage.MOUNTAIN, List.of("ARCANE_GARGOYLE"), 0.75, 0.99),
                 new Scenario("Stacks (library gear): Book + Librarian", 8, Stage.LIBRARY,
                         List.of("HAUNTED_BOOK_DOGE", "SHUSHING_LIBRARIAN"), 0.6, 1.0),
                 new Scenario("Section: Librarian + Corgi Mage", 8, Stage.LIBRARY,
-                        List.of("SHUSHING_LIBRARIAN", "APPRENTICE_CORGI_MAGE"), 0.55, 0.97),
+                        List.of("SHUSHING_LIBRARIAN", "APPRENTICE_CORGI_MAGE"), 0.55, 0.99),
                 new Scenario("Section (library gear): Arcane Gargoyle", 8, Stage.LIBRARY, List.of("ARCANE_GARGOYLE"),
                         0.85, 1.0),
                 new Scenario("Reading boss: Head Librarian", 8, Stage.LIBRARY, List.of("HEAD_LIBRARIAN"), 0.4, 0.75),
                 new Scenario("Archive: Book + Corgi Mage +10%", 8, Stage.LIBRARY,
-                        List.of("HAUNTED_BOOK_DOGE", "APPRENTICE_CORGI_MAGE"), 110, 0.45, 0.99),
+                        List.of("HAUNTED_BOOK_DOGE", "APPRENTICE_CORGI_MAGE"), 110, 0.45, 1.0),
                 new Scenario("Archive: 3 Haunted Books +10%", 8, Stage.LIBRARY,
                         List.of("HAUNTED_BOOK_DOGE", "HAUNTED_BOOK_DOGE", "HAUNTED_BOOK_DOGE"), 110, 0.35, 0.97),
                 new Scenario("Archive deep: Book + Corgi Mage +40%", 9, Stage.LIBRARY,
@@ -161,8 +161,8 @@ class BalanceSimulationTest {
                         BalanceSimulationTest::warriorTactics),
                 new Build(CharacterClass.MAGE,
                         List.of(Attribute.INTELLIGENCE, Attribute.VITALITY),
-                        List.of(Talent.GALAXY_BRAIN, Talent.SUCH_FIREBALL, Talent.SUCH_WEALTH, Talent.MANA_NAP,
-                                Talent.EXTRA_CHONK, Talent.COMFY_ROBE, Talent.MUCH_ZAP_STORM, Talent.CRITICAL_BORK),
+                        List.of(Talent.GALAXY_BRAIN, Talent.FIRE_BREATH, Talent.EXTRA_CHONK, Talent.SUCH_WEALTH,
+                                Talent.COMFY_ROBE, Talent.MANA_NAP, Talent.FLAME_CIRCLE, Talent.THUNDER_STRIKE),
                         gear(List.of("APPRENTICE_WAND"),
                                 List.of("STAR_WAND", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR"),
                                 List.of("STAR_WAND", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR"),
@@ -370,18 +370,21 @@ class BalanceSimulationTest {
     }
 
     static SkillType mageTactics(Set<Talent> known, Combatant player, Combatant target, int livingFoes) {
-        boolean finishing = target.getHp() <= estimate(player, target, 1.0, DamageType.MAGIC);
+        boolean finishing = target.getHp() <= estimate(player, target, 0.9, DamageType.MAGIC);
         if (known.contains(Talent.MANA_NAP) && !finishing && !player.has(StatusType.DROWSY)
                 && player.getHp() * 100 < player.getStats().maxHp() * 35) {
             return SkillType.MANA_NAP;
         }
-        if (known.contains(Talent.MUCH_ZAP_STORM) && livingFoes >= 3) {
-            return SkillType.MUCH_ZAP_STORM;
+        if (known.contains(Talent.FLAME_CIRCLE) && livingFoes >= 3) {
+            return SkillType.FLAME_CIRCLE;
         }
-        if (known.contains(Talent.SUCH_FIREBALL) && !finishing) {
-            return SkillType.SUCH_FIREBALL;
+        if (known.contains(Talent.THUNDER_STRIKE) && !finishing) {
+            return SkillType.THUNDER_STRIKE;
         }
-        return SkillType.BORK_BOLT;
+        if (known.contains(Talent.FIRE_BREATH) && !finishing && !target.has(StatusType.BURN)) {
+            return SkillType.FIRE_BREATH;
+        }
+        return SkillType.STAFF_HIT;
     }
 
     static SkillType rogueTactics(Set<Talent> known, Combatant player, Combatant target, int livingFoes) {

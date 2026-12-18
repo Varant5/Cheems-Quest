@@ -72,8 +72,8 @@ class SkillRankTest {
     void mageSkillsStopAtRankTwoAndPassivesAtOne() {
         assertThat(Talent.BONK.maxRank()).isEqualTo(3);
         assertThat(Talent.SHANK.maxRank()).isEqualTo(3);
-        assertThat(Talent.SUCH_FIREBALL.maxRank()).isEqualTo(2);
-        assertThat(Talent.BORK_BOLT.maxRank()).isEqualTo(2);
+        assertThat(Talent.FIRE_BREATH.maxRank()).isEqualTo(2);
+        assertThat(Talent.STAFF_HIT.maxRank()).isEqualTo(2);
         assertThat(Talent.MANA_NAP.maxRank()).isEqualTo(1);
         assertThat(Talent.EXTRA_CHONK.maxRank()).isEqualTo(1);
     }

@@ -73,25 +73,25 @@ class ClassSkillApiTest {
         mvc.perform(get("/api/characters/{id}/skill-tree", id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.characterClass").value("MAGE"))
-                .andExpect(jsonPath("$.talents", hasSize(11)))
-                .andExpect(jsonPath("$.talents[?(@.state == 'LEARNED')].code", contains("BORK_BOLT")))
+                .andExpect(jsonPath("$.talents", hasSize(18)))
+                .andExpect(jsonPath("$.talents[?(@.state == 'LEARNED')].code", contains("STAFF_HIT")))
                 .andExpect(jsonPath("$.talents[?(@.state == 'AVAILABLE')].code",
                         containsInAnyOrder("GALAXY_BRAIN", "EXTRA_CHONK", "SUCH_WEALTH")))
-                .andExpect(jsonPath("$.talents[?(@.code == 'BORK_BOLT')].column", contains(2)))
-                .andExpect(jsonPath("$.talents[?(@.code == 'BORK_BOLT')].row", contains(0)))
-                .andExpect(jsonPath("$.talents[?(@.code == 'BORK_BOLT')].hint", contains("magic, ignores armor")))
-                .andExpect(jsonPath("$.talents[?(@.code == 'BRAIN_FREEZE')].column", contains(3)))
+                .andExpect(jsonPath("$.talents[?(@.code == 'STAFF_HIT')].column", contains(2)))
+                .andExpect(jsonPath("$.talents[?(@.code == 'STAFF_HIT')].row", contains(0)))
+                .andExpect(jsonPath("$.talents[?(@.code == 'STAFF_HIT')].hint", contains("bonk, +3 mana")))
+                .andExpect(jsonPath("$.talents[?(@.code == 'EARTHQUAKE')].column", contains(3)))
                 .andExpect(jsonPath("$.talents[?(@.code == 'GALAXY_BRAIN')].effect", contains("INTELLIGENCE")));
     }
 
     @Test
-    void mageBoltsThroughKarensArmor() throws Exception {
+    void mageStartsWithAStaffHitThatGivesManaBack() throws Exception {
         String id = TestPlayers.createCharacter(mvc, "Wizard", "MAGE");
         enterBasement(id);
 
-        act(id, "BORK_BOLT")
+        act(id, "STAFF_HIT")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.log[0]").value("Wizard uses Bork Bolt!"))
+                .andExpect(jsonPath("$.log[0]").value("Wizard uses Staff Hit!"))
                 .andExpect(jsonPath("$.log[1]").value("Wild Karen Doge loses 11 HP."));
     }
 
@@ -132,9 +132,9 @@ class ClassSkillApiTest {
         String id = TestPlayers.createCharacter(mvc);
         enterBasement(id);
 
-        act(id, "BORK_BOLT")
+        act(id, "STAFF_HIT")
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.detail").value("Cheems hasn't learned Bork Bolt yet. Check the skill tree."));
+                .andExpect(jsonPath("$.detail").value("Cheems hasn't learned Staff Hit yet. Check the skill tree."));
     }
 
     @Test

@@ -14,7 +14,8 @@ const KEY_DIRECTIONS = {
 const TALENT_ICONS = {
     BONK: "🔨", BITE: "🦷", BONKING_SPIN: "🌀", STUNNING_RESPECT: "🫡", STONKS: "📈",
     BREAKTHROUGH: "⛏️", RAGE: "💢", DEMOLISHING_STRIKE: "💥", REFLECTING: "🪞", BIG_BONKER: "🏏", WEATHERPROOF_FUR: "☂️",
-    BORK_BOLT: "⚡", SUCH_FIREBALL: "🔥", MUCH_ZAP_STORM: "🌩️", BRAIN_FREEZE: "🧊", MANA_NAP: "💤",
+    STAFF_HIT: "🪄", FIRE_BREATH: "🔥", FLAME_CIRCLE: "⭕", WATER_SPLASH: "💦", STORM: "⛈️", EARTH_SPIKE: "🪨",
+    SAND_STORM: "🏜️", EARTHQUAKE: "🌋", THUNDER_STRIKE: "⚡", CHAIN_LIGHTNING: "🌩️", LIGHTNING_SPEED: "💨", MANA_NAP: "💤",
     CLAW_SWIPE: "🐾", DOUBLE_TAP: "✌️", FAST_ATTACK: "⚡", IN_THE_SHADOW: "🌑", BACKSTAB: "🗡️", TOXIC_FLASK: "🧪",
     SHANK: "🔪", STEAL: "👛", PARALYZING_DART: "🎯", FLASH_BANG: "💥", SNEAKY_STAB: "🥷", FROM_THE_SHADOW: "🌘",
     SHARP_CLAWS: "🦴",
@@ -2074,7 +2075,18 @@ const MAGE_CASTS = {
     BORK_BOLT: {emoji: "⚡", glow: "#8fb8ff"},
     SUCH_FIREBALL: {emoji: "🔥", glow: "#ff9a4a"},
     BRAIN_FREEZE: {emoji: "🧊", glow: "#9fe6ff"},
-    MUCH_ZAP_STORM: {emoji: "🌩️", glow: "#c9a6ff"},
+    MUCH_ZAP_STORM: {emoji: "🌩️", glow: "#c9a6ff", area: true},
+    STAFF_HIT: {emoji: "🪄", glow: "#c9a6ff"},
+    FIRE_BREATH: {emoji: "🔥", glow: "#ff9a4a"},
+    FLAME_CIRCLE: {emoji: "🔥", glow: "#ff7a3a", area: true},
+    WATER_SPLASH: {emoji: "💦", glow: "#7fc8ff"},
+    STORM: {emoji: "⛈️", glow: "#7fa8ff", area: true},
+    EARTH_SPIKE: {emoji: "🪨", glow: "#c8a36a"},
+    SAND_STORM: {emoji: "🏜️", glow: "#e0c27a", area: true},
+    EARTHQUAKE: {emoji: "🌋", glow: "#b8875a", area: true},
+    THUNDER_STRIKE: {emoji: "⚡", glow: "#ffe36a"},
+    CHAIN_LIGHTNING: {emoji: "🌩️", glow: "#ffe36a", area: true},
+    LIGHTNING_SPEED: {emoji: "💨", glow: "#ffe36a"},
     MANA_NAP: {emoji: "💤", glow: "#9fe6c4"}
 };
 const ROGUE_DASHES = new Set(["SNEAKY_NIBBLE", "DOUBLE_NIBBLE", "CLAW_SWIPE", "DOUBLE_TAP", "FAST_ATTACK", "BACKSTAB",
@@ -2328,14 +2340,14 @@ function playSkillFx(event, targets) {
                 const cast = MAGE_CASTS[skill];
                 castCircle(actor, cast.glow);
                 animateAvatar(actor, "lunge");
-                if (skill === "MUCH_ZAP_STORM") {
+                if (cast.area) {
                     points.forEach((point) => popFx(`skills/${skill.toLowerCase()}`, cast.emoji,
                         {x: point.x, y: point.y - point.size * 0.4, size: point.size}, [
                             {transform: "translateY(-60px) scale(0.8)", opacity: 0},
                             {transform: "translateY(0) scale(1)", opacity: 1, offset: 0.5},
                             {transform: "scale(1.2)", opacity: 0}
                         ], 420));
-                } else if (to && skill !== "MANA_NAP") {
+                } else if (to && !["MANA_NAP", "LIGHTNING_SPEED"].includes(skill)) {
                     flyFx(`skills/${skill.toLowerCase()}`, cast.emoji, from, to,
                         {arc: skill === "SUCH_FIREBALL" ? from.size * 0.3 : 0, spin: skill === "BRAIN_FREEZE" ? 360 : 0,
                             grow: skill === "SUCH_FIREBALL" ? 1.4 : 1, duration: 340});
