@@ -55,6 +55,10 @@ public interface Skill {
         return 0;
     }
 
+    default int penetrationPercent(int rank) {
+        return penetrationPercent();
+    }
+
     default boolean worksOn(Combatant target) {
         return true;
     }
@@ -67,8 +71,16 @@ public interface Skill {
         return 0;
     }
 
-    default int costFor(Combatant user) {
+    default int cost(int rank) {
         return cost();
+    }
+
+    default int costFor(Combatant user) {
+        return cost(user.rankOf(code()));
+    }
+
+    default List<String> rankBonuses() {
+        return List.of();
     }
 
     default double rankMultiplier(int rank) {

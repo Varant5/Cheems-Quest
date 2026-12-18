@@ -1,6 +1,6 @@
 package com.cheemsquest.engine.skill;
 
-import com.cheemsquest.engine.FixedRandom;
+import com.cheemsquest.engine.ConstantRandom;
 import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.skilltree.SkillTree;
@@ -20,7 +20,7 @@ class SkillRankTest {
     private static int bonk(Map<String, Integer> ranks) {
         Combatant cheems = new Combatant("Cheems", CombatStats.basic(100, 20, 0)).withRanks(ranks);
         Combatant doge = new Combatant("Doge", CombatStats.basic(500, 1, 0));
-        return new Bonk().use(cheems, List.of(doge), FixedRandom.of(0.5)).hits().getFirst().damage();
+        return new Bonk().use(cheems, List.of(doge), ConstantRandom.NEUTRAL).hits().getFirst().damage();
     }
 
     @Test

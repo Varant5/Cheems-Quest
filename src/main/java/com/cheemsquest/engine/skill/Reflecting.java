@@ -12,8 +12,6 @@ import java.util.random.RandomGenerator;
 public class Reflecting implements ChargedSkill {
 
     static final double MULTIPLIER = 0.5;
-    static final int GUARD_PERCENT = 50;
-    static final int RETURN_PERCENT = 150;
 
     @Override
     public String code() {
@@ -41,8 +39,13 @@ public class Reflecting implements ChargedSkill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("returns 200% of the damage", "blocks 70% while bracing");
+    }
+
+    @Override
     public SkillResult windUp(Combatant user, int stage, RandomGenerator rng) {
-        StatusEffect guard = StatusEffect.protectedBy(1, GUARD_PERCENT);
+        StatusEffect guard = StatusEffect.protectedBy(1, Ranks.of(user.rankOf(code()), 50, 50, 70));
         user.afflict(guard);
         return new SkillResult(this, user, List.of(Hit.effect(user, guard)));
     }
@@ -51,7 +54,8 @@ public class Reflecting implements ChargedSkill {
     public SkillResult release(Combatant user, List<Combatant> targets, Charge charge, RandomGenerator rng) {
         Combatant target = targets.getFirst();
         Hit hit = DamageFormula.strike(this, user, target, MULTIPLIER, user.consumeLuck(), rng);
-        int payback = target.isAlive() ? target.takeDamage(charge.stored() * RETURN_PERCENT / 100) : 0;
+        int returned = charge.stored() * Ranks.of(user.rankOf(code()), 150, 200, 200) / 100;
+        int payback = target.isAlive() ? target.takeDamage(returned) : 0;
         if (payback == 0) {
             return new SkillResult(this, user, List.of(hit));
         }

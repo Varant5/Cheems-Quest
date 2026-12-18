@@ -11,8 +11,6 @@ import java.util.random.RandomGenerator;
 public class Breakthrough implements Skill {
 
     static final double MULTIPLIER = 0.85;
-    static final int SHRED_PERCENT = 30;
-    static final int SHRED_TURNS = 2;
 
     @Override
     public String code() {
@@ -45,6 +43,11 @@ public class Breakthrough implements Skill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("-40% armor", "shred lasts 3 turns");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
@@ -52,7 +55,8 @@ public class Breakthrough implements Skill {
         if (!hit.outcome().dealsDamage() || !target.isAlive()) {
             return new SkillResult(this, user, List.of(hit));
         }
-        StatusEffect shred = StatusEffect.armorShred(SHRED_TURNS, SHRED_PERCENT);
+        int rank = user.rankOf(code());
+        StatusEffect shred = StatusEffect.armorShred(Ranks.of(rank, 2, 2, 3), Ranks.of(rank, 30, 40, 40));
         target.afflict(shred);
         return new SkillResult(this, user, List.of(hit.inflicting(shred)));
     }

@@ -9,8 +9,6 @@ import java.util.random.RandomGenerator;
 
 public class FastAttack implements Skill {
 
-    static final double MULTIPLIER = 0.7;
-
     @Override
     public String code() {
         return "FAST_ATTACK";
@@ -32,14 +30,25 @@ public class FastAttack implements Skill {
     }
 
     @Override
+    public int cost(int rank) {
+        return Ranks.of(rank, 25, 25, 20);
+    }
+
+    @Override
     public boolean usefulFor(Combatant user) {
         return !user.has(StatusType.HASTE);
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("0.9x damage", "costs 20");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
-        Hit hit = DamageFormula.strike(this, user, targets.getFirst(), MULTIPLIER, user.consumeLuck(), rng);
+        double multiplier = Ranks.of(user.rankOf(code()), 0.7, 0.9, 0.9);
+        Hit hit = DamageFormula.strike(this, user, targets.getFirst(), multiplier, user.consumeLuck(), rng);
         StatusEffect haste = StatusEffect.haste(1);
         user.afflict(haste);
         return new SkillResult(this, user, List.of(hit, Hit.effect(user, haste)));

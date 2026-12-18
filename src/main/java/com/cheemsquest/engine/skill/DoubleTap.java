@@ -38,14 +38,25 @@ public class DoubleTap implements Skill {
     }
 
     @Override
+    public int cost(int rank) {
+        return Ranks.of(rank, 15, 10, 10);
+    }
+
+    @Override
+    public List<String> rankBonuses() {
+        return List.of("costs 10", "+10% crit on each stab");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
         boolean lucky = user.consumeLuck();
         List<Hit> hits = new ArrayList<>();
-        hits.add(DamageFormula.strike(this, user, target, MULTIPLIER, lucky, rng));
+        int critBonus = Ranks.of(user.rankOf(code()), 0, 0, 10);
+        hits.add(DamageFormula.strike(this, user, target, MULTIPLIER, lucky, critBonus, rng));
         if (target.isAlive()) {
-            hits.add(DamageFormula.strike(this, user, target, MULTIPLIER, false, rng));
+            hits.add(DamageFormula.strike(this, user, target, MULTIPLIER, false, critBonus, rng));
         }
         return new SkillResult(this, user, hits);
     }

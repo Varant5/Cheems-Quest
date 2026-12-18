@@ -11,8 +11,6 @@ public class FromTheShadow implements Skill {
 
     static final double MULTIPLIER = 1.0;
     static final double PER_DEBUFF = 0.4;
-    static final int EXECUTE_PERCENT = 20;
-    static final double LEAP_FACTOR = 0.5;
 
     @Override
     public String code() {
@@ -35,6 +33,11 @@ public class FromTheShadow implements Skill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("executes under 25% HP", "leaps at 75% power");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
@@ -42,23 +45,24 @@ public class FromTheShadow implements Skill {
         eaten.forEach(target::cure);
         double multiplier = MULTIPLIER + PER_DEBUFF * eaten.size();
         Hit hit = DamageFormula.strike(this, user, target, multiplier, user.consumeLuck(), rng);
-        if (hit.outcome().dealsDamage() && executable(target)) {
+        int rank = user.rankOf(code());
+        if (hit.outcome().dealsDamage() && executable(target, Ranks.of(rank, 20, 25, 25))) {
             hit = new Hit(target, hit.damage() + target.takeDamage(target.getHp()), hit.outcome());
         }
         List<Hit> hits = new ArrayList<>(List.of(hit));
         if (!target.isAlive()) {
+            double leap = multiplier * Ranks.of(rank, 0.5, 0.5, 0.75);
             targets.stream()
                     .skip(1)
                     .filter(Combatant::isAlive)
                     .findFirst()
-                    .ifPresent(next -> hits.add(
-                            DamageFormula.strike(this, user, next, multiplier * LEAP_FACTOR, false, rng)));
+                    .ifPresent(next -> hits.add(DamageFormula.strike(this, user, next, leap, false, rng)));
         }
         return new SkillResult(this, user, hits);
     }
 
-    static boolean executable(Combatant target) {
+    static boolean executable(Combatant target, int thresholdPercent) {
         return target.isAlive() && !target.isBoss()
-                && target.getHp() * 100 <= target.getStats().maxHp() * EXECUTE_PERCENT;
+                && target.getHp() * 100 <= target.getStats().maxHp() * thresholdPercent;
     }
 }

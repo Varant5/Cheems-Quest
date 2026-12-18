@@ -24,7 +24,7 @@ public interface ChargedSkill extends Skill {
 
     @Override
     default int costFor(Combatant user) {
-        return user.isCharging(code()) ? 0 : cost();
+        return user.isCharging(code()) ? 0 : cost(user.rankOf(code()));
     }
 
     @Override

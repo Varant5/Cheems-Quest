@@ -32,6 +32,16 @@ public class LightningSpeed implements Skill {
     }
 
     @Override
+    public int cost(int rank) {
+        return Ranks.of(rank, 35, 25);
+    }
+
+    @Override
+    public List<String> rankBonuses() {
+        return List.of("costs 25");
+    }
+
+    @Override
     public boolean usefulFor(Combatant user) {
         return !user.has(StatusType.HASTE);
     }

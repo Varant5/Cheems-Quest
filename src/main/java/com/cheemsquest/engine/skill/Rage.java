@@ -9,9 +9,6 @@ import java.util.random.RandomGenerator;
 
 public class Rage implements Skill {
 
-    static final int BONUS_PERCENT = 35;
-    static final int TURNS = 3;
-
     @Override
     public String code() {
         return "RAGE";
@@ -38,9 +35,15 @@ public class Rage implements Skill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("+45% damage", "lasts 4 turns");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
-        StatusEffect rage = StatusEffect.rage(TURNS, BONUS_PERCENT);
+        int rank = user.rankOf(code());
+        StatusEffect rage = StatusEffect.rage(Ranks.of(rank, 3, 3, 4), Ranks.of(rank, 35, 45, 45));
         user.afflict(rage);
         return new SkillResult(this, user, List.of(Hit.effect(user, rage)));
     }

@@ -18,6 +18,7 @@ import com.cheemsquest.engine.skill.Skill;
 import com.cheemsquest.engine.skill.SkillResult;
 import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.engine.skilltree.PassiveEffect;
+import com.cheemsquest.engine.skilltree.Talent;
 import com.cheemsquest.engine.world.EncounterGroup;
 import com.cheemsquest.persistence.DungeonRun;
 import com.cheemsquest.persistence.Encounter;
@@ -92,7 +93,8 @@ public class EncounterService {
         boolean releasing = encounter.playerCharge()
                 .filter(charge -> charge.skill().equals(skillType.name()))
                 .isPresent();
-        int cost = releasing ? 0 : skillType.skill().cost();
+        int rank = Talent.forSkill(skillType).map(character::rankOf).orElse(1);
+        int cost = releasing ? 0 : skillType.skill().cost(rank);
         if (encounter.getPlayerResource() < cost) {
             String resource = character.getCharacterClass().resourcePool().type().displayName().toLowerCase();
             throw new GameRuleException(character.getName() + " needs " + cost + " " + resource + " for "

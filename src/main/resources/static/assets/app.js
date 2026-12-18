@@ -655,6 +655,15 @@ function linkClass(first, second) {
     return learned === 2 ? "learned" : learned === 1 ? "open" : "";
 }
 
+function rankSummary(talent) {
+    const rank = Math.max(talent.rank, 1);
+    const next = talent.rankBonuses?.[rank - 1];
+    const upcoming = rank < talent.maxRank
+        ? ` Next rank: +15% damage${next ? `, ${next}` : ""}.`
+        : " Max rank.";
+    return ` Rank ${rank} / ${talent.maxRank}.${upcoming}`;
+}
+
 function renderTree() {
     const tree = state.skillTree;
     if (!tree) {
@@ -705,7 +714,7 @@ function renderTree() {
         const learnable = talent.state === "AVAILABLE" && points > 0 && !inFight;
         const ranked = talent.maxRank > 1;
         const upgradable = ranked && talent.state === "LEARNED" && talent.rank < talent.maxRank && points > 0 && !inFight;
-        const rankText = ranked ? ` Rank ${Math.max(talent.rank, 1)} / ${talent.maxRank}, +15% damage per rank.` : "";
+        const rankText = ranked ? rankSummary(talent) : "";
         const node = el("button", {
                 type: "button",
                 className: `talent ${talent.state}${talent.active ? " active-skill" : " passive"}${learnable || upgradable ? " learnable" : ""}`,

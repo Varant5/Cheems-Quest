@@ -11,7 +11,6 @@ import java.util.random.RandomGenerator;
 public class ParalyzingDart implements Skill {
 
     static final double MULTIPLIER = 0.4;
-    static final double STUN_CHANCE = 0.65;
 
     @Override
     public String code() {
@@ -39,11 +38,17 @@ public class ParalyzingDart implements Skill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("80% stun", "95% stun");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
         Hit hit = DamageFormula.strike(this, user, target, MULTIPLIER, user.consumeLuck(), rng);
-        if (!hit.outcome().dealsDamage() || !target.isAlive() || rng.nextDouble() >= STUN_CHANCE) {
+        double stunChance = Ranks.of(user.rankOf(code()), 0.65, 0.80, 0.95);
+        if (!hit.outcome().dealsDamage() || !target.isAlive() || rng.nextDouble() >= stunChance) {
             return new SkillResult(this, user, List.of(hit));
         }
         StatusEffect stun = StatusEffect.stun(1);

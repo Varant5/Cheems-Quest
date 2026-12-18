@@ -30,9 +30,18 @@ public class BonkingSpin implements Skill {
     }
 
     @Override
+    public int cost(int rank) {
+        return Ranks.of(rank, 30, 25, 20);
+    }
+
+    @Override
+    public List<String> rankBonuses() {
+        return List.of("costs 25", "costs 20");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
-
         boolean lucky = user.consumeLuck();
         List<Hit> hits = targets.stream()
                 .filter(Combatant::isAlive)

@@ -9,8 +9,6 @@ import java.util.random.RandomGenerator;
 public class Backstab implements Skill {
 
     static final double MULTIPLIER = 1.0;
-    static final double PER_DEBUFF = 0.35;
-    static final int MAX_COUNTED_DEBUFFS = 3;
 
     @Override
     public String code() {
@@ -33,14 +31,21 @@ public class Backstab implements Skill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("+0.45x per debuff", "counts up to 4 debuffs");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
-        int debuffs = Math.min(MAX_COUNTED_DEBUFFS, target.debuffs().size());
+        int rank = user.rankOf(code());
+        int debuffs = Math.min(Ranks.of(rank, 3, 3, 4), target.debuffs().size());
         boolean hidden = user.has(StatusType.HIDDEN);
         boolean lucky = user.consumeLuck() || hidden;
         user.cure(StatusType.HIDDEN);
-        Hit hit = DamageFormula.strike(this, user, target, MULTIPLIER + PER_DEBUFF * debuffs, lucky, rng);
+        double multiplier = MULTIPLIER + Ranks.of(rank, 0.35, 0.45, 0.45) * debuffs;
+        Hit hit = DamageFormula.strike(this, user, target, multiplier, lucky, rng);
         return new SkillResult(this, user, List.of(hit));
     }
 }

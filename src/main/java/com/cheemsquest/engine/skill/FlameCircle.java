@@ -5,16 +5,21 @@ import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 
 public class FlameCircle extends Spell {
 
     static final double MULTIPLIER = 0.45;
-    static final int BURN_TURNS = 1;
 
     public FlameCircle() {
         super("FLAME_CIRCLE", "Flame Circle", Targeting.ALL_ENEMIES, Element.FIRE, MULTIPLIER, 40);
+    }
+
+    @Override
+    public List<String> rankBonuses() {
+        return List.of("burns for 2 turns");
     }
 
     @Override
@@ -24,6 +29,7 @@ public class FlameCircle extends Spell {
 
     @Override
     Optional<StatusEffect> aftermath(Combatant user, RandomGenerator rng) {
-        return Optional.of(StatusEffect.burn(BURN_TURNS, Math.max(2, user.getStats().magicAttack() / 8)));
+        int turns = Ranks.of(user.rankOf(code()), 1, 2);
+        return Optional.of(StatusEffect.burn(turns, Math.max(2, user.getStats().magicAttack() / 8)));
     }
 }

@@ -14,7 +14,6 @@ import java.util.random.RandomGenerator;
 public class Earthquake implements ChargedSkill {
 
     static final double MULTIPLIER = 1.3;
-    static final double STUN_CHANCE = 0.40;
 
     @Override
     public String code() {
@@ -52,6 +51,11 @@ public class Earthquake implements ChargedSkill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("60% stun each");
+    }
+
+    @Override
     public SkillResult windUp(Combatant user, int stage, RandomGenerator rng) {
         return new SkillResult(this, user, List.of());
     }
@@ -59,11 +63,12 @@ public class Earthquake implements ChargedSkill {
     @Override
     public SkillResult release(Combatant user, List<Combatant> targets, Charge charge, RandomGenerator rng) {
         boolean lucky = user.consumeLuck();
+        double stunChance = Ranks.of(user.rankOf(code()), 0.40, 0.60);
         List<Hit> hits = targets.stream()
                 .filter(Combatant::isAlive)
                 .map(target -> {
                     Hit hit = DamageFormula.sweep(this, user, target, MULTIPLIER, lucky, rng);
-                    if (!hit.outcome().dealsDamage() || !target.isAlive() || rng.nextDouble() >= STUN_CHANCE) {
+                    if (!hit.outcome().dealsDamage() || !target.isAlive() || rng.nextDouble() >= stunChance) {
                         return hit;
                     }
                     StatusEffect stun = StatusEffect.stun(1);

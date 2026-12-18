@@ -9,9 +9,6 @@ import java.util.random.RandomGenerator;
 
 public class InTheShadow implements Skill {
 
-    static final int TURNS = 2;
-    static final int DODGE_PERCENT = 30;
-
     @Override
     public String code() {
         return "IN_THE_SHADOW";
@@ -38,9 +35,15 @@ public class InTheShadow implements Skill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("+40% dodge", "hidden for 3 turns");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
-        StatusEffect hidden = StatusEffect.hidden(TURNS, DODGE_PERCENT);
+        int rank = user.rankOf(code());
+        StatusEffect hidden = StatusEffect.hidden(Ranks.of(rank, 2, 2, 3), Ranks.of(rank, 30, 40, 40));
         user.afflict(hidden);
         return new SkillResult(this, user, List.of(Hit.effect(user, hidden)));
     }

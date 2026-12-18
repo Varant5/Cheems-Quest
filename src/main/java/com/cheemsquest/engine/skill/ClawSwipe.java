@@ -11,7 +11,6 @@ import java.util.random.RandomGenerator;
 public class ClawSwipe implements Skill {
 
     static final double MULTIPLIER = 1.0;
-    static final double BLEED_CHANCE = 0.30;
     static final int BLEED_TURNS = 2;
     static final int MIN_BLEED_DAMAGE = 2;
 
@@ -36,12 +35,17 @@ public class ClawSwipe implements Skill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("40% bleed chance", "50% bleed chance");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
         Hit hit = DamageFormula.strike(this, user, target, MULTIPLIER, user.consumeLuck(), rng);
         if (!hit.outcome().dealsDamage() || !target.isAlive() || target.has(StatusType.BLEED)
-                || rng.nextDouble() >= BLEED_CHANCE) {
+                || rng.nextDouble() >= Ranks.of(user.rankOf(code()), 0.30, 0.40, 0.50)) {
             return new SkillResult(this, user, List.of(hit));
         }
         target.afflict(StatusEffect.bleed(BLEED_TURNS,

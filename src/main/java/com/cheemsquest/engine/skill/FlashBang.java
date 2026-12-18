@@ -10,8 +10,6 @@ import java.util.random.RandomGenerator;
 
 public class FlashBang implements Skill {
 
-    static final double MULTIPLIER = 0.3;
-
     @Override
     public String code() {
         return "FLASH_BANG";
@@ -38,13 +36,24 @@ public class FlashBang implements Skill {
     }
 
     @Override
+    public int cost(int rank) {
+        return Ranks.of(rank, 30, 25, 25);
+    }
+
+    @Override
+    public List<String> rankBonuses() {
+        return List.of("costs 25", "0.5x damage");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         boolean lucky = user.consumeLuck();
+        double multiplier = Ranks.of(user.rankOf(code()), 0.3, 0.3, 0.5);
         List<Hit> hits = targets.stream()
                 .filter(Combatant::isAlive)
                 .map(target -> {
-                    Hit hit = DamageFormula.sweep(this, user, target, MULTIPLIER, lucky, rng);
+                    Hit hit = DamageFormula.sweep(this, user, target, multiplier, lucky, rng);
                     if (!hit.outcome().dealsDamage() || !target.isAlive()) {
                         return hit;
                     }

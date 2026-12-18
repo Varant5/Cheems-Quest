@@ -9,7 +9,6 @@ import java.util.random.RandomGenerator;
 public class StaffHit implements Skill {
 
     static final double MULTIPLIER = 1.0;
-    static final int MANA_BACK = 3;
 
     @Override
     public String code() {
@@ -32,11 +31,16 @@ public class StaffHit implements Skill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("+5 mana on a hit");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Hit hit = DamageFormula.strike(this, user, targets.getFirst(), MULTIPLIER, user.consumeLuck(), rng);
         if (hit.outcome().dealsDamage() && user.getPool().isPresent()) {
-            user.restore(MANA_BACK);
+            user.restore(Ranks.of(user.rankOf(code()), 3, 5));
         }
         return new SkillResult(this, user, List.of(hit));
     }

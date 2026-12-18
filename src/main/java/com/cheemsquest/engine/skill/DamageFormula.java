@@ -35,8 +35,9 @@ final class DamageFormula {
         }
 
         static Attack of(Skill skill, Combatant user) {
-            return new Attack(skill.damageType(), skill.element(), skill.penetrationPercent(),
-                    skill.rankMultiplier(user.rankOf(skill.code())));
+            int rank = user.rankOf(skill.code());
+            return new Attack(skill.damageType(), skill.element(), skill.penetrationPercent(rank),
+                    skill.rankMultiplier(rank));
         }
     }
 

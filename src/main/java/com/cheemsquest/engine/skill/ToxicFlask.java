@@ -11,7 +11,6 @@ import java.util.random.RandomGenerator;
 public class ToxicFlask implements Skill {
 
     static final double MULTIPLIER = 0.3;
-    static final int POISON_TURNS = 3;
     static final int MIN_POISON_DAMAGE = 2;
 
     @Override
@@ -40,10 +39,18 @@ public class ToxicFlask implements Skill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("poison lasts 4 turns", "poison hurts 50% more");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         boolean lucky = user.consumeLuck();
-        int damagePerTurn = Math.max(MIN_POISON_DAMAGE, user.getStats().attack(damageType()) / 6);
+        int rank = user.rankOf(code());
+        int turns = Ranks.of(rank, 3, 4, 4);
+        int damagePerTurn = Math.max(MIN_POISON_DAMAGE, user.getStats().attack(damageType()) / 6)
+                * Ranks.of(rank, 2, 2, 3) / 2;
         List<Hit> hits = targets.stream()
                 .filter(Combatant::isAlive)
                 .map(target -> {
@@ -51,7 +58,7 @@ public class ToxicFlask implements Skill {
                     if (!hit.outcome().dealsDamage() || !target.isAlive()) {
                         return hit;
                     }
-                    StatusEffect poison = StatusEffect.poison(POISON_TURNS, damagePerTurn);
+                    StatusEffect poison = StatusEffect.poison(turns, damagePerTurn);
                     target.afflict(poison);
                     return hit.inflicting(poison);
                 })

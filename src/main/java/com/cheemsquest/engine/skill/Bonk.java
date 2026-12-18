@@ -25,9 +25,15 @@ public class Bonk implements Skill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("+5% crit", "+10% crit");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
-        Hit hit = DamageFormula.strike(this, user, targets.getFirst(), MULTIPLIER, user.consumeLuck(), rng);
+        int critBonus = Ranks.of(user.rankOf(code()), 0, 5, 10);
+        Hit hit = DamageFormula.strike(this, user, targets.getFirst(), MULTIPLIER, user.consumeLuck(), critBonus, rng);
         return new SkillResult(this, user, List.of(hit));
     }
 }

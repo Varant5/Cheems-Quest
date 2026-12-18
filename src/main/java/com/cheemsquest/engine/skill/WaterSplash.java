@@ -5,16 +5,21 @@ import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 
 public class WaterSplash extends Spell {
 
     static final double MULTIPLIER = 1.0;
-    static final int WET_TURNS = 2;
 
     public WaterSplash() {
         super("WATER_SPLASH", "Water Splash", Targeting.SINGLE, Element.WATER, MULTIPLIER, 15);
+    }
+
+    @Override
+    public List<String> rankBonuses() {
+        return List.of("wet for 3 turns");
     }
 
     @Override
@@ -24,6 +29,6 @@ public class WaterSplash extends Spell {
 
     @Override
     Optional<StatusEffect> aftermath(Combatant user, RandomGenerator rng) {
-        return Optional.of(StatusEffect.wet(WET_TURNS));
+        return Optional.of(StatusEffect.wet(Ranks.of(user.rankOf(code()), 2, 3)));
     }
 }

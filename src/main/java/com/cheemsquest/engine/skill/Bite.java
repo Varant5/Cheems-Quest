@@ -8,7 +8,6 @@ import java.util.random.RandomGenerator;
 public class Bite implements Skill {
 
     static final double MULTIPLIER = 1.6;
-    static final double MISS_CHANCE = 0.30;
 
     @Override
     public String code() {
@@ -36,12 +35,20 @@ public class Bite implements Skill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("misses only 20%", "misses only 10%");
+    }
+
+    static double missChance(int rank) {
+        return Ranks.of(rank, 0.30, 0.20, 0.10);
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
-
         boolean lucky = user.consumeLuck();
-        if (!lucky && rng.nextDouble() < MISS_CHANCE) {
+        if (!lucky && rng.nextDouble() < missChance(user.rankOf(code()))) {
             return new SkillResult(this, user, List.of(Hit.miss(target)));
         }
         Hit hit = DamageFormula.strike(this, user, target, MULTIPLIER, lucky, rng);

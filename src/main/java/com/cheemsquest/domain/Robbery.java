@@ -1,5 +1,6 @@
 package com.cheemsquest.domain;
 
+import com.cheemsquest.engine.skilltree.Talent;
 import com.cheemsquest.persistence.DungeonRun;
 import com.cheemsquest.persistence.Enemy;
 import com.cheemsquest.persistence.GameCharacter;
@@ -19,7 +20,8 @@ class Robbery {
 
     void pickPockets(GameCharacter character, Enemy enemy, String enemyName, DungeonRun run, GameLog log) {
         log.add("Yoink! " + character.getName() + " goes through " + enemyName + "'s pockets.");
-        int gold = Math.max(1, enemy.goldDrop().roll(rng) / 2);
+        int rank = Math.max(1, character.rankOf(Talent.STEAL));
+        int gold = Math.max(1, enemy.goldDrop().roll(rng) * (rank + 1) / 4);
         Optional<Item> item = enemy.lootTable().boosted(character.luckRewardPercent()).roll(rng);
         if (run == null) {
             Rewards.grantGold(character, gold, log);

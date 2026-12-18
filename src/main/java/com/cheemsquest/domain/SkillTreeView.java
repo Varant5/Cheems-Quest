@@ -3,6 +3,7 @@ package com.cheemsquest.domain;
 import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.item.GearRequirement;
 import com.cheemsquest.engine.model.ResourceType;
+import com.cheemsquest.engine.skill.Skill;
 import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.engine.skilltree.Passive;
 import com.cheemsquest.engine.skilltree.PassiveEffect;
@@ -35,6 +36,7 @@ public record SkillTreeView(
             GearRequirement requires,
             int rank,
             int maxRank,
+            List<String> rankBonuses,
             PassiveEffect effect,
             Integer amount,
             TalentState state,
@@ -45,13 +47,16 @@ public record SkillTreeView(
         static TalentView of(SkillTree tree, Talent talent, Set<Talent> learned, Map<Talent, Integer> ranks) {
             Passive passive = talent.passive().orElse(null);
             TreeSpot spot = tree.spot(talent).orElse(null);
+            Skill skill = talent.isActive() ? SkillType.valueOf(talent.name()).skill() : null;
+            int rank = tree.rank(talent, learned, ranks);
             return new TalentView(talent, talent.displayName(), talent.isActive(),
                     talent.hint().orElse(null),
                     talent.detail().orElse(null),
-                    talent.isActive() ? SkillType.valueOf(talent.name()).skill().cost() : null,
-                    talent.isActive() ? SkillType.valueOf(talent.name()).skill().requires().orElse(null) : null,
-                    tree.rank(talent, learned, ranks),
+                    skill == null ? null : skill.cost(rank),
+                    skill == null ? null : skill.requires().orElse(null),
+                    rank,
                     talent.maxRank(),
+                    skill == null ? List.of() : skill.rankBonuses().stream().limit(talent.maxRank() - 1L).toList(),
                     passive == null ? null : passive.effect(),
                     passive == null ? null : passive.amount(),
                     tree.state(talent, learned),

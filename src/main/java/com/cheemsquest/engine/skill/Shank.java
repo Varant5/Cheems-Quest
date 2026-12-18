@@ -11,7 +11,6 @@ import java.util.random.RandomGenerator;
 public class Shank implements Skill {
 
     static final double MULTIPLIER = 0.7;
-    static final int BLEED_TURNS = 3;
     static final int MIN_BLEED_DAMAGE = 2;
 
     @Override
@@ -40,6 +39,11 @@ public class Shank implements Skill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("bleeds for 4 turns", "each stack bleeds 50% more");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
@@ -47,8 +51,10 @@ public class Shank implements Skill {
         if (!hit.outcome().dealsDamage() || !target.isAlive()) {
             return new SkillResult(this, user, List.of(hit));
         }
-        target.afflict(StatusEffect.bleed(BLEED_TURNS,
-                Math.max(MIN_BLEED_DAMAGE, user.getStats().attack(damageType()) / 5)));
+        int rank = user.rankOf(code());
+        int perStack = Math.max(MIN_BLEED_DAMAGE, user.getStats().attack(damageType()) / 5)
+                * Ranks.of(rank, 2, 2, 3) / 2;
+        target.afflict(StatusEffect.bleed(Ranks.of(rank, 3, 4, 4), perStack));
         StatusEffect bleeding = target.getStatuses().stream()
                 .filter(effect -> effect.type() == StatusType.BLEED)
                 .findFirst()

@@ -12,7 +12,6 @@ import java.util.random.RandomGenerator;
 public class StunningRespect implements Skill {
 
     static final double MULTIPLIER = 0.5;
-    static final double STUN_CHANCE = 0.60;
 
     @Override
     public String code() {
@@ -45,12 +44,18 @@ public class StunningRespect implements Skill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("75% stun", "90% stun");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
 
         Hit hit = DamageFormula.strike(this, user, target, MULTIPLIER, user.consumeLuck(), rng);
-        if (!hit.outcome().dealsDamage() || !target.isAlive() || rng.nextDouble() >= STUN_CHANCE) {
+        double stunChance = Ranks.of(user.rankOf(code()), 0.60, 0.75, 0.90);
+        if (!hit.outcome().dealsDamage() || !target.isAlive() || rng.nextDouble() >= stunChance) {
             return new SkillResult(this, user, List.of(hit));
         }
         StatusEffect stun = StatusEffect.stun(1);

@@ -32,6 +32,11 @@ public class Steal implements Skill {
     }
 
     @Override
+    public List<String> rankBonuses() {
+        return List.of("steals 50% more gold", "steals twice the gold");
+    }
+
+    @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
