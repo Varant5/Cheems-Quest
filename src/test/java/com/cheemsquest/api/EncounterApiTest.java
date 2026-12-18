@@ -20,6 +20,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -193,8 +194,23 @@ class EncounterApiTest {
     }
 
     @Test
+    void stunningRespectNeedsAShield() throws Exception {
+        TestPlayers.grantTalents(context, id, Talent.STUNNING_RESPECT);
+        rng.set(0.5);
+        move("EAST");
+
+        act("STUNNING_RESPECT")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Stunning Respect needs a shield. Check your gear."));
+        mvc.perform(get("/api/characters/{id}/skill-tree", id))
+                .andExpect(jsonPath("$.talents[?(@.code == 'STUNNING_RESPECT')].requires").value("SHIELD"))
+                .andExpect(jsonPath("$.talents[?(@.code == 'BONK')].requires", contains(nullValue())));
+    }
+
+    @Test
     void stunningRespectHitsSoftlyAndStuns() throws Exception {
         TestPlayers.grantTalents(context, id, Talent.STUNNING_RESPECT);
+        TestPlayers.equipItem(context, id, "POT_LID");
         rng.set(0.5);
         move("EAST");
 

@@ -9,8 +9,15 @@ public enum Talent {
     BONK("Bonk", "reliable hit", "1.0x damage"),
     BITE("Bite", "strong, may miss", "1.6x damage, 30% miss"),
     BONKING_SPIN("Bonking Spin", "hits everyone", "0.6x damage to every enemy"),
-    STUNNING_RESPECT("Stunning Respect", "weak, may stun", "0.5x damage, 60% stun"),
+    STUNNING_RESPECT("Stunning Respect", "shield bash, may stun", "0.5x damage, 60% stun"),
     STONKS("Stonks", "+10 gold on a kill", "0.8x damage, +10 gold on a kill"),
+    BREAKTHROUGH("Breakthrough", "ignores armor, shreds it",
+            "0.85x damage that ignores armor, then -30% armor for 2 turns"),
+    RAGE("Rage", "+35% damage", "+35% damage for 3 turns"),
+    DEMOLISHING_STRIKE("Demolishing Strike", "wind up, then crush",
+            "Winds up for a turn, then 2.6x damage that ignores 30% armor"),
+    REFLECTING("Reflecting", "block, then hit back",
+            "Blocks 50% damage for a turn, then 0.5x damage plus 150% of what it took"),
     BORK_BOLT("Bork Bolt", "magic, ignores armor", "1.0x magic damage", Talent.MAGE_SKILL_RANKS),
     SUCH_FIREBALL("Such Fireball", "big boom, may fizzle", "1.5x magic damage, 25% miss", Talent.MAGE_SKILL_RANKS),
     MUCH_ZAP_STORM("Much Zap Storm", "zaps everyone", "0.6x magic damage to every enemy", Talent.MAGE_SKILL_RANKS),
@@ -33,7 +40,9 @@ public enum Talent {
     GALAXY_BRAIN("Galaxy Brain", PassiveEffect.INTELLIGENCE, 1),
     COMFY_ROBE("Comfy Robe", PassiveEffect.MAGIC_DEFENSE, 2),
     QUICK_PAWS("Quick Paws", PassiveEffect.AGILITY, 1),
-    LUCKY_TAIL("Lucky Tail", PassiveEffect.LUCK, 3);
+    LUCKY_TAIL("Lucky Tail", PassiveEffect.LUCK, 3),
+    BIG_BONKER("Big Bonker", PassiveEffect.PHYSICAL_DAMAGE_PERCENT, 10),
+    WEATHERPROOF_FUR("Weatherproof Fur", PassiveEffect.ALL_RESIST, 10);
 
     public static final int DEFAULT_SKILL_RANKS = 3;
     public static final int MAGE_SKILL_RANKS = 2;

@@ -10,7 +10,8 @@ public record ActionRequest(
         @Schema(description = "Skill to use. Send either `skill` or `item`.", example = "BONK",
                 allowableValues = {"BONK", "BITE", "BONKING_SPIN", "STUNNING_RESPECT", "STONKS", "BORK_BOLT",
                         "SUCH_FIREBALL", "MUCH_ZAP_STORM", "BRAIN_FREEZE", "MANA_NAP", "SNEAKY_NIBBLE", "DOUBLE_NIBBLE",
-                        "POISON_PAW", "BACKSTAB", "SMOKE_BORK"})
+                        "POISON_PAW", "BACKSTAB", "SMOKE_BORK", "SHANK", "YOINK", "BREAKTHROUGH", "RAGE",
+                        "DEMOLISHING_STRIKE", "REFLECTING"})
         SkillType skill,
 
         @Schema(description = "Code of a consumable from the inventory to use instead of a skill.",

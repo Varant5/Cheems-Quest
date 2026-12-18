@@ -236,8 +236,10 @@ public class GameCharacter {
     }
 
     public Resistances resistances() {
-        return Resistances.clamped(percentBonus(PassiveEffect.FIRE_RESIST), percentBonus(PassiveEffect.WATER_RESIST),
-                percentBonus(PassiveEffect.EARTH_RESIST), percentBonus(PassiveEffect.LIGHTNING_RESIST));
+        int all = percentBonus(PassiveEffect.ALL_RESIST);
+        return Resistances.clamped(all + percentBonus(PassiveEffect.FIRE_RESIST),
+                all + percentBonus(PassiveEffect.WATER_RESIST), all + percentBonus(PassiveEffect.EARTH_RESIST),
+                all + percentBonus(PassiveEffect.LIGHTNING_RESIST));
     }
 
     public Loadout loadout() {

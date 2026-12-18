@@ -45,7 +45,8 @@ class OpenApiTest {
                 .andExpect(jsonPath("$.components.schemas.ActionRequest.properties.skill.enum",
                         containsInAnyOrder("BONK", "BITE", "BONKING_SPIN", "STUNNING_RESPECT", "STONKS", "BORK_BOLT",
                                 "SUCH_FIREBALL", "MUCH_ZAP_STORM", "BRAIN_FREEZE", "MANA_NAP", "SNEAKY_NIBBLE",
-                                "DOUBLE_NIBBLE", "POISON_PAW", "BACKSTAB", "SMOKE_BORK")));
+                                "DOUBLE_NIBBLE", "POISON_PAW", "BACKSTAB", "SMOKE_BORK", "SHANK", "YOINK",
+                                "BREAKTHROUGH", "RAGE", "DEMOLISHING_STRIKE", "REFLECTING")));
     }
 
     @Test

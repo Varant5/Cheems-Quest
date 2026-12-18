@@ -1,5 +1,6 @@
 package com.cheemsquest.engine.skill;
 
+import com.cheemsquest.engine.item.GearRequirement;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
@@ -31,6 +32,11 @@ public class StunningRespect implements Skill {
     @Override
     public Optional<StatusType> inflicts() {
         return Optional.of(StatusType.STUN);
+    }
+
+    @Override
+    public Optional<GearRequirement> requires() {
+        return Optional.of(GearRequirement.SHIELD);
     }
 
     @Override

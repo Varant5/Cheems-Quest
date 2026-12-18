@@ -17,5 +17,6 @@ public enum PassiveEffect {
     FIRE_RESIST,
     WATER_RESIST,
     EARTH_RESIST,
-    LIGHTNING_RESIST
+    LIGHTNING_RESIST,
+    ALL_RESIST
 }

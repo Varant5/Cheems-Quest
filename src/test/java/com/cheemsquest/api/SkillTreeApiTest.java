@@ -67,7 +67,7 @@ class SkillTreeApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.level").value(1))
                 .andExpect(jsonPath("$.skillPoints").value(0))
-                .andExpect(jsonPath("$.talents", hasSize(11)))
+                .andExpect(jsonPath("$.talents", hasSize(17)))
                 .andExpect(jsonPath("$.talents[?(@.state == 'LEARNED')].code", containsInAnyOrder("BONK")))
                 .andExpect(jsonPath("$.talents[?(@.state == 'AVAILABLE')].code",
                         containsInAnyOrder("BUFF_PAWS", "EXTRA_CHONK", "SUCH_WEALTH")))

@@ -89,6 +89,12 @@ final class TestPlayers {
         update(context, characterId, character -> character.addItem(items.findById(itemCode).orElseThrow()));
     }
 
+    static void equipItem(WebApplicationContext context, String characterId, String itemCode) {
+        ItemRepository items = context.getBean(ItemRepository.class);
+        update(context, characterId, character ->
+                character.equip(character.addItem(items.findById(itemCode).orElseThrow())));
+    }
+
     static void completeQuest(WebApplicationContext context, String characterId, String questCode) {
         QuestRepository quests = context.getBean(QuestRepository.class);
         QuestProgressRepository progresses = context.getBean(QuestProgressRepository.class);

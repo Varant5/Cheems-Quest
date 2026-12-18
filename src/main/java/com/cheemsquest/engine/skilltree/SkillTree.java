@@ -13,15 +13,18 @@ import java.util.Optional;
 import java.util.Set;
 
 import static com.cheemsquest.engine.skilltree.Talent.BACKSTAB;
+import static com.cheemsquest.engine.skilltree.Talent.BIG_BONKER;
 import static com.cheemsquest.engine.skilltree.Talent.BIG_BRAIN;
 import static com.cheemsquest.engine.skilltree.Talent.BITE;
 import static com.cheemsquest.engine.skilltree.Talent.BONK;
 import static com.cheemsquest.engine.skilltree.Talent.BONKING_SPIN;
 import static com.cheemsquest.engine.skilltree.Talent.BORK_BOLT;
 import static com.cheemsquest.engine.skilltree.Talent.BRAIN_FREEZE;
+import static com.cheemsquest.engine.skilltree.Talent.BREAKTHROUGH;
 import static com.cheemsquest.engine.skilltree.Talent.BUFF_PAWS;
 import static com.cheemsquest.engine.skilltree.Talent.COMFY_ROBE;
 import static com.cheemsquest.engine.skilltree.Talent.CRITICAL_BORK;
+import static com.cheemsquest.engine.skilltree.Talent.DEMOLISHING_STRIKE;
 import static com.cheemsquest.engine.skilltree.Talent.DOUBLE_NIBBLE;
 import static com.cheemsquest.engine.skilltree.Talent.EXTRA_CHONK;
 import static com.cheemsquest.engine.skilltree.Talent.GALAXY_BRAIN;
@@ -30,6 +33,8 @@ import static com.cheemsquest.engine.skilltree.Talent.MANA_NAP;
 import static com.cheemsquest.engine.skilltree.Talent.MUCH_ZAP_STORM;
 import static com.cheemsquest.engine.skilltree.Talent.POISON_PAW;
 import static com.cheemsquest.engine.skilltree.Talent.QUICK_PAWS;
+import static com.cheemsquest.engine.skilltree.Talent.RAGE;
+import static com.cheemsquest.engine.skilltree.Talent.REFLECTING;
 import static com.cheemsquest.engine.skilltree.Talent.SHANK;
 import static com.cheemsquest.engine.skilltree.Talent.SMOKE_BORK;
 import static com.cheemsquest.engine.skilltree.Talent.SNEAKY_NIBBLE;
@@ -38,15 +43,25 @@ import static com.cheemsquest.engine.skilltree.Talent.STUNNING_RESPECT;
 import static com.cheemsquest.engine.skilltree.Talent.SUCH_FIREBALL;
 import static com.cheemsquest.engine.skilltree.Talent.SUCH_WEALTH;
 import static com.cheemsquest.engine.skilltree.Talent.THICC_FUR;
+import static com.cheemsquest.engine.skilltree.Talent.WEATHERPROOF_FUR;
 import static com.cheemsquest.engine.skilltree.Talent.YOINK;
 
 public final class SkillTree {
 
-    public static final SkillTree WARRIOR = threeBranches(BONK,
+    public static final SkillTree WARRIOR = threeBranchLayout(BONK,
             BUFF_PAWS, EXTRA_CHONK, SUCH_WEALTH,
             BITE, THICC_FUR, STONKS,
             CRITICAL_BORK, BIG_BRAIN,
-            BONKING_SPIN, STUNNING_RESPECT);
+            BONKING_SPIN, STUNNING_RESPECT)
+            .link(THICC_FUR, BREAKTHROUGH)
+            .link(BREAKTHROUGH, RAGE).link(BONKING_SPIN, RAGE).link(STUNNING_RESPECT, RAGE)
+            .link(BONKING_SPIN, BIG_BONKER).link(STUNNING_RESPECT, WEATHERPROOF_FUR)
+            .link(BIG_BONKER, DEMOLISHING_STRIKE).link(RAGE, DEMOLISHING_STRIKE)
+            .link(WEATHERPROOF_FUR, REFLECTING).link(RAGE, REFLECTING)
+            .place(BREAKTHROUGH, 2, 3)
+            .place(BIG_BONKER, 0, 5).place(RAGE, 2, 5).place(WEATHERPROOF_FUR, 4, 5)
+            .place(DEMOLISHING_STRIKE, 1, 6).place(REFLECTING, 3, 6)
+            .build();
 
     public static final SkillTree MAGE = threeBranches(BORK_BOLT,
             GALAXY_BRAIN, EXTRA_CHONK, SUCH_WEALTH,

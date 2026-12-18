@@ -13,6 +13,7 @@ const KEY_DIRECTIONS = {
 };
 const TALENT_ICONS = {
     BONK: "🔨", BITE: "🦷", BONKING_SPIN: "🌀", STUNNING_RESPECT: "🫡", STONKS: "📈",
+    BREAKTHROUGH: "⛏️", RAGE: "💢", DEMOLISHING_STRIKE: "💥", REFLECTING: "🪞", BIG_BONKER: "🏏", WEATHERPROOF_FUR: "☂️",
     BORK_BOLT: "⚡", SUCH_FIREBALL: "🔥", MUCH_ZAP_STORM: "🌩️", BRAIN_FREEZE: "🧊", MANA_NAP: "💤",
     SNEAKY_NIBBLE: "🐾", DOUBLE_NIBBLE: "✌️", POISON_PAW: "🧪", BACKSTAB: "🗡️", SMOKE_BORK: "💨", SHANK: "🔪", YOINK: "👛",
     BUFF_PAWS: "💪", EXTRA_CHONK: "🍖", SUCH_WEALTH: "💰", THICC_FUR: "🛡️", CRITICAL_BORK: "🎯", BIG_BRAIN: "🧠",
@@ -35,7 +36,8 @@ const PASSIVE_TEXT = {
     FIRE_RESIST: (amount) => `+${amount}% fire resist`,
     WATER_RESIST: (amount) => `+${amount}% water resist`,
     EARTH_RESIST: (amount) => `+${amount}% earth resist`,
-    LIGHTNING_RESIST: (amount) => `+${amount}% lightning resist`
+    LIGHTNING_RESIST: (amount) => `+${amount}% lightning resist`,
+    ALL_RESIST: (amount) => `+${amount}% resist to every element`
 };
 const ELEMENTS = [
     {key: "fire", name: "Fire", icon: "🔥"},
@@ -639,10 +641,10 @@ function updateSkillLocks() {
     }
 }
 
-function treePosition(talent) {
+function treePosition(talent, rows) {
     const column = talent.column ?? 2;
     const row = talent.row ?? 5;
-    return {x: 10 + column * 20, y: 8 + row * 21};
+    return {x: 10 + column * 20, y: 8 + row * 84 / Math.max(1, rows - 1)};
 }
 
 function linkClass(first, second) {
@@ -656,6 +658,8 @@ function renderTree() {
         return;
     }
     const byCode = new Map(tree.talents.map((talent) => [talent.code, talent]));
+    const rows = Math.max(5, ...tree.talents.map((talent) => (talent.row ?? 5) + 1));
+    $("#tree").style.setProperty("--tree-rows", rows);
     const inFight = Boolean(state.encounter);
     const points = tree.skillPoints;
     $("#tree-points").textContent = `${points} skill point${points === 1 ? "" : "s"}`;
@@ -670,8 +674,8 @@ function renderTree() {
         for (const code of talent.links) {
             const other = byCode.get(code);
             if (other && talent.code < code) {
-                const from = treePosition(talent);
-                const to = treePosition(other);
+                const from = treePosition(talent, rows);
+                const to = treePosition(other, rows);
                 links.push(svg("line", {
                     x1: from.x, y1: from.y, x2: to.x, y2: to.y,
                     class: `tree-link ${linkClass(talent, other)}`,
@@ -710,7 +714,7 @@ function renderTree() {
             el("span", {className: "talent-name", textContent: talent.name}),
             el("small", {textContent: talentText(talent)}),
             ranked ? rankPips(talent) : null);
-        const {x, y} = treePosition(talent);
+        const {x, y} = treePosition(talent, rows);
         node.style.left = `${x}%`;
         node.style.top = `${y}%`;
         return node;
@@ -2181,6 +2185,9 @@ function playSkillFx(event, targets) {
         case "BONK":
         case "STUNNING_RESPECT":
         case "STONKS":
+        case "BREAKTHROUGH":
+        case "DEMOLISHING_STRIKE":
+        case "REFLECTING":
             if (!to) break;
             dash(actor, targets[0], 0.35);
             swingWeapon(actor, to);
@@ -2246,6 +2253,14 @@ function playSkillFx(event, targets) {
                 {transform: "translateY(-8px) scale(1)", opacity: 1, offset: 0.4},
                 {transform: "translateY(-30px) scale(1)", opacity: 0}
             ], 800);
+            return;
+        case "RAGE":
+            animateAvatar(actor, "wobble");
+            popFx("effects/rage", "💢", {x: from.x, y: from.y - from.size * 0.5, size: from.size}, [
+                {transform: "scale(0.5)", opacity: 0},
+                {transform: "scale(1.3)", opacity: 1, offset: 0.4},
+                {transform: "scale(1)", opacity: 0}
+            ], 700);
             return;
         case "FLEX":
             animateAvatar(actor, "wobble");

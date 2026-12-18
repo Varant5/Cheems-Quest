@@ -46,7 +46,11 @@ class ClassTreeTest {
     void everyClassTreeHasPlacedTalentsOnDistinctSpots(CharacterClass characterClass) {
         SkillTree tree = characterClass.skillTree();
 
-        assertThat(tree.talents()).hasSize(characterClass == CharacterClass.ROGUE ? 12 : 11);
+        assertThat(tree.talents()).hasSize(switch (characterClass) {
+            case WARRIOR -> 17;
+            case MAGE -> 11;
+            case ROGUE -> 12;
+        });
         List<TreeSpot> spots = tree.talents().stream().map(talent -> tree.spot(talent).orElseThrow()).toList();
         assertThat(spots).doesNotHaveDuplicates();
         assertThat(tree.spot(tree.root())).contains(new TreeSpot(2, 0));

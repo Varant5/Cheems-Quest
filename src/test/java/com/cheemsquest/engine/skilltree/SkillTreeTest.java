@@ -11,17 +11,23 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.Set;
 
+import static com.cheemsquest.engine.skilltree.Talent.BIG_BONKER;
 import static com.cheemsquest.engine.skilltree.Talent.BIG_BRAIN;
 import static com.cheemsquest.engine.skilltree.Talent.BITE;
 import static com.cheemsquest.engine.skilltree.Talent.BONK;
 import static com.cheemsquest.engine.skilltree.Talent.BONKING_SPIN;
+import static com.cheemsquest.engine.skilltree.Talent.BREAKTHROUGH;
 import static com.cheemsquest.engine.skilltree.Talent.BUFF_PAWS;
 import static com.cheemsquest.engine.skilltree.Talent.CRITICAL_BORK;
+import static com.cheemsquest.engine.skilltree.Talent.DEMOLISHING_STRIKE;
 import static com.cheemsquest.engine.skilltree.Talent.EXTRA_CHONK;
+import static com.cheemsquest.engine.skilltree.Talent.RAGE;
+import static com.cheemsquest.engine.skilltree.Talent.REFLECTING;
 import static com.cheemsquest.engine.skilltree.Talent.STONKS;
 import static com.cheemsquest.engine.skilltree.Talent.STUNNING_RESPECT;
 import static com.cheemsquest.engine.skilltree.Talent.SUCH_WEALTH;
 import static com.cheemsquest.engine.skilltree.Talent.THICC_FUR;
+import static com.cheemsquest.engine.skilltree.Talent.WEATHERPROOF_FUR;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -36,13 +42,14 @@ class SkillTreeTest {
         void containsTheWarriorTalentsWithBonkAsRoot() {
             assertThat(tree.root()).isEqualTo(BONK);
             assertThat(tree.talents()).containsExactlyInAnyOrder(BONK, BUFF_PAWS, EXTRA_CHONK, SUCH_WEALTH, BITE,
-                    THICC_FUR, STONKS, CRITICAL_BORK, BIG_BRAIN, BONKING_SPIN, STUNNING_RESPECT);
+                    THICC_FUR, STONKS, CRITICAL_BORK, BIG_BRAIN, BONKING_SPIN, STUNNING_RESPECT, BREAKTHROUGH, RAGE,
+                    BIG_BONKER, WEATHERPROOF_FUR, DEMOLISHING_STRIKE, REFLECTING);
         }
 
         @Test
-        void costsTenPointsToLearnEverything() {
-            assertThat(tree.spentPoints(Set.of(Talent.values()))).isEqualTo(10);
-            assertThat(tree.availablePoints(11, Set.of(Talent.values()))).isZero();
+        void costsSixteenPointsToLearnEverything() {
+            assertThat(tree.spentPoints(Set.of(Talent.values()))).isEqualTo(16);
+            assertThat(tree.availablePoints(17, Set.of(Talent.values()))).isZero();
         }
 
         @Test
@@ -52,8 +59,17 @@ class SkillTreeTest {
 
         @Test
         void bottomSkillsCanBeReachedFromTwoSides() {
-            assertThat(tree.neighbours(BONKING_SPIN)).containsExactlyInAnyOrder(CRITICAL_BORK, THICC_FUR);
-            assertThat(tree.neighbours(STUNNING_RESPECT)).containsExactlyInAnyOrder(THICC_FUR, BIG_BRAIN);
+            assertThat(tree.neighbours(BONKING_SPIN)).containsExactlyInAnyOrder(CRITICAL_BORK, THICC_FUR, RAGE, BIG_BONKER);
+            assertThat(tree.neighbours(STUNNING_RESPECT))
+                    .containsExactlyInAnyOrder(THICC_FUR, BIG_BRAIN, RAGE, WEATHERPROOF_FUR);
+        }
+
+        @Test
+        void gearSkillsSitAtTheBottomBehindRage() {
+            assertThat(tree.neighbours(DEMOLISHING_STRIKE)).containsExactlyInAnyOrder(BIG_BONKER, RAGE);
+            assertThat(tree.neighbours(REFLECTING)).containsExactlyInAnyOrder(WEATHERPROOF_FUR, RAGE);
+            assertThat(tree.neighbours(RAGE)).contains(BREAKTHROUGH);
+            assertThat(tree.spot(DEMOLISHING_STRIKE)).contains(new TreeSpot(1, 6));
         }
 
         @Test

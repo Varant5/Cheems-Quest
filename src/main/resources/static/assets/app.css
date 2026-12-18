@@ -1297,7 +1297,7 @@ kbd {
 
 .tree {
     position: relative;
-    height: 560px;
+    height: calc(var(--tree-rows, 5) * 112px);
     margin-top: 8px;
 }
 
@@ -1400,7 +1400,7 @@ kbd {
 
 @media (max-width: 600px) {
     .tree {
-        height: 640px;
+        height: calc(var(--tree-rows, 5) * 128px);
     }
 
     .talent {
