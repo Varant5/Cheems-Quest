@@ -2490,6 +2490,15 @@ function playBeat(event, hp, result, index) {
             floatText(target, `-${amount}`, type.toLowerCase());
             changeHp(hp, target, -amount);
             break;
+        case "REACTION":
+            if (amount > 0) {
+                animateAvatar(target, "shake");
+                floatText(target, `⚡-${amount}`, "damage");
+                changeHp(hp, target, -amount);
+            } else {
+                floatText(target, "✨", "info");
+            }
+            break;
         case "SUMMON": {
             const newcomer = result.encounter.enemies[target];
             if (newcomer && !fighter(target)) {

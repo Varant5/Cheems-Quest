@@ -3,10 +3,12 @@ package com.cheemsquest.engine.combat;
 import com.cheemsquest.engine.model.BattleEvent;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.Reflection;
+import com.cheemsquest.engine.model.Shock;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.engine.model.Summon;
 import com.cheemsquest.engine.skill.Hit;
+import com.cheemsquest.engine.skill.Reaction;
 import com.cheemsquest.engine.skill.Skill;
 import com.cheemsquest.engine.skill.SkillResult;
 
@@ -141,6 +143,9 @@ public class Battle {
     void perform(Combatant user, Skill skill, List<Combatant> targets) {
         SkillResult result = skill.use(user, targets, rng);
         record(result);
+        result.hits().stream()
+                .filter(hit -> hit.reaction() == Reaction.SHOCK)
+                .forEach(hit -> shock(user, hit.target()));
         for (Hit hit : result.hits()) {
             if (hit.target() != user && hit.outcome().dealsDamage()) {
                 hit.target().absorbIntoCharge(hit.damage());
@@ -152,6 +157,16 @@ public class Battle {
             int reflected = hit.damage() * percent / 100;
             if (reflected > 0) {
                 record(new Reflection(hit.target(), user, user.takeDamage(reflected)));
+            }
+        }
+    }
+
+    private void shock(Combatant source, Combatant struck) {
+        List<Combatant> side = struck == player ? List.of(player) : livingEnemies();
+        for (Combatant soaked : side) {
+            if (soaked.isAlive() && soaked.has(StatusType.WET)) {
+                soaked.cure(StatusType.WET);
+                record(new Shock(source, soaked, soaked.takeDamage(Reaction.shockDamage(soaked))));
             }
         }
     }

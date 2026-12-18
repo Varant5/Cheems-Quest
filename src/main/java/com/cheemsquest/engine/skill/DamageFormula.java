@@ -116,13 +116,23 @@ final class DamageFormula {
         double finalMultiplier = crit ? multiplier * CRIT_MULTIPLIER : multiplier;
         int defense = effectiveDefense(defenseOf(target, attack.type()), defenseFactor, attack.penetrationPercent());
         int damage = compute(attacker.attack(attack.type()), finalMultiplier, defense, rng);
+        Reaction reaction = null;
         if (attack.element().isPresent()) {
-            int resistance = effectiveResistance(resistanceOf(target, attack.element().get()),
-                    attack.penetrationPercent());
+            Element element = attack.element().get();
+            int resistance = effectiveResistance(resistanceOf(target, element), attack.penetrationPercent());
             damage = applyResistance(damage, resistance);
+            reaction = Reaction.between(element, target).orElse(null);
+            if (reaction != null) {
+                damage = (int) Math.max(1, Math.round(damage * reaction.damageFactor()));
+            }
         }
         damage = shielded(target, damage);
-        return new Hit(target, target.takeDamage(damage), crit ? HitOutcome.CRITICAL : HitOutcome.HIT);
+        Hit hit = new Hit(target, target.takeDamage(damage), crit ? HitOutcome.CRITICAL : HitOutcome.HIT, null,
+                reaction);
+        if (reaction != null && target.isAlive()) {
+            reaction.unfold(user, target);
+        }
+        return hit;
     }
 
     static int dodgeChance(Combatant target) {

@@ -7,11 +7,13 @@ import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.ExtraAction;
 import com.cheemsquest.engine.model.PhaseShift;
 import com.cheemsquest.engine.model.Reflection;
+import com.cheemsquest.engine.model.Shock;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusTick;
 import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.engine.model.Summon;
 import com.cheemsquest.engine.skill.Hit;
+import com.cheemsquest.engine.skill.Reaction;
 import com.cheemsquest.engine.skill.SkillResult;
 import com.cheemsquest.engine.skill.SkillType;
 
@@ -49,6 +51,7 @@ public final class BattleNarrator {
             case Hit hit -> !hit.target().isAlive();
             case StatusTick tick -> !tick.actor().isAlive();
             case Reflection reflection -> !reflection.target().isAlive();
+            case Shock shock -> !shock.target().isAlive();
             default -> false;
         });
     }
@@ -62,6 +65,8 @@ public final class BattleNarrator {
                         .forEach(hit -> lastBlow.put(hit.target(), hit));
             } else if (event instanceof StatusTick tick && tick.damage() > 0) {
                 lastBlow.put(tick.actor(), tick);
+            } else if (event instanceof Shock shock && shock.damage() > 0) {
+                lastBlow.put(shock.target(), shock);
             } else if (event instanceof Reflection reflection && reflection.damage() > 0) {
                 lastBlow.put(reflection.target(), reflection);
             }
@@ -84,6 +89,7 @@ public final class BattleNarrator {
             case ExtraAction extra -> List.of(Beat.of(BeatType.EXTRA_TURN, extra.actor(),
                     extra.actor().getName() + " is warmed up and moves again!"));
             case Reflection reflection -> reflectionBeats(reflection, lethal);
+            case Shock shock -> shockBeats(shock, lethal);
             case ChargeBroken broken -> List.of(Beat.of(BeatType.CHARGE_BROKEN, broken.actor(),
                     broken.actor().getName() + " loses focus. " + skillName(broken.skill()) + " fizzles out."));
             default -> throw new IllegalArgumentException("Unknown battle event " + event);
@@ -118,6 +124,9 @@ public final class BattleNarrator {
             };
             if (main != null) {
                 beats.add(main);
+            }
+            if (hit.reaction() != null) {
+                beats.add(Beat.on(BeatType.REACTION, user, target, 0, reacted(name, hit.reaction())));
             }
             if (hit.inflicted() != null) {
                 beats.add(new Beat(BeatType.STATUS, user, target, 0, hit.inflicted(), inflicted(name, hit.inflicted())));
@@ -172,6 +181,26 @@ public final class BattleNarrator {
                     + (effect.power() == 1 ? " turn." : " turns.");
             case BONUS_ACTION -> target + " gets one more move.";
         };
+    }
+
+    private static String reacted(String target, Reaction reaction) {
+        return switch (reaction) {
+            case SHOCK -> "SHOCK! Lightning races through the water.";
+            case QUENCH -> "Quench! The water puts the fire out on " + target + ". Much steam, less damage.";
+            case MUD -> "Mud! " + target + " is stuck in the mud. Dodging is much harder.";
+            case MAGMA -> "MAGMA! The ground melts under " + target + ".";
+            case BLUE_FLAME -> "BLUE FLAME! " + target + " burns hotter than ever.";
+            case ISOLATION -> "Isolation! The earth grounds the lightning on " + target + ". Much less zap.";
+        };
+    }
+
+    private static List<Beat> shockBeats(Shock shock, Predicate<Object> lethal) {
+        Combatant target = shock.target();
+        Beat zap = Beat.on(BeatType.REACTION, shock.actor(), target, shock.damage(),
+                target.getName() + " is zapped through the water and loses " + shock.damage() + " HP.");
+        return !lethal.test(shock)
+                ? List.of(zap)
+                : List.of(zap, Beat.on(BeatType.DOWN, shock.actor(), target, 0, target.getName() + " is down!"));
     }
 
     private static List<Beat> reflectionBeats(Reflection reflection, Predicate<Object> lethal) {

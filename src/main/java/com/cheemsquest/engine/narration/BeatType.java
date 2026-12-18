@@ -17,5 +17,6 @@ public enum BeatType {
     EXTRA_TURN,
     BURN,
     CHARGE,
-    CHARGE_BROKEN
+    CHARGE_BROKEN,
+    REACTION
 }
