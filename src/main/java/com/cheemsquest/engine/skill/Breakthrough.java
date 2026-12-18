@@ -44,7 +44,7 @@ public class Breakthrough implements Skill {
 
     @Override
     public List<String> rankBonuses() {
-        return List.of("-40% armor", "shred lasts 3 turns");
+        return List.of("-30% armor", "shred lasts 3 turns");
     }
 
     @Override
@@ -56,7 +56,7 @@ public class Breakthrough implements Skill {
             return new SkillResult(this, user, List.of(hit));
         }
         int rank = user.rankOf(code());
-        StatusEffect shred = StatusEffect.armorShred(Ranks.of(rank, 2, 2, 3), Ranks.of(rank, 30, 40, 40));
+        StatusEffect shred = StatusEffect.armorShred(Ranks.of(rank, 2, 2, 3), Ranks.of(rank, 20, 30, 30));
         target.afflict(shred);
         return new SkillResult(this, user, List.of(hit.inflicting(shred)));
     }

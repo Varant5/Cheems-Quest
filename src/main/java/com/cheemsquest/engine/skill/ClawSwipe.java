@@ -35,6 +35,11 @@ public class ClawSwipe implements Skill {
     }
 
     @Override
+    public double rankMultiplier(int rank) {
+        return 1.0 + BASIC_RANK_DAMAGE_BONUS * (rank - 1);
+    }
+
+    @Override
     public List<String> rankBonuses() {
         return List.of("40% bleed chance", "50% bleed chance");
     }

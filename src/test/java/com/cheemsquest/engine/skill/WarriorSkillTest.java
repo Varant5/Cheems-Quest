@@ -29,8 +29,8 @@ class WarriorSkillTest {
         Hit hit = new Breakthrough().use(cheems, List.of(target), FixedRandom.of(NEUTRAL_ROLL)).hits().getFirst();
 
         assertThat(hit.damage()).isEqualTo(17);
-        assertThat(hit.inflicted()).isEqualTo(StatusEffect.armorShred(2, 30));
-        assertThat(target.power(StatusType.ARMOR_SHRED)).isEqualTo(30);
+        assertThat(hit.inflicted()).isEqualTo(StatusEffect.armorShred(2, 20));
+        assertThat(target.power(StatusType.ARMOR_SHRED)).isEqualTo(20);
     }
 
     @Test

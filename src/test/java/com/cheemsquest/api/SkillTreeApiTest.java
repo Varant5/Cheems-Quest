@@ -239,7 +239,7 @@ class SkillTreeApiTest {
 
         act("BONK")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.events[?(@.type == 'HIT' && @.actor == -1)].amount", containsInAnyOrder(14)));
+                .andExpect(jsonPath("$.events[?(@.type == 'HIT' && @.actor == -1)].amount", containsInAnyOrder(11)));
     }
 
     private void learnChonkAndPaws(int gold) throws Exception {

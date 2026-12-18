@@ -659,7 +659,7 @@ function rankSummary(talent) {
     const rank = Math.max(talent.rank, 1);
     const next = talent.rankBonuses?.[rank - 1];
     const upcoming = rank < talent.maxRank
-        ? ` Next rank: +15% damage${next ? `, ${next}` : ""}.`
+        ? ` Next rank: +${talent.rankDamagePercent ?? 10}% damage${next ? `, ${next}` : ""}.`
         : " Max rank.";
     return ` Rank ${rank} / ${talent.maxRank}.${upcoming}`;
 }

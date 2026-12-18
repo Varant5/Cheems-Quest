@@ -98,7 +98,7 @@ class ReactionTest {
         new FireBreath().use(wizard, List.of(blazing), FixedRandom.of(NEUTRAL_ROLL));
 
         assertThat(hit.reaction()).isEqualTo(Reaction.BLUE_FLAME);
-        assertThat(hit.damage()).isEqualTo(34);
+        assertThat(hit.damage()).isEqualTo(33);
         assertThat(warm.status(StatusType.BURN)).contains(StatusEffect.burn(2, 6));
         assertThat(blazing.status(StatusType.BURN)).contains(StatusEffect.burn(2, 7));
     }
@@ -124,7 +124,7 @@ class ReactionTest {
 
         RoundResult round = battle.act(new ThunderStrike(), struck);
 
-        assertThat(struck.getHp()).isEqualTo(100 - 34 - 20);
+        assertThat(struck.getHp()).isEqualTo(100 - 33 - 20);
         assertThat(soaked.getHp()).isEqualTo(80);
         assertThat(dry.getHp()).isEqualTo(100);
         assertThat(boss.getHp()).isEqualTo(95);

@@ -11,7 +11,7 @@ import java.util.random.RandomGenerator;
 
 public class FireBreath extends Spell {
 
-    static final double MULTIPLIER = 1.2;
+    static final double MULTIPLIER = 1.15;
 
     public FireBreath() {
         super("FIRE_BREATH", "Fire Breath", Targeting.SINGLE, Element.FIRE, MULTIPLIER, 25);
@@ -30,6 +30,6 @@ public class FireBreath extends Spell {
     @Override
     Optional<StatusEffect> aftermath(Combatant user, RandomGenerator rng) {
         int turns = Ranks.of(user.rankOf(code()), 2, 3);
-        return Optional.of(StatusEffect.burn(turns, Math.max(2, user.getStats().magicAttack() / 9)));
+        return Optional.of(StatusEffect.burn(turns, Math.max(2, user.getStats().magicAttack() / 10)));
     }
 }

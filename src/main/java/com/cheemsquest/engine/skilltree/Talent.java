@@ -12,7 +12,7 @@ public enum Talent {
     STUNNING_RESPECT("Stunning Respect", "shield bash, may stun", "0.5x damage, 60% stun"),
     STONKS("Stonks", "+10 gold on a kill", "0.8x damage, +10 gold on a kill"),
     BREAKTHROUGH("Breakthrough", "ignores armor, shreds it",
-            "0.85x damage that ignores armor, then -30% armor for 2 turns"),
+            "0.85x damage that ignores armor, then -20% armor for 2 turns"),
     RAGE("Rage", "+35% damage", "+35% damage for 3 turns"),
     DEMOLISHING_STRIKE("Demolishing Strike", "wind up, then crush",
             "Winds up for a turn, then 2.6x damage that ignores 30% armor"),

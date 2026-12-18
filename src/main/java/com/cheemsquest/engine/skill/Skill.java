@@ -12,7 +12,8 @@ import java.util.random.RandomGenerator;
 
 public interface Skill {
 
-    double RANK_DAMAGE_BONUS = 0.15;
+    double RANK_DAMAGE_BONUS = 0.10;
+    double BASIC_RANK_DAMAGE_BONUS = 0.05;
 
     String code();
 

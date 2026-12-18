@@ -82,7 +82,7 @@ class RankEffectTest {
         new Rage().use(raging, List.of(raging), FixedRandom.of());
 
         assertThat(stunned.has(StatusType.STUN)).isTrue();
-        assertThat(shredded.status(StatusType.ARMOR_SHRED)).contains(StatusEffect.armorShred(3, 40));
+        assertThat(shredded.status(StatusType.ARMOR_SHRED)).contains(StatusEffect.armorShred(3, 30));
         assertThat(raging.status(StatusType.RAGE)).contains(StatusEffect.rage(4, 45));
     }
 
@@ -104,7 +104,7 @@ class RankEffectTest {
         assertThat(strike.penetrationPercent(2)).isEqualTo(45);
         assertThat(crush.inflicted()).isEqualTo(StatusEffect.stun(1));
         assertThat(brace.inflicted()).isEqualTo(StatusEffect.protectedBy(1, 70));
-        assertThat(payback.damage()).isEqualTo(11 + 20);
+        assertThat(payback.damage()).isEqualTo(10 + 20);
     }
 
     @Test
@@ -146,7 +146,7 @@ class RankEffectTest {
         SkillResult chain = new ChainLightning().use(storm, List.of(karen(), karen()),
                 FixedRandom.of(NEUTRAL_ROLL, NEUTRAL_ROLL));
 
-        assertThat(chain.hits()).extracting(Hit::damage).containsExactly(44, 37);
+        assertThat(chain.hits()).extracting(Hit::damage).containsExactly(42, 35);
     }
 
     @Test
@@ -163,7 +163,7 @@ class RankEffectTest {
         assertThat(cut.has(StatusType.BLEED)).isTrue();
         assertThat(taps.hits()).extracting(Hit::outcome).containsExactly(HitOutcome.CRITICAL, HitOutcome.HIT);
         assertThat(new DoubleTap().cost(2)).isEqualTo(10);
-        assertThat(fast.damage()).isEqualTo(19);
+        assertThat(fast.damage()).isEqualTo(18);
         assertThat(new FastAttack().cost(3)).isEqualTo(20);
         assertThat(shadow.status(StatusType.HIDDEN)).contains(StatusEffect.hidden(3, 40));
     }
@@ -185,11 +185,11 @@ class RankEffectTest {
         new ParalyzingDart().use(fighter("PARALYZING_DART", 3), List.of(darted), FixedRandom.of(NEUTRAL_ROLL, 0.9));
         Hit flash = first(new FlashBang().use(fighter("FLASH_BANG", 3), List.of(karen()), FixedRandom.of(NEUTRAL_ROLL)));
 
-        assertThat(backstab.damage()).isEqualTo(71);
+        assertThat(backstab.damage()).isEqualTo(65);
         assertThat(poisoned.status(StatusType.POISON)).contains(StatusEffect.poison(4, 4));
         assertThat(shanked.status(StatusType.BLEED)).contains(StatusEffect.bleed(4, 6));
         assertThat(darted.has(StatusType.STUN)).isTrue();
-        assertThat(flash.damage()).isEqualTo(12);
+        assertThat(flash.damage()).isEqualTo(11);
         assertThat(new FlashBang().cost(2)).isEqualTo(25);
     }
 
@@ -204,8 +204,8 @@ class RankEffectTest {
         SkillResult shadow = new FromTheShadow().use(fighter("FROM_THE_SHADOW", 3), List.of(weak, next),
                 FixedRandom.of(NEUTRAL_ROLL, NEUTRAL_ROLL));
 
-        assertThat(stab.damage()).isEqualTo(50);
+        assertThat(stab.damage()).isEqualTo(46);
         assertThat(weak.isAlive()).isFalse();
-        assertThat(shadow.hits().getLast().damage()).isEqualTo(18);
+        assertThat(shadow.hits().getLast().damage()).isEqualTo(16);
     }
 }

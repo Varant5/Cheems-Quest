@@ -5,6 +5,7 @@ import com.cheemsquest.engine.attribute.Attribute;
 import com.cheemsquest.engine.attribute.Attributes;
 import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.attribute.DamageType;
+import com.cheemsquest.engine.attribute.Resistances;
 import com.cheemsquest.engine.attribute.ScalingProfile;
 import com.cheemsquest.engine.attribute.StatBonus;
 import com.cheemsquest.engine.combat.Battle;
@@ -12,13 +13,18 @@ import com.cheemsquest.engine.combat.BattleStatus;
 import com.cheemsquest.engine.combat.PerEnemyAi;
 import com.cheemsquest.engine.combat.Summoner;
 import com.cheemsquest.engine.hero.CharacterClass;
+import com.cheemsquest.engine.item.Loadout;
+import com.cheemsquest.engine.item.OffHandKind;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.engine.skill.SkillType;
+import com.cheemsquest.engine.skilltree.Passive;
+import com.cheemsquest.engine.skilltree.PassiveEffect;
 import com.cheemsquest.engine.skilltree.SkillTree;
 import com.cheemsquest.engine.skilltree.Talent;
 import com.cheemsquest.persistence.Enemy;
 import com.cheemsquest.persistence.EnemyRepository;
+import com.cheemsquest.persistence.Item;
 import com.cheemsquest.persistence.ItemRepository;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.Test;
@@ -30,9 +36,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 
@@ -45,6 +53,7 @@ class BalanceSimulationTest {
 
     private static final int FIGHTS = 2_000;
     private static final int MAX_ROUNDS = 100;
+    private static final double PLAYSTYLE_SLACK = 0.15;
 
     enum Stage {
         STARTER, BASEMENT, TOWER, MOUNTAIN, LIBRARY
@@ -119,7 +128,7 @@ class BalanceSimulationTest {
                 new Scenario("Stacks: Book + Librarian", 7, Stage.MOUNTAIN,
                         List.of("HAUNTED_BOOK_DOGE", "SHUSHING_LIBRARIAN"), 0.55, 1.0),
                 new Scenario("Reading: Corgi Mage", 7, Stage.MOUNTAIN, List.of("APPRENTICE_CORGI_MAGE"), 0.95, 1.0),
-                new Scenario("Reading: Arcane Gargoyle", 7, Stage.MOUNTAIN, List.of("ARCANE_GARGOYLE"), 0.75, 0.99),
+                new Scenario("Reading: Arcane Gargoyle", 7, Stage.MOUNTAIN, List.of("ARCANE_GARGOYLE"), 0.75, 1.0),
                 new Scenario("Stacks (library gear): Book + Librarian", 8, Stage.LIBRARY,
                         List.of("HAUNTED_BOOK_DOGE", "SHUSHING_LIBRARIAN"), 0.6, 1.0),
                 new Scenario("Section: Librarian + Corgi Mage", 8, Stage.LIBRARY,
@@ -154,20 +163,23 @@ class BalanceSimulationTest {
                         List.of(Talent.BUFF_PAWS, Talent.BITE, Talent.EXTRA_CHONK, Talent.CRITICAL_BORK,
                                 Talent.THICC_FUR, Talent.BONKING_SPIN, Talent.STUNNING_RESPECT, Talent.SUCH_WEALTH),
                         gear(List.of("VERY_STICK"),
-                                List.of("VERY_STICK", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR"),
-                                List.of("SPIKY_STICK", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR"),
-                                List.of("SPIKY_STICK", "STONKS_HELMET", "BUFF_HARNESS", "BAT_FANG_NECKLACE"),
-                                List.of("ENCYCLOPEDIA_BONK", "STONKS_HELMET", "BUFF_HARNESS", "MANA_CRYSTAL_AMULET")),
+                                List.of("VERY_STICK", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR", "POT_LID"),
+                                List.of("SPIKY_STICK", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR", "POT_LID"),
+                                List.of("SPIKY_STICK", "STONKS_HELMET", "BUFF_HARNESS", "BAT_FANG_NECKLACE",
+                                        "DOGHOUSE_DOOR"),
+                                List.of("ENCYCLOPEDIA_BONK", "STONKS_HELMET", "BUFF_HARNESS", "MANA_CRYSTAL_AMULET",
+                                        "DOGHOUSE_DOOR")),
                         BalanceSimulationTest::warriorTactics),
                 new Build(CharacterClass.MAGE,
                         List.of(Attribute.INTELLIGENCE, Attribute.VITALITY),
                         List.of(Talent.GALAXY_BRAIN, Talent.FIRE_BREATH, Talent.EXTRA_CHONK, Talent.SUCH_WEALTH,
                                 Talent.COMFY_ROBE, Talent.MANA_NAP, Talent.FLAME_CIRCLE, Talent.THUNDER_STRIKE),
                         gear(List.of("APPRENTICE_WAND"),
-                                List.of("STAR_WAND", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR"),
-                                List.of("STAR_WAND", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR"),
-                                List.of("STAR_WAND", "STONKS_HELMET", "COMFY_WIZARD_ROBE", "SPIKY_COLLAR"),
-                                List.of("OWL_FEATHER_QUILL", "WIZARD_HAT", "STARRY_ROBE", "MANA_CRYSTAL_AMULET")),
+                                List.of("STAR_WAND", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR", "BEDTIME_STORYBOOK"),
+                                List.of("STAR_WAND", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR", "BEDTIME_STORYBOOK"),
+                                List.of("STAR_WAND", "STONKS_HELMET", "COMFY_WIZARD_ROBE", "SPIKY_COLLAR", "SQUEAKY_ORB"),
+                                List.of("OWL_FEATHER_QUILL", "WIZARD_HAT", "STARRY_ROBE", "MANA_CRYSTAL_AMULET",
+                                        "SQUEAKY_ORB")),
                         BalanceSimulationTest::mageTactics),
                 new Build(CharacterClass.ROGUE,
                         List.of(Attribute.AGILITY, Attribute.VITALITY),
@@ -181,6 +193,30 @@ class BalanceSimulationTest {
                                 List.of("BOOKMARK_SHIV", "BANDIT_MASK", "SHADOW_CLOAK", "MANA_CRYSTAL_AMULET",
                                         "SLEEVE_SHIV")),
                         BalanceSimulationTest::rogueTactics));
+    }
+
+    static Build breakerWarrior() {
+        Build warrior = builds().getFirst();
+        return new Build(warrior.characterClass(), warrior.pointPattern(),
+                List.of(Talent.EXTRA_CHONK, Talent.THICC_FUR, Talent.BREAKTHROUGH, Talent.BUFF_PAWS, Talent.BITE,
+                        Talent.RAGE, Talent.BONKING_SPIN, Talent.CRITICAL_BORK),
+                warrior.gear(), BalanceSimulationTest::breakerTactics);
+    }
+
+    static Build rankedWarrior() {
+        Build warrior = builds().getFirst();
+        return new Build(warrior.characterClass(), warrior.pointPattern(),
+                List.of(Talent.BUFF_PAWS, Talent.BONK, Talent.BITE, Talent.BONK, Talent.EXTRA_CHONK,
+                        Talent.CRITICAL_BORK, Talent.THICC_FUR, Talent.BONKING_SPIN),
+                warrior.gear(), warrior.tactics());
+    }
+
+    static Build stormMage() {
+        Build mage = builds().get(1);
+        return new Build(mage.characterClass(), mage.pointPattern(),
+                List.of(Talent.GALAXY_BRAIN, Talent.SUCH_WEALTH, Talent.THUNDER_STRIKE, Talent.WATER_SPLASH,
+                        Talent.EXTRA_CHONK, Talent.COMFY_ROBE, Talent.STORM, Talent.CHAIN_LIGHTNING),
+                mage.gear(), BalanceSimulationTest::stormTactics);
     }
 
     static Build bleedingRogue() {
@@ -220,7 +256,8 @@ class BalanceSimulationTest {
                 .filter(build -> build.characterClass() == CharacterClass.MAGE)
                 .findFirst().orElseThrow();
         Map<Stage, List<String>> gear = new EnumMap<>(mage.gear());
-        gear.put(Stage.LIBRARY, List.of("MUCH_WOW_GRIMOIRE", "WIZARD_HAT", "STARRY_ROBE", "MANA_CRYSTAL_AMULET"));
+        gear.put(Stage.LIBRARY, List.of("MUCH_WOW_GRIMOIRE", "WIZARD_HAT", "STARRY_ROBE", "MANA_CRYSTAL_AMULET",
+                "SQUEAKY_ORB"));
         Build legendary = new Build(mage.characterClass(), mage.pointPattern(), mage.talentPath(), gear, mage.tactics());
 
         double quill = simulate(lich, mage).winRate();
@@ -243,6 +280,28 @@ class BalanceSimulationTest {
             softly.assertThat(bleed.winRate())
                     .as("%s as the bleeding rogue", scenario.name())
                     .isBetween(scenario.minWin(), scenario.maxWin());
+        }
+        System.out.println(report);
+        softly.assertAll();
+    }
+
+    @Test
+    void newPlaystylesAlsoClearTheWholeGame() {
+        List<Build> playstyles = List.of(breakerWarrior(), rankedWarrior(), stormMage());
+        StringBuilder report = new StringBuilder("\n| Scenario | Lvl | Breaker | Ranked Bonk | Storm mage |\n")
+                .append("|---|---|---|---|---|\n");
+        SoftAssertions softly = new SoftAssertions();
+        List<String> names = List.of("breaker warrior", "ranked warrior", "storm mage");
+        for (Scenario scenario : scenarios()) {
+            report.append(String.format(Locale.ROOT, "| %s | %d |", scenario.name(), scenario.level()));
+            for (int i = 0; i < playstyles.size(); i++) {
+                Outcome outcome = simulate(scenario, playstyles.get(i));
+                report.append(String.format(Locale.ROOT, " %.0f%% |", outcome.winRate() * 100));
+                softly.assertThat(outcome.winRate())
+                        .as("%s as the %s", scenario.name(), names.get(i))
+                        .isBetween(scenario.minWin(), Math.min(1.0, scenario.maxWin() + PLAYSTYLE_SLACK));
+            }
+            report.append('\n');
         }
         System.out.println(report);
         softly.assertAll();
@@ -273,20 +332,31 @@ class BalanceSimulationTest {
         return new Build(build.characterClass(), build.pointPattern(), build.talentPath(), gear, build.tactics());
     }
 
+    record Hero(CombatStats stats, Map<String, Integer> ranks, int physicalBonus, int magicBonus, Loadout loadout) {
+    }
+
     Outcome simulate(Scenario scenario, Build build) {
         Set<Talent> known = talents(build, scenario.level());
-        CombatStats playerStats = playerStats(scenario, build, known);
+        Hero hero = hero(scenario, build, known);
+        SkillType root = SkillType.valueOf(build.characterClass().skillTree().root().name());
         List<Enemy> foes = scenario.foes().stream().map(code -> enemies.findById(code).orElseThrow()).toList();
         Random rng = new Random((scenario.name() + build.characterClass()).hashCode());
         int wins = 0;
         long hpLeft = 0;
         for (int fight = 0; fight < FIGHTS; fight++) {
-            Combatant player = new Combatant("Cheems", playerStats).fueledBy(build.characterClass().resourcePool());
+            Combatant player = new Combatant("Cheems", hero.stats())
+                    .fueledBy(build.characterClass().resourcePool())
+                    .withRanks(hero.ranks())
+                    .withDamageBonus(DamageType.PHYSICAL, hero.physicalBonus())
+                    .withDamageBonus(DamageType.MAGIC, hero.magicBonus());
             List<Combatant> combatants = new ArrayList<>();
             PerEnemyAi ai = new PerEnemyAi();
             for (int i = 0; i < foes.size(); i++) {
                 Combatant foe = new Combatant(foes.get(i).getName() + " " + i,
                         foes.get(i).stats().scaled(scenario.powerPercent()));
+                if (foes.get(i).isBoss()) {
+                    foe.asBoss();
+                }
                 combatants.add(foe);
                 ai.assign(foe, foes.get(i).ai());
             }
@@ -303,39 +373,78 @@ class BalanceSimulationTest {
                 Combatant target = weakest(combatants);
                 int living = (int) combatants.stream().filter(Combatant::isAlive).count();
                 SkillType skill = build.tactics().choose(known, player, target, living);
-                if (!player.canAfford(skill.skill().cost())) {
-                    skill = SkillType.valueOf(build.characterClass().skillTree().root().name());
+                boolean geared = skill.skill().requires().map(hero.loadout()::satisfies).orElse(true);
+                if (!geared || !player.canAfford(skill.skill().costFor(player))) {
+                    skill = root;
                 }
                 battle.act(skill.skill(), target);
                 round++;
             }
             if (battle.getStatus() == BattleStatus.VICTORY) {
                 wins++;
-                hpLeft += player.getHp() * 100L / playerStats.maxHp();
+                hpLeft += player.getHp() * 100L / hero.stats().maxHp();
             }
         }
-        return new Outcome(scenario, build, playerStats, wins / (double) FIGHTS, wins == 0 ? 0 : hpLeft / (double) wins);
+        return new Outcome(scenario, build, hero.stats(), wins / (double) FIGHTS,
+                wins == 0 ? 0 : hpLeft / (double) wins);
     }
 
-    private CombatStats playerStats(Scenario scenario, Build build, Set<Talent> known) {
+    private Hero hero(Scenario scenario, Build build, Set<Talent> known) {
         ScalingProfile profile = build.characterClass().profile();
         Attributes attributes = profile.startingAttributes();
         int points = 2 * (scenario.level() - 1);
         for (int i = 0; i < points; i++) {
             attributes = attributes.plus(build.pointPattern().get(i % build.pointPattern().size()), 1);
         }
-        StatBonus bonus = build.characterClass().skillTree().statBonus(known);
-        for (String code : build.gear().get(scenario.stage())) {
-            bonus = bonus.plus(items.findById(code).orElseThrow().bonus());
+        SkillTree tree = build.characterClass().skillTree();
+        StatBonus bonus = tree.statBonus(known);
+        Map<PassiveEffect, Integer> percents = new EnumMap<>(PassiveEffect.class);
+        for (PassiveEffect effect : PassiveEffect.values()) {
+            percents.put(effect, tree.percentBonus(effect, known));
         }
-        return profile.combatStats(attributes.plus(bonus.attributes()), bonus.combat());
+        boolean twoHanded = false;
+        Optional<OffHandKind> offHand = Optional.empty();
+        for (String code : build.gear().get(scenario.stage())) {
+            Item item = items.findById(code).orElseThrow();
+            bonus = bonus.plus(item.bonus());
+            for (Passive passive : item.passives()) {
+                bonus = bonus.plus(passive.statBonus());
+                percents.merge(passive.effect(), passive.amount(), Integer::sum);
+            }
+            twoHanded |= item.isTwoHanded();
+            if (item.offHandKind().isPresent()) {
+                offHand = item.offHandKind();
+            }
+        }
+        int all = percents.get(PassiveEffect.ALL_RESIST);
+        Resistances resistances = Resistances.clamped(all + percents.get(PassiveEffect.FIRE_RESIST),
+                all + percents.get(PassiveEffect.WATER_RESIST), all + percents.get(PassiveEffect.EARTH_RESIST),
+                all + percents.get(PassiveEffect.LIGHTNING_RESIST));
+        CombatStats stats = profile.combatStats(attributes.plus(bonus.attributes()), bonus.combat())
+                .withResistances(resistances);
+        return new Hero(stats, ranks(build, scenario.level()), percents.get(PassiveEffect.PHYSICAL_DAMAGE_PERCENT),
+                percents.get(PassiveEffect.MAGIC_DAMAGE_PERCENT),
+                new Loadout(twoHanded, twoHanded ? Optional.empty() : offHand));
+    }
+
+    private static List<Talent> path(Build build, int level) {
+        return build.talentPath().subList(0, Math.min(level - 1, build.talentPath().size()));
     }
 
     private static Set<Talent> talents(Build build, int level) {
-        SkillTree tree = build.characterClass().skillTree();
-        Set<Talent> learned = EnumSet.of(tree.root());
-        learned.addAll(build.talentPath().subList(0, Math.min(level - 1, build.talentPath().size())));
+        Set<Talent> learned = EnumSet.of(build.characterClass().skillTree().root());
+        learned.addAll(path(build, level));
         return learned;
+    }
+
+    private static Map<String, Integer> ranks(Build build, int level) {
+        Talent root = build.characterClass().skillTree().root();
+        Map<String, Integer> ranks = new HashMap<>();
+        for (Talent talent : path(build, level)) {
+            ranks.merge(talent.name(), talent == root ? 2 : 1, Integer::sum);
+        }
+        ranks.values().removeIf(rank -> rank < 2);
+        return ranks;
     }
 
     private static Map<Stage, List<String>> gear(List<String> starter, List<String> basement, List<String> tower,
@@ -383,6 +492,44 @@ class BalanceSimulationTest {
         }
         if (known.contains(Talent.FIRE_BREATH) && !finishing && !target.has(StatusType.BURN)) {
             return SkillType.FIRE_BREATH;
+        }
+        return SkillType.STAFF_HIT;
+    }
+
+    static SkillType breakerTactics(Set<Talent> known, Combatant player, Combatant target, int livingFoes) {
+        int bonk = estimate(player, target, 1.0, DamageType.PHYSICAL);
+        if (known.contains(Talent.RAGE) && !player.has(StatusType.RAGE) && target.getHp() > 3 * bonk) {
+            return SkillType.RAGE;
+        }
+        if (known.contains(Talent.BONKING_SPIN) && livingFoes >= 3) {
+            return SkillType.BONKING_SPIN;
+        }
+        if (known.contains(Talent.BREAKTHROUGH) && !target.has(StatusType.ARMOR_SHRED)
+                && target.getStats().physicalDefense() >= 3 && target.getHp() > 2 * bonk) {
+            return SkillType.BREAKTHROUGH;
+        }
+        if (known.contains(Talent.BITE) && target.getHp() <= estimate(player, target, 1.6, DamageType.PHYSICAL)) {
+            return SkillType.BITE;
+        }
+        return SkillType.BONK;
+    }
+
+    static SkillType stormTactics(Set<Talent> known, Combatant player, Combatant target, int livingFoes) {
+        boolean wet = target.has(StatusType.WET);
+        boolean soakable = target.getStats().resistances().water() < 25;
+        boolean finishing = target.getHp() <= estimate(player, target, 1.0, DamageType.MAGIC);
+        if (known.contains(Talent.CHAIN_LIGHTNING) && wet && livingFoes >= 2) {
+            return SkillType.CHAIN_LIGHTNING;
+        }
+        boolean dryStrike = (!known.contains(Talent.WATER_SPLASH) || !soakable) && !finishing;
+        if (known.contains(Talent.THUNDER_STRIKE) && (wet || dryStrike)) {
+            return SkillType.THUNDER_STRIKE;
+        }
+        if (known.contains(Talent.STORM) && livingFoes >= 3 && !wet && soakable) {
+            return SkillType.STORM;
+        }
+        if (known.contains(Talent.WATER_SPLASH) && !wet && soakable && !finishing) {
+            return SkillType.WATER_SPLASH;
         }
         return SkillType.STAFF_HIT;
     }

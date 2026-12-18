@@ -11,7 +11,7 @@ import java.util.random.RandomGenerator;
 
 public class ThunderStrike extends Spell {
 
-    static final double MULTIPLIER = 1.2;
+    static final double MULTIPLIER = 1.15;
     static final int SHOCK_TURNS = 2;
     static final int SKIP_CHANCE = 25;
 

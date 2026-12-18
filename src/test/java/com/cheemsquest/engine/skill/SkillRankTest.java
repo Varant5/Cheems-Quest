@@ -24,10 +24,10 @@ class SkillRankTest {
     }
 
     @Test
-    void everyRankAddsFifteenPercentDamage() {
+    void basicAttackRanksAddFivePercentDamage() {
         assertThat(bonk(Map.of())).isEqualTo(20);
-        assertThat(bonk(Map.of("BONK", 2))).isEqualTo(23);
-        assertThat(bonk(Map.of("BONK", 3))).isEqualTo(26);
+        assertThat(bonk(Map.of("BONK", 2))).isEqualTo(21);
+        assertThat(bonk(Map.of("BONK", 3))).isEqualTo(22);
     }
 
     @Test

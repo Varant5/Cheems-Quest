@@ -63,7 +63,7 @@ class MageSpellTest {
 
         Hit hit = new FireBreath().use(wizard, List.of(target), FixedRandom.of(NEUTRAL_ROLL)).hits().getFirst();
 
-        assertThat(hit.damage()).isEqualTo(34);
+        assertThat(hit.damage()).isEqualTo(33);
         assertThat(hit.inflicted()).isEqualTo(StatusEffect.burn(2, 3));
         assertThat(new FireBreath().inflicts()).contains(StatusType.BURN);
         assertThat(new FireBreath().cost()).isEqualTo(25);
@@ -148,7 +148,7 @@ class MageSpellTest {
         Hit miss = new ThunderStrike().use(wizard, List.of(fine), FixedRandom.of(NEUTRAL_ROLL, 0.9))
                 .hits().getFirst();
 
-        assertThat(zap.damage()).isEqualTo(34);
+        assertThat(zap.damage()).isEqualTo(33);
         assertThat(zap.inflicted()).isEqualTo(StatusEffect.shocked(2, 25));
         assertThat(miss.inflicted()).isNull();
         assertThat(new ThunderStrike().inflicts()).contains(StatusType.SHOCKED);
