@@ -2080,6 +2080,10 @@ function spawnFx(image, fallback, at, size, keyframes, options) {
     return node;
 }
 
+const WARRIOR_IMPACTS = {BREAKTHROUGH: "⛏️", DEMOLISHING_STRIKE: "💥", REFLECTING: "🪞"};
+const REACTION_ICONS = {
+    SHOCK: "⚡", STEAM: "♨️", MUD: "🟫", MAGMA: "🌋", BLUE_FLAME: "🔵", ISOLATION: "🧱", OVERLOAD: "💥"
+};
 const MAGE_CASTS = {
     BORK_BOLT: {emoji: "⚡", glow: "#8fb8ff"},
     SUCH_FIREBALL: {emoji: "🔥", glow: "#ff9a4a"},
@@ -2221,6 +2225,13 @@ function playSkillFx(event, targets) {
                     {transform: "translateY(0) scale(1)", opacity: 1, offset: 0.5},
                     {transform: "translateY(-4px) rotate(20deg) scale(1)", opacity: 0}
                 ], 700);
+            }
+            if (WARRIOR_IMPACTS[skill]) {
+                popFx(`effects/${skill.toLowerCase()}`, WARRIOR_IMPACTS[skill], to, [
+                    {transform: "scale(0.5)", opacity: 0},
+                    {transform: "scale(1.1)", opacity: 1, offset: 0.4},
+                    {transform: "scale(1.25)", opacity: 0}
+                ], 650);
             }
             if (skill === "STONKS") {
                 popFx("effects/stonks", "📈", {x: to.x + to.size * 0.25, y: to.y - to.size * 0.4, size: to.size}, [
@@ -2499,15 +2510,26 @@ function playBeat(event, hp, result, index) {
             floatText(target, `-${amount}`, type.toLowerCase());
             changeHp(hp, target, -amount);
             break;
-        case "REACTION":
+        case "REACTION": {
+            const reaction = event.reaction || "";
+            const icon = REACTION_ICONS[reaction] || "✨";
+            const at = fxPoint(target);
+            if (at && reaction && !REDUCED_MOTION.matches) {
+                popFx(`effects/${reaction.toLowerCase()}`, icon, at, [
+                    {transform: "scale(0.4)", opacity: 0},
+                    {transform: "scale(1.15)", opacity: 1, offset: 0.35},
+                    {transform: "scale(1.3)", opacity: 0}
+                ], 750);
+            }
             if (amount > 0) {
                 animateAvatar(target, "shake");
-                floatText(target, `⚡-${amount}`, "damage");
+                floatText(target, `${icon}-${amount}`, "damage");
                 changeHp(hp, target, -amount);
             } else {
-                floatText(target, "✨", "info");
+                floatText(target, icon, "info");
             }
             break;
+        }
         case "SUMMON": {
             const newcomer = result.encounter.enemies[target];
             if (newcomer && !fighter(target)) {

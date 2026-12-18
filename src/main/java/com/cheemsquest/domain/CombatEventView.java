@@ -9,7 +9,7 @@ import com.cheemsquest.persistence.Encounter;
 import java.util.List;
 
 public record CombatEventView(BeatType type, String skill, int actor, Integer target, int amount, StatusType status,
-                              Integer turns, String text) {
+                              Integer turns, String text, String reaction) {
 
     static List<CombatEventView> of(List<Beat> beats, Combatant player, List<Combatant> foes) {
         return beats.stream().map(beat -> of(beat, player, foes)).toList();
@@ -22,7 +22,8 @@ public record CombatEventView(BeatType type, String skill, int actor, Integer ta
                 beat.amount(),
                 beat.status() == null ? null : beat.status().type(),
                 beat.status() == null ? null : beat.status().turns(),
-                beat.text());
+                beat.text(),
+                beat.reaction());
     }
 
     private static int position(Combatant combatant, Combatant player, List<Combatant> foes) {

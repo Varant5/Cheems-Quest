@@ -126,7 +126,8 @@ public final class BattleNarrator {
                 beats.add(main);
             }
             if (hit.reaction() != null) {
-                beats.add(Beat.on(BeatType.REACTION, user, target, 0, reacted(name, hit.reaction())));
+                beats.add(Beat.on(BeatType.REACTION, user, target, 0, reacted(name, hit.reaction()))
+                        .reacting(hit.reaction().name()));
             }
             if (hit.inflicted() != null) {
                 beats.add(new Beat(BeatType.STATUS, user, target, 0, hit.inflicted(), inflicted(name, hit.inflicted())));
@@ -201,7 +202,7 @@ public final class BattleNarrator {
                 ? " is zapped through the water and loses "
                 : " is caught in the blast and loses ";
         Beat hurt = Beat.on(BeatType.REACTION, splash.actor(), target, splash.damage(),
-                target.getName() + how + splash.damage() + " HP.");
+                target.getName() + how + splash.damage() + " HP.").reacting(splash.reaction());
         return !lethal.test(splash)
                 ? List.of(hurt)
                 : List.of(hurt, Beat.on(BeatType.DOWN, splash.actor(), target, 0, target.getName() + " is down!"));

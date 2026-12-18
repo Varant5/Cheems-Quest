@@ -6,12 +6,17 @@ import com.cheemsquest.engine.model.StatusEffect;
 import java.util.Objects;
 
 public record Beat(BeatType type, Combatant actor, Combatant target, int amount, StatusEffect status, String text,
-                   String skill) {
+                   String skill, String reaction) {
 
     public Beat {
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(actor, "actor");
         Objects.requireNonNull(text, "text");
+    }
+
+    public Beat(BeatType type, Combatant actor, Combatant target, int amount, StatusEffect status, String text,
+                String skill) {
+        this(type, actor, target, amount, status, text, skill, null);
     }
 
     public Beat(BeatType type, Combatant actor, Combatant target, int amount, StatusEffect status, String text) {
@@ -27,6 +32,10 @@ public record Beat(BeatType type, Combatant actor, Combatant target, int amount,
     }
 
     Beat withSkill(String skill) {
-        return new Beat(type, actor, target, amount, status, text, skill);
+        return new Beat(type, actor, target, amount, status, text, skill, reaction);
+    }
+
+    Beat reacting(String code) {
+        return new Beat(type, actor, target, amount, status, text, skill, code);
     }
 }
