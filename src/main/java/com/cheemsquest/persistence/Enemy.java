@@ -122,6 +122,10 @@ public class Enemy {
         return new PhasedEnemyAi(opening, laterPhases);
     }
 
+    public boolean isBoss() {
+        return !phases.isEmpty();
+    }
+
     public int phaseAt(int hp, int scaledMaxHp) {
         int current = 1;
         for (EnemyPhase phase : phases) {

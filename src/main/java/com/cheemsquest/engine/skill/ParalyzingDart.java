@@ -8,20 +8,19 @@ import java.util.List;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 
-public class PoisonPaw implements Skill {
+public class ParalyzingDart implements Skill {
 
-    static final double MULTIPLIER = 0.5;
-    static final int POISON_TURNS = 3;
-    static final int MIN_POISON_DAMAGE = 2;
+    static final double MULTIPLIER = 0.4;
+    static final double STUN_CHANCE = 0.65;
 
     @Override
     public String code() {
-        return "POISON_PAW";
+        return "PARALYZING_DART";
     }
 
     @Override
     public String name() {
-        return "Poison Paw";
+        return "Paralyzing Dart";
     }
 
     @Override
@@ -31,26 +30,24 @@ public class PoisonPaw implements Skill {
 
     @Override
     public Optional<StatusType> inflicts() {
-        return Optional.of(StatusType.POISON);
+        return Optional.of(StatusType.STUN);
     }
 
     @Override
     public int cost() {
-        return 20;
+        return 25;
     }
 
     @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
-
         Hit hit = DamageFormula.strike(this, user, target, MULTIPLIER, user.consumeLuck(), rng);
-        if (!hit.outcome().dealsDamage() || !target.isAlive()) {
+        if (!hit.outcome().dealsDamage() || !target.isAlive() || rng.nextDouble() >= STUN_CHANCE) {
             return new SkillResult(this, user, List.of(hit));
         }
-        StatusEffect poison = StatusEffect.poison(POISON_TURNS,
-                Math.max(MIN_POISON_DAMAGE, user.getStats().attack(damageType()) / 4));
-        target.afflict(poison);
-        return new SkillResult(this, user, List.of(hit.inflicting(poison)));
+        StatusEffect stun = StatusEffect.stun(1);
+        target.afflict(stun);
+        return new SkillResult(this, user, List.of(hit.inflicting(stun)));
     }
 }

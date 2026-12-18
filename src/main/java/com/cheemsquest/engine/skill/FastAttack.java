@@ -7,18 +7,18 @@ import com.cheemsquest.engine.model.StatusType;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
-public class Yoink implements Skill {
+public class FastAttack implements Skill {
 
-    static final double MULTIPLIER = 0.8;
+    static final double MULTIPLIER = 0.7;
 
     @Override
     public String code() {
-        return "YOINK";
+        return "FAST_ATTACK";
     }
 
     @Override
     public String name() {
-        return "Yoink";
+        return "Fast Attack";
     }
 
     @Override
@@ -28,19 +28,20 @@ public class Yoink implements Skill {
 
     @Override
     public int cost() {
-        return 15;
+        return 25;
+    }
+
+    @Override
+    public boolean usefulFor(Combatant user) {
+        return !user.has(StatusType.HASTE);
     }
 
     @Override
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
-        Combatant target = targets.getFirst();
-        Hit hit = DamageFormula.strike(this, user, target, MULTIPLIER, user.consumeLuck(), rng);
-        if (!hit.outcome().dealsDamage() || target.has(StatusType.ROBBED)) {
-            return new SkillResult(this, user, List.of(hit));
-        }
-        StatusEffect robbed = StatusEffect.robbed();
-        target.afflict(robbed);
-        return new SkillResult(this, user, List.of(hit.inflicting(robbed)));
+        Hit hit = DamageFormula.strike(this, user, targets.getFirst(), MULTIPLIER, user.consumeLuck(), rng);
+        StatusEffect haste = StatusEffect.haste(1);
+        user.afflict(haste);
+        return new SkillResult(this, user, List.of(hit, Hit.effect(user, haste)));
     }
 }

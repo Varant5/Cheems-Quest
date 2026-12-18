@@ -171,21 +171,23 @@ class BalanceSimulationTest {
                         BalanceSimulationTest::mageTactics),
                 new Build(CharacterClass.ROGUE,
                         List.of(Attribute.AGILITY, Attribute.VITALITY),
-                        List.of(Talent.QUICK_PAWS, Talent.DOUBLE_NIBBLE, Talent.EXTRA_CHONK, Talent.POISON_PAW,
-                                Talent.BACKSTAB, Talent.CRITICAL_BORK, Talent.SMOKE_BORK, Talent.SUCH_WEALTH),
+                        List.of(Talent.EXTRA_CHONK, Talent.SUCH_WEALTH, Talent.TOXIC_FLASK, Talent.IN_THE_SHADOW,
+                                Talent.SNEAKY_STAB, Talent.BACKSTAB, Talent.SHANK, Talent.FLASH_BANG),
                         gear(List.of("RUSTY_DAGGER"),
-                                List.of("SNEAKY_DAGGER", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR"),
-                                List.of("SNEAKY_DAGGER", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR"),
-                                List.of("SNEAKY_DAGGER", "STONKS_HELMET", "SHADOW_CLOAK", "BAT_FANG_NECKLACE"),
-                                List.of("BOOKMARK_SHIV", "BANDIT_MASK", "SHADOW_CLOAK", "MANA_CRYSTAL_AMULET")),
+                                List.of("SNEAKY_DAGGER", "KARENS_WIG", "SOGGY_RAINCOAT", "SPIKY_COLLAR", "BUTTER_KNIFE"),
+                                List.of("SNEAKY_DAGGER", "STONKS_HELMET", "BUFF_HARNESS", "SPIKY_COLLAR", "BUTTER_KNIFE"),
+                                List.of("SNEAKY_DAGGER", "STONKS_HELMET", "SHADOW_CLOAK", "BAT_FANG_NECKLACE",
+                                        "SLEEVE_SHIV"),
+                                List.of("BOOKMARK_SHIV", "BANDIT_MASK", "SHADOW_CLOAK", "MANA_CRYSTAL_AMULET",
+                                        "SLEEVE_SHIV")),
                         BalanceSimulationTest::rogueTactics));
     }
 
     static Build bleedingRogue() {
         Build rogue = builds().getLast();
         return new Build(rogue.characterClass(), rogue.pointPattern(),
-                List.of(Talent.QUICK_PAWS, Talent.DOUBLE_NIBBLE, Talent.EXTRA_CHONK, Talent.POISON_PAW, Talent.BACKSTAB,
-                        Talent.SHANK, Talent.SMOKE_BORK, Talent.CRITICAL_BORK),
+                List.of(Talent.EXTRA_CHONK, Talent.IN_THE_SHADOW, Talent.SNEAKY_STAB, Talent.SHANK, Talent.BACKSTAB,
+                        Talent.QUICK_PAWS, Talent.DOUBLE_TAP, Talent.CRITICAL_BORK),
                 rogue.gear(), rogue.tactics());
     }
 
@@ -234,10 +236,10 @@ class BalanceSimulationTest {
         StringBuilder report = new StringBuilder("\n| Scenario | Lvl | Poison rogue | Bleeding rogue |\n|---|---|---|---|\n");
         SoftAssertions softly = new SoftAssertions();
         for (Scenario scenario : scenarios()) {
-            Outcome poison = simulate(scenario, builds().getLast());
+            Outcome shadow = simulate(scenario, builds().getLast());
             Outcome bleed = simulate(scenario, bleeding);
             report.append(String.format(Locale.ROOT, "| %s | %d | %.0f%% | %.0f%% |%n", scenario.name(),
-                    scenario.level(), poison.winRate() * 100, bleed.winRate() * 100));
+                    scenario.level(), shadow.winRate() * 100, bleed.winRate() * 100));
             softly.assertThat(bleed.winRate())
                     .as("%s as the bleeding rogue", scenario.name())
                     .isBetween(scenario.minWin(), scenario.maxWin());
@@ -383,22 +385,35 @@ class BalanceSimulationTest {
     }
 
     static SkillType rogueTactics(Set<Talent> known, Combatant player, Combatant target, int livingFoes) {
-        boolean weakened = target.has(StatusType.POISON) || target.has(StatusType.STUN)
-                || target.has(StatusType.BLEED);
-        if (known.contains(Talent.BACKSTAB) && weakened) {
+        boolean hidden = player.has(StatusType.HIDDEN);
+        int debuffs = target.debuffs().size();
+        int stab = estimate(player, target, 1.2, DamageType.PHYSICAL);
+        if (known.contains(Talent.BACKSTAB) && hidden && debuffs > 0) {
             return SkillType.BACKSTAB;
         }
-        if (known.contains(Talent.SMOKE_BORK) && livingFoes >= 3 && !weakened) {
-            return SkillType.SMOKE_BORK;
+        if (known.contains(Talent.SNEAKY_STAB) && hidden) {
+            return SkillType.SNEAKY_STAB;
         }
-        int nibble = estimate(player, target, 1.2, DamageType.PHYSICAL);
-        if (known.contains(Talent.SHANK) && !weakened && target.getHp() > 2 * nibble) {
+        if (known.contains(Talent.FLASH_BANG) && livingFoes >= 3 && !target.has(StatusType.BLIND)) {
+            return SkillType.FLASH_BANG;
+        }
+        if (known.contains(Talent.TOXIC_FLASK) && livingFoes >= 2 && !target.has(StatusType.POISON)) {
+            return SkillType.TOXIC_FLASK;
+        }
+        if (known.contains(Talent.SHANK) && !target.has(StatusType.BLEED) && target.getHp() > 2 * stab) {
             return SkillType.SHANK;
         }
-        if (known.contains(Talent.POISON_PAW) && !weakened && target.getHp() > 2 * nibble) {
-            return SkillType.POISON_PAW;
+        boolean ambush = known.contains(Talent.SNEAKY_STAB) || known.contains(Talent.BACKSTAB);
+        if (known.contains(Talent.IN_THE_SHADOW) && ambush && !hidden && target.getHp() > 2 * stab) {
+            return SkillType.IN_THE_SHADOW;
         }
-        return known.contains(Talent.DOUBLE_NIBBLE) ? SkillType.DOUBLE_NIBBLE : SkillType.SNEAKY_NIBBLE;
+        if (known.contains(Talent.BACKSTAB) && debuffs > 0) {
+            return SkillType.BACKSTAB;
+        }
+        if (known.contains(Talent.DOUBLE_TAP)) {
+            return SkillType.DOUBLE_TAP;
+        }
+        return known.contains(Talent.SNEAKY_STAB) ? SkillType.SNEAKY_STAB : SkillType.CLAW_SWIPE;
     }
 
     static String report(List<Outcome> outcomes) {

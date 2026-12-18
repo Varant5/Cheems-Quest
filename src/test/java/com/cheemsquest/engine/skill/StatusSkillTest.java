@@ -95,9 +95,10 @@ class StatusSkillTest {
                 .containsExactly(SkillType.BONK, SkillType.BITE, SkillType.BONKING_SPIN,
                         SkillType.STUNNING_RESPECT, SkillType.STONKS, SkillType.BREAKTHROUGH, SkillType.RAGE,
                         SkillType.DEMOLISHING_STRIKE, SkillType.REFLECTING, SkillType.BORK_BOLT, SkillType.SUCH_FIREBALL,
-                        SkillType.MUCH_ZAP_STORM, SkillType.BRAIN_FREEZE, SkillType.MANA_NAP, SkillType.SNEAKY_NIBBLE,
-                        SkillType.DOUBLE_NIBBLE, SkillType.POISON_PAW, SkillType.BACKSTAB, SkillType.SMOKE_BORK,
-                        SkillType.SHANK, SkillType.YOINK);
+                        SkillType.MUCH_ZAP_STORM, SkillType.BRAIN_FREEZE, SkillType.MANA_NAP, SkillType.CLAW_SWIPE,
+                        SkillType.DOUBLE_TAP, SkillType.FAST_ATTACK, SkillType.IN_THE_SHADOW, SkillType.BACKSTAB,
+                        SkillType.TOXIC_FLASK, SkillType.SHANK, SkillType.STEAL, SkillType.PARALYZING_DART,
+                        SkillType.FLASH_BANG, SkillType.SNEAKY_STAB, SkillType.FROM_THE_SHADOW);
     }
 
     @Test

@@ -145,6 +145,9 @@ public class EncounterService {
                     Combatant foe = new Combatant(labels.get(i), encounter.enemyStats(i),
                             encounter.getEnemies().get(i).getCurrentHp());
                     encounter.statusesOf(i).forEach(foe::afflict);
+                    if (encounter.getEnemies().get(i).getEnemy().isBoss()) {
+                        foe.asBoss();
+                    }
                     encounter.cooldownsOf(i).forEach(foe::restoreCooldown);
                     return foe;
                 })
@@ -204,7 +207,7 @@ public class EncounterService {
                     rewards.add("Much profit! " + character.getName() + " cashes in " + result.gold() + " gold.");
                 });
         for (SkillResult result : round.skillResults()) {
-            if (result.user() != player || !result.skill().equals(SkillType.YOINK.name())) {
+            if (result.user() != player || !result.skill().equals(SkillType.STEAL.name())) {
                 continue;
             }
             for (Hit hit : result.hits()) {

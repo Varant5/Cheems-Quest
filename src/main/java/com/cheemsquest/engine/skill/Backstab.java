@@ -9,7 +9,8 @@ import java.util.random.RandomGenerator;
 public class Backstab implements Skill {
 
     static final double MULTIPLIER = 1.0;
-    static final double COMBO_MULTIPLIER = 1.7;
+    static final double PER_DEBUFF = 0.35;
+    static final int MAX_COUNTED_DEBUFFS = 3;
 
     @Override
     public String code() {
@@ -35,10 +36,11 @@ public class Backstab implements Skill {
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         Combatant target = targets.getFirst();
-
-        boolean weakened = target.has(StatusType.STUN) || target.has(StatusType.POISON) || target.has(StatusType.BLEED);
-        double multiplier = weakened ? COMBO_MULTIPLIER : MULTIPLIER;
-        Hit hit = DamageFormula.strike(this, user, target, multiplier, user.consumeLuck(), rng);
+        int debuffs = Math.min(MAX_COUNTED_DEBUFFS, target.debuffs().size());
+        boolean hidden = user.has(StatusType.HIDDEN);
+        boolean lucky = user.consumeLuck() || hidden;
+        user.cure(StatusType.HIDDEN);
+        Hit hit = DamageFormula.strike(this, user, target, MULTIPLIER + PER_DEBUFF * debuffs, lucky, rng);
         return new SkillResult(this, user, List.of(hit));
     }
 }

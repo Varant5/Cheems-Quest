@@ -101,19 +101,26 @@ public class Battle {
         return switch (skill.targeting()) {
             case ALL_ENEMIES -> livingEnemies();
             case SELF -> List.of(player);
-            case SINGLE -> {
-                if (target == null) {
-                    throw new IllegalArgumentException(skill.name() + " needs a target");
-                }
-                if (!enemies.contains(target)) {
-                    throw new IllegalArgumentException(target.getName() + " is not an enemy in this battle");
-                }
-                if (!target.isAlive()) {
-                    throw new IllegalArgumentException(target.getName() + " is already defeated");
-                }
-                yield List.of(target);
+            case SINGLE -> List.of(requireTarget(skill, target));
+            case CHAIN -> {
+                List<Combatant> chain = new ArrayList<>(List.of(requireTarget(skill, target)));
+                livingEnemies().stream().filter(enemy -> enemy != target).forEach(chain::add);
+                yield chain;
             }
         };
+    }
+
+    private Combatant requireTarget(Skill skill, Combatant target) {
+        if (target == null) {
+            throw new IllegalArgumentException(skill.name() + " needs a target");
+        }
+        if (!enemies.contains(target)) {
+            throw new IllegalArgumentException(target.getName() + " is not an enemy in this battle");
+        }
+        if (!target.isAlive()) {
+            throw new IllegalArgumentException(target.getName() + " is already defeated");
+        }
+        return target;
     }
 
     boolean usable(Combatant enemy, Skill skill) {

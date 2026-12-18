@@ -8,19 +8,18 @@ import java.util.List;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 
-public class SmokeBork implements Skill {
+public class FlashBang implements Skill {
 
-    static final double MULTIPLIER = 0.5;
-    static final double STUN_CHANCE = 0.30;
+    static final double MULTIPLIER = 0.3;
 
     @Override
     public String code() {
-        return "SMOKE_BORK";
+        return "FLASH_BANG";
     }
 
     @Override
     public String name() {
-        return "Smoke Bork";
+        return "Flash Bang";
     }
 
     @Override
@@ -30,7 +29,7 @@ public class SmokeBork implements Skill {
 
     @Override
     public Optional<StatusType> inflicts() {
-        return Optional.of(StatusType.STUN);
+        return Optional.of(StatusType.BLIND);
     }
 
     @Override
@@ -46,12 +45,12 @@ public class SmokeBork implements Skill {
                 .filter(Combatant::isAlive)
                 .map(target -> {
                     Hit hit = DamageFormula.sweep(this, user, target, MULTIPLIER, lucky, rng);
-                    if (!hit.outcome().dealsDamage() || !target.isAlive() || rng.nextDouble() >= STUN_CHANCE) {
+                    if (!hit.outcome().dealsDamage() || !target.isAlive()) {
                         return hit;
                     }
-                    StatusEffect stun = StatusEffect.stun(1);
-                    target.afflict(stun);
-                    return hit.inflicting(stun);
+                    StatusEffect blind = StatusEffect.blind();
+                    target.afflict(blind);
+                    return hit.inflicting(blind);
                 })
                 .toList();
         return new SkillResult(this, user, hits);

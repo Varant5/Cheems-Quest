@@ -22,29 +22,35 @@ import static com.cheemsquest.engine.skilltree.Talent.BORK_BOLT;
 import static com.cheemsquest.engine.skilltree.Talent.BRAIN_FREEZE;
 import static com.cheemsquest.engine.skilltree.Talent.BREAKTHROUGH;
 import static com.cheemsquest.engine.skilltree.Talent.BUFF_PAWS;
+import static com.cheemsquest.engine.skilltree.Talent.CLAW_SWIPE;
 import static com.cheemsquest.engine.skilltree.Talent.COMFY_ROBE;
 import static com.cheemsquest.engine.skilltree.Talent.CRITICAL_BORK;
 import static com.cheemsquest.engine.skilltree.Talent.DEMOLISHING_STRIKE;
-import static com.cheemsquest.engine.skilltree.Talent.DOUBLE_NIBBLE;
+import static com.cheemsquest.engine.skilltree.Talent.DOUBLE_TAP;
 import static com.cheemsquest.engine.skilltree.Talent.EXTRA_CHONK;
+import static com.cheemsquest.engine.skilltree.Talent.FAST_ATTACK;
+import static com.cheemsquest.engine.skilltree.Talent.FLASH_BANG;
+import static com.cheemsquest.engine.skilltree.Talent.FROM_THE_SHADOW;
 import static com.cheemsquest.engine.skilltree.Talent.GALAXY_BRAIN;
+import static com.cheemsquest.engine.skilltree.Talent.IN_THE_SHADOW;
 import static com.cheemsquest.engine.skilltree.Talent.LUCKY_TAIL;
 import static com.cheemsquest.engine.skilltree.Talent.MANA_NAP;
 import static com.cheemsquest.engine.skilltree.Talent.MUCH_ZAP_STORM;
-import static com.cheemsquest.engine.skilltree.Talent.POISON_PAW;
+import static com.cheemsquest.engine.skilltree.Talent.PARALYZING_DART;
 import static com.cheemsquest.engine.skilltree.Talent.QUICK_PAWS;
 import static com.cheemsquest.engine.skilltree.Talent.RAGE;
 import static com.cheemsquest.engine.skilltree.Talent.REFLECTING;
 import static com.cheemsquest.engine.skilltree.Talent.SHANK;
-import static com.cheemsquest.engine.skilltree.Talent.SMOKE_BORK;
-import static com.cheemsquest.engine.skilltree.Talent.SNEAKY_NIBBLE;
+import static com.cheemsquest.engine.skilltree.Talent.SHARP_CLAWS;
+import static com.cheemsquest.engine.skilltree.Talent.SNEAKY_STAB;
+import static com.cheemsquest.engine.skilltree.Talent.STEAL;
 import static com.cheemsquest.engine.skilltree.Talent.STONKS;
 import static com.cheemsquest.engine.skilltree.Talent.STUNNING_RESPECT;
 import static com.cheemsquest.engine.skilltree.Talent.SUCH_FIREBALL;
 import static com.cheemsquest.engine.skilltree.Talent.SUCH_WEALTH;
 import static com.cheemsquest.engine.skilltree.Talent.THICC_FUR;
+import static com.cheemsquest.engine.skilltree.Talent.TOXIC_FLASK;
 import static com.cheemsquest.engine.skilltree.Talent.WEATHERPROOF_FUR;
-import static com.cheemsquest.engine.skilltree.Talent.YOINK;
 
 public final class SkillTree {
 
@@ -69,13 +75,23 @@ public final class SkillTree {
             CRITICAL_BORK, BIG_BRAIN,
             MUCH_ZAP_STORM, BRAIN_FREEZE);
 
-    public static final SkillTree ROGUE = threeBranchLayout(SNEAKY_NIBBLE,
-            QUICK_PAWS, EXTRA_CHONK, SUCH_WEALTH,
-            DOUBLE_NIBBLE, POISON_PAW, LUCKY_TAIL,
-            CRITICAL_BORK, YOINK,
-            SMOKE_BORK, BACKSTAB)
-            .link(POISON_PAW, SHANK)
-            .place(SHANK, 2, 3)
+    public static final SkillTree ROGUE = rootedAt(CLAW_SWIPE)
+            .link(CLAW_SWIPE, QUICK_PAWS).link(CLAW_SWIPE, EXTRA_CHONK).link(CLAW_SWIPE, SUCH_WEALTH)
+            .link(QUICK_PAWS, DOUBLE_TAP).link(DOUBLE_TAP, FAST_ATTACK).link(FAST_ATTACK, CRITICAL_BORK)
+            .link(CRITICAL_BORK, SHARP_CLAWS)
+            .link(EXTRA_CHONK, IN_THE_SHADOW).link(IN_THE_SHADOW, SNEAKY_STAB).link(SNEAKY_STAB, BACKSTAB)
+            .link(SUCH_WEALTH, TOXIC_FLASK).link(TOXIC_FLASK, SHANK).link(SHANK, STEAL).link(STEAL, LUCKY_TAIL)
+            .link(FAST_ATTACK, SNEAKY_STAB).link(SNEAKY_STAB, SHANK)
+            .link(CRITICAL_BORK, PARALYZING_DART).link(BACKSTAB, PARALYZING_DART)
+            .link(BACKSTAB, FLASH_BANG).link(STEAL, FLASH_BANG)
+            .link(PARALYZING_DART, FROM_THE_SHADOW).link(FLASH_BANG, FROM_THE_SHADOW)
+            .place(CLAW_SWIPE, 2, 0)
+            .place(QUICK_PAWS, 0, 1).place(EXTRA_CHONK, 2, 1).place(SUCH_WEALTH, 4, 1)
+            .place(DOUBLE_TAP, 0, 2).place(IN_THE_SHADOW, 2, 2).place(TOXIC_FLASK, 4, 2)
+            .place(FAST_ATTACK, 0, 3).place(SNEAKY_STAB, 2, 3).place(SHANK, 4, 3)
+            .place(CRITICAL_BORK, 0, 4).place(BACKSTAB, 2, 4).place(STEAL, 4, 4)
+            .place(SHARP_CLAWS, 0, 5).place(PARALYZING_DART, 1, 5).place(FLASH_BANG, 3, 5).place(LUCKY_TAIL, 4, 5)
+            .place(FROM_THE_SHADOW, 2, 6)
             .build();
 
     private final Talent root;

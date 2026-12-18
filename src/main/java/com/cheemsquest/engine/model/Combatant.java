@@ -22,6 +22,7 @@ public class Combatant {
     private final Map<String, Integer> cooldowns = new HashMap<>();
     private int hp;
     private boolean lucky;
+    private boolean boss;
     private ResourcePool pool;
     private int resource;
     private Charge charge;
@@ -211,6 +212,23 @@ public class Combatant {
 
     public boolean has(StatusType type) {
         return statuses.containsKey(type);
+    }
+
+    public Optional<StatusEffect> status(StatusType type) {
+        return Optional.ofNullable(statuses.get(type));
+    }
+
+    public List<StatusType> debuffs() {
+        return statuses.keySet().stream().filter(StatusType::isDebuff).toList();
+    }
+
+    public Combatant asBoss() {
+        this.boss = true;
+        return this;
+    }
+
+    public boolean isBoss() {
+        return boss;
     }
 
     public int power(StatusType type) {

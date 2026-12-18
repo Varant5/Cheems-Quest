@@ -20,22 +20,28 @@ import static com.cheemsquest.engine.skilltree.Talent.BITE;
 import static com.cheemsquest.engine.skilltree.Talent.BONK;
 import static com.cheemsquest.engine.skilltree.Talent.BORK_BOLT;
 import static com.cheemsquest.engine.skilltree.Talent.BRAIN_FREEZE;
+import static com.cheemsquest.engine.skilltree.Talent.CLAW_SWIPE;
 import static com.cheemsquest.engine.skilltree.Talent.COMFY_ROBE;
 import static com.cheemsquest.engine.skilltree.Talent.CRITICAL_BORK;
-import static com.cheemsquest.engine.skilltree.Talent.DOUBLE_NIBBLE;
+import static com.cheemsquest.engine.skilltree.Talent.DOUBLE_TAP;
 import static com.cheemsquest.engine.skilltree.Talent.EXTRA_CHONK;
+import static com.cheemsquest.engine.skilltree.Talent.FAST_ATTACK;
+import static com.cheemsquest.engine.skilltree.Talent.FLASH_BANG;
+import static com.cheemsquest.engine.skilltree.Talent.FROM_THE_SHADOW;
 import static com.cheemsquest.engine.skilltree.Talent.GALAXY_BRAIN;
+import static com.cheemsquest.engine.skilltree.Talent.IN_THE_SHADOW;
 import static com.cheemsquest.engine.skilltree.Talent.LUCKY_TAIL;
 import static com.cheemsquest.engine.skilltree.Talent.MANA_NAP;
 import static com.cheemsquest.engine.skilltree.Talent.MUCH_ZAP_STORM;
-import static com.cheemsquest.engine.skilltree.Talent.POISON_PAW;
+import static com.cheemsquest.engine.skilltree.Talent.PARALYZING_DART;
 import static com.cheemsquest.engine.skilltree.Talent.QUICK_PAWS;
 import static com.cheemsquest.engine.skilltree.Talent.SHANK;
-import static com.cheemsquest.engine.skilltree.Talent.SMOKE_BORK;
-import static com.cheemsquest.engine.skilltree.Talent.SNEAKY_NIBBLE;
+import static com.cheemsquest.engine.skilltree.Talent.SHARP_CLAWS;
+import static com.cheemsquest.engine.skilltree.Talent.SNEAKY_STAB;
+import static com.cheemsquest.engine.skilltree.Talent.STEAL;
 import static com.cheemsquest.engine.skilltree.Talent.SUCH_FIREBALL;
 import static com.cheemsquest.engine.skilltree.Talent.SUCH_WEALTH;
-import static com.cheemsquest.engine.skilltree.Talent.YOINK;
+import static com.cheemsquest.engine.skilltree.Talent.TOXIC_FLASK;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -49,7 +55,7 @@ class ClassTreeTest {
         assertThat(tree.talents()).hasSize(switch (characterClass) {
             case WARRIOR -> 17;
             case MAGE -> 11;
-            case ROGUE -> 12;
+            case ROGUE -> 18;
         });
         List<TreeSpot> spots = tree.talents().stream().map(talent -> tree.spot(talent).orElseThrow()).toList();
         assertThat(spots).doesNotHaveDuplicates();
@@ -61,11 +67,11 @@ class ClassTreeTest {
     void eachClassHasItsOwnRootAndSkills() {
         assertThat(CharacterClass.WARRIOR.skillTree().root()).isEqualTo(BONK);
         assertThat(CharacterClass.MAGE.skillTree().root()).isEqualTo(BORK_BOLT);
-        assertThat(CharacterClass.ROGUE.skillTree().root()).isEqualTo(SNEAKY_NIBBLE);
+        assertThat(CharacterClass.ROGUE.skillTree().root()).isEqualTo(CLAW_SWIPE);
         assertThat(actives(SkillTree.MAGE)).containsExactly(BORK_BOLT, SUCH_FIREBALL, MUCH_ZAP_STORM, BRAIN_FREEZE,
                 MANA_NAP);
-        assertThat(actives(SkillTree.ROGUE)).containsExactly(SNEAKY_NIBBLE, DOUBLE_NIBBLE, POISON_PAW, BACKSTAB,
-                SMOKE_BORK, SHANK, YOINK);
+        assertThat(actives(SkillTree.ROGUE)).containsExactly(CLAW_SWIPE, DOUBLE_TAP, FAST_ATTACK, IN_THE_SHADOW,
+                BACKSTAB, TOXIC_FLASK, SHANK, STEAL, PARALYZING_DART, FLASH_BANG, SNEAKY_STAB, FROM_THE_SHADOW);
     }
 
     @Test
@@ -94,24 +100,29 @@ class ClassTreeTest {
     }
 
     @Test
-    void rogueComboSkillsSitAtTheBottom() {
+    void rogueBranchesIntoSpeedShadowAndTricks() {
         SkillTree rogue = SkillTree.ROGUE;
 
-        assertThat(rogue.state(BACKSTAB, Set.of(EXTRA_CHONK, POISON_PAW))).isEqualTo(TalentState.AVAILABLE);
-        assertThat(rogue.state(SMOKE_BORK, Set.of(QUICK_PAWS, DOUBLE_NIBBLE, CRITICAL_BORK)))
-                .isEqualTo(TalentState.AVAILABLE);
-        assertThat(rogue.spot(LUCKY_TAIL)).contains(new TreeSpot(4, 2));
+        assertThat(rogue.neighbours(CLAW_SWIPE)).containsExactlyInAnyOrder(QUICK_PAWS, EXTRA_CHONK, SUCH_WEALTH);
+        assertThat(rogue.state(DOUBLE_TAP, Set.of(QUICK_PAWS))).isEqualTo(TalentState.AVAILABLE);
+        assertThat(rogue.state(IN_THE_SHADOW, Set.of(EXTRA_CHONK))).isEqualTo(TalentState.AVAILABLE);
+        assertThat(rogue.state(TOXIC_FLASK, Set.of(SUCH_WEALTH))).isEqualTo(TalentState.AVAILABLE);
+        assertThat(rogue.neighbours(SNEAKY_STAB)).containsExactlyInAnyOrder(IN_THE_SHADOW, FAST_ATTACK, SHANK,
+                BACKSTAB);
+        assertThat(rogue.neighbours(SHARP_CLAWS)).containsExactly(CRITICAL_BORK);
+        assertThat(rogue.spot(LUCKY_TAIL)).contains(new TreeSpot(4, 5));
     }
 
     @Test
-    void rogueShanksUnderPoisonPawAndYoinksAfterLuckyTail() {
+    void fromTheShadowWaitsAtTheBottomBehindDartOrFlashBang() {
         SkillTree rogue = SkillTree.ROGUE;
 
-        assertThat(rogue.state(SHANK, Set.of(EXTRA_CHONK, POISON_PAW))).isEqualTo(TalentState.AVAILABLE);
-        assertThat(rogue.neighbours(SHANK)).containsExactly(POISON_PAW);
-        assertThat(rogue.spot(SHANK)).contains(new TreeSpot(2, 3));
-        assertThat(rogue.state(YOINK, Set.of(SUCH_WEALTH, LUCKY_TAIL))).isEqualTo(TalentState.AVAILABLE);
-        assertThat(rogue.spot(YOINK)).contains(new TreeSpot(4, 3));
+        assertThat(rogue.neighbours(FROM_THE_SHADOW)).containsExactlyInAnyOrder(PARALYZING_DART, FLASH_BANG);
+        assertThat(rogue.neighbours(PARALYZING_DART)).containsExactlyInAnyOrder(CRITICAL_BORK, BACKSTAB,
+                FROM_THE_SHADOW);
+        assertThat(rogue.neighbours(FLASH_BANG)).containsExactlyInAnyOrder(BACKSTAB, STEAL, FROM_THE_SHADOW);
+        assertThat(rogue.state(STEAL, Set.of(SUCH_WEALTH, TOXIC_FLASK, SHANK))).isEqualTo(TalentState.AVAILABLE);
+        assertThat(rogue.spot(FROM_THE_SHADOW)).contains(new TreeSpot(2, 6));
         assertThat(rogue.contains(BIG_BRAIN)).isFalse();
     }
 

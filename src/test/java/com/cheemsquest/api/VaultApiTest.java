@@ -180,7 +180,7 @@ class VaultApiTest {
         setEnemyHp(1);
         mvc.perform(post("/api/characters/{id}/encounter/action", id)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"skill\": \"SNEAKY_NIBBLE\", \"target\": 0}"))
+                        .content("{\"skill\": \"CLAW_SWIPE\", \"target\": 0}"))
                 .andExpect(jsonPath("$.status").value("VICTORY"));
         return room;
     }

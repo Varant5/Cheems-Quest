@@ -15,7 +15,9 @@ const TALENT_ICONS = {
     BONK: "🔨", BITE: "🦷", BONKING_SPIN: "🌀", STUNNING_RESPECT: "🫡", STONKS: "📈",
     BREAKTHROUGH: "⛏️", RAGE: "💢", DEMOLISHING_STRIKE: "💥", REFLECTING: "🪞", BIG_BONKER: "🏏", WEATHERPROOF_FUR: "☂️",
     BORK_BOLT: "⚡", SUCH_FIREBALL: "🔥", MUCH_ZAP_STORM: "🌩️", BRAIN_FREEZE: "🧊", MANA_NAP: "💤",
-    SNEAKY_NIBBLE: "🐾", DOUBLE_NIBBLE: "✌️", POISON_PAW: "🧪", BACKSTAB: "🗡️", SMOKE_BORK: "💨", SHANK: "🔪", YOINK: "👛",
+    CLAW_SWIPE: "🐾", DOUBLE_TAP: "✌️", FAST_ATTACK: "⚡", IN_THE_SHADOW: "🌑", BACKSTAB: "🗡️", TOXIC_FLASK: "🧪",
+    SHANK: "🔪", STEAL: "👛", PARALYZING_DART: "🎯", FLASH_BANG: "💥", SNEAKY_STAB: "🥷", FROM_THE_SHADOW: "🌘",
+    SHARP_CLAWS: "🦴",
     BUFF_PAWS: "💪", EXTRA_CHONK: "🍖", SUCH_WEALTH: "💰", THICC_FUR: "🛡️", CRITICAL_BORK: "🎯", BIG_BRAIN: "🧠",
     GALAXY_BRAIN: "🌌", COMFY_ROBE: "🥋", QUICK_PAWS: "👟", LUCKY_TAIL: "🍀"
 };
@@ -2075,7 +2077,8 @@ const MAGE_CASTS = {
     MUCH_ZAP_STORM: {emoji: "🌩️", glow: "#c9a6ff"},
     MANA_NAP: {emoji: "💤", glow: "#9fe6c4"}
 };
-const ROGUE_DASHES = new Set(["SNEAKY_NIBBLE", "DOUBLE_NIBBLE", "POISON_PAW", "BACKSTAB", "SHANK", "YOINK"]);
+const ROGUE_DASHES = new Set(["SNEAKY_NIBBLE", "DOUBLE_NIBBLE", "CLAW_SWIPE", "DOUBLE_TAP", "FAST_ATTACK", "BACKSTAB",
+    "SHANK", "STEAL", "PARALYZING_DART", "SNEAKY_STAB", "FROM_THE_SHADOW"]);
 
 function castCircle(position, glow) {
     const at = fxPoint(position);
@@ -2342,7 +2345,7 @@ function playSkillFx(event, targets) {
             if (ROGUE_DASHES.has(skill) && to) {
                 afterimages(actor, targets[0], 0.45);
                 dash(actor, targets[0], 0.45);
-                if (skill === "DOUBLE_NIBBLE") {
+                if (skill === "DOUBLE_NIBBLE" || skill === "DOUBLE_TAP") {
                     setTimeout(() => {
                         afterimages(actor, targets[0], 0.45);
                         dash(actor, targets[0], 0.45);
@@ -2350,13 +2353,22 @@ function playSkillFx(event, targets) {
                 }
                 return;
             }
-            if (skill === "SMOKE_BORK") {
+            if (skill === "FLASH_BANG" || skill === "TOXIC_FLASK") {
                 animateAvatar(actor, "lunge");
-                points.forEach((point) => popFx("skills/smoke_bork", "💨", point, [
+                points.forEach((point) => popFx(`skills/${skill.toLowerCase()}`, TALENT_ICONS[skill], point, [
                     {transform: "scale(0.4)", opacity: 0},
                     {transform: "scale(1.1)", opacity: 0.9, offset: 0.4},
                     {transform: "scale(1.4)", opacity: 0}
                 ], 600));
+                return;
+            }
+            if (skill === "IN_THE_SHADOW") {
+                animateAvatar(actor, "wobble");
+                popFx("skills/in_the_shadow", "🌑", from, [
+                    {transform: "scale(0.6)", opacity: 0},
+                    {transform: "scale(1.2)", opacity: 0.8, offset: 0.4},
+                    {transform: "scale(1.4)", opacity: 0}
+                ], 700);
                 return;
             }
             if (actor === PLAYER && skill) {

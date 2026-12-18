@@ -43,10 +43,11 @@ class OpenApiTest {
                 .andExpect(jsonPath("$.paths['/api/characters/{id}/encounter'].get").exists())
                 .andExpect(jsonPath("$.paths['/api/characters/{id}/encounter/action'].post").exists())
                 .andExpect(jsonPath("$.components.schemas.ActionRequest.properties.skill.enum",
-                        containsInAnyOrder("BONK", "BITE", "BONKING_SPIN", "STUNNING_RESPECT", "STONKS", "BORK_BOLT",
-                                "SUCH_FIREBALL", "MUCH_ZAP_STORM", "BRAIN_FREEZE", "MANA_NAP", "SNEAKY_NIBBLE",
-                                "DOUBLE_NIBBLE", "POISON_PAW", "BACKSTAB", "SMOKE_BORK", "SHANK", "YOINK",
-                                "BREAKTHROUGH", "RAGE", "DEMOLISHING_STRIKE", "REFLECTING")));
+                        containsInAnyOrder("BONK", "BITE", "BONKING_SPIN", "STUNNING_RESPECT", "STONKS", "BREAKTHROUGH",
+                                "RAGE", "DEMOLISHING_STRIKE", "REFLECTING", "BORK_BOLT", "SUCH_FIREBALL", "MUCH_ZAP_STORM",
+                                "BRAIN_FREEZE", "MANA_NAP", "CLAW_SWIPE", "DOUBLE_TAP", "FAST_ATTACK", "IN_THE_SHADOW",
+                                "BACKSTAB", "TOXIC_FLASK", "SHANK", "STEAL", "PARALYZING_DART", "FLASH_BANG",
+                                "SNEAKY_STAB", "FROM_THE_SHADOW")));
     }
 
     @Test

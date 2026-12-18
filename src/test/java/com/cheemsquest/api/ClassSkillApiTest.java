@@ -138,24 +138,24 @@ class ClassSkillApiTest {
     }
 
     @Test
-    void rogueStartsWithSneakyNibble() throws Exception {
+    void rogueStartsWithClawSwipe() throws Exception {
         String id = TestPlayers.createCharacter(mvc, "Sneaky", "ROGUE");
         enterBasement(id);
 
-        act(id, "SNEAKY_NIBBLE")
+        act(id, "CLAW_SWIPE")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.log[0]").value("Sneaky uses Sneaky Nibble!"));
+                .andExpect(jsonPath("$.log[0]").value("Sneaky uses Claw Swipe!"));
         act(id, "BONK")
                 .andExpect(status().isConflict());
     }
 
     @Test
-    void yoinkEmptiesAnEnemysPocketsOnlyOnce() throws Exception {
+    void stealEmptiesAnEnemysPocketsOnlyOnce() throws Exception {
         String id = TestPlayers.createCharacter(mvc, "Sneaky", "ROGUE");
-        TestPlayers.grantTalents(context, id, Talent.YOINK);
+        TestPlayers.grantTalents(context, id, Talent.STEAL);
         enterBasement(id);
 
-        act(id, "YOINK")
+        act(id, "STEAL")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.log", hasItem("Yoink! Sneaky goes through Wild Karen Doge's pockets.")))
                 .andExpect(jsonPath("$.log", hasItem(
@@ -163,7 +163,7 @@ class ClassSkillApiTest {
                 .andExpect(jsonPath("$.encounter.enemies[0].statuses[0].type").value("ROBBED"));
         mvc.perform(get("/api/characters/{id}", id)).andExpect(jsonPath("$.gold").value(greaterThan(0)));
 
-        act(id, "YOINK")
+        act(id, "STEAL")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.log", not(hasItem("Yoink! Sneaky goes through Wild Karen Doge's pockets."))));
     }

@@ -24,13 +24,20 @@ public enum Talent {
     BRAIN_FREEZE("Brain Freeze", "may freeze", "0.6x magic damage, 50% stun", Talent.MAGE_SKILL_RANKS),
     MANA_NAP("Mana Nap", "heals, refills mana",
             "Heals 25% of max HP and restores 40% mana, then too drowsy to nap next turn", 1),
-    SNEAKY_NIBBLE("Sneaky Nibble", "crits often", "1.0x damage, +15% crit"),
-    DOUBLE_NIBBLE("Double Nibble", "bites twice", "Two 0.65x bites"),
-    POISON_PAW("Poison Paw", "poisons", "0.5x damage, poison for 3 turns"),
-    BACKSTAB("Backstab", "hurts the weakened", "1.0x damage, 1.7x on a stunned, poisoned or bleeding enemy"),
-    SMOKE_BORK("Smoke Bork", "may stun everyone", "0.5x damage to every enemy, 30% stun each"),
+    CLAW_SWIPE("Claw Swipe", "may cause bleeding", "1.0x damage, 30% chance to start a 2-turn bleed"),
+    DOUBLE_TAP("Double Tap", "two quick stabs", "Two 0.75x stabs, each can crit"),
+    FAST_ATTACK("Fast Attack", "act twice next turn", "0.7x damage, then two actions next turn"),
+    IN_THE_SHADOW("In the Shadow", "hide, +30% dodge", "Hidden for 2 turns: +30% dodge, sets up sneaky attacks"),
+    BACKSTAB("Backstab", "hurts the weakened",
+            "1.0x damage, +0.35x per debuff on the target (up to 3), always crits from hiding"),
+    TOXIC_FLASK("Toxic Flask", "poisons everyone", "0.3x damage to every enemy, poison for 3 turns"),
     SHANK("Shank", "stacking bleed", "0.7x damage, bleeding for 3 turns that stacks up to 3 times"),
-    YOINK("Yoink", "steals once per enemy", "0.8x damage, steals gold and maybe an item, once per enemy"),
+    STEAL("Steal", "steals once per enemy", "0.8x damage, steals gold and maybe an item, once per enemy"),
+    PARALYZING_DART("Paralyzing Dart", "may paralyze", "0.4x damage, 65% stun"),
+    FLASH_BANG("Flash Bang", "blinds everyone", "0.3x damage to every enemy, their next attack misses"),
+    SNEAKY_STAB("Sneaky Stab", "crits often, deadly from hiding", "1.0x damage, +20% crit, 1.5x from hiding"),
+    FROM_THE_SHADOW("From the Shadow", "eats debuffs, executes",
+            "1.0x damage +0.4x per debuff it eats, finishes foes under 20% HP (not bosses), leaps on a kill"),
     BUFF_PAWS("Buff Paws", PassiveEffect.STRENGTH, 1),
     THICC_FUR("Thicc Fur", PassiveEffect.ALL_DEFENSE, 2),
     EXTRA_CHONK("Extra Chonk", PassiveEffect.VITALITY, 2),
@@ -42,7 +49,8 @@ public enum Talent {
     QUICK_PAWS("Quick Paws", PassiveEffect.AGILITY, 1),
     LUCKY_TAIL("Lucky Tail", PassiveEffect.LUCK, 3),
     BIG_BONKER("Big Bonker", PassiveEffect.PHYSICAL_DAMAGE_PERCENT, 10),
-    WEATHERPROOF_FUR("Weatherproof Fur", PassiveEffect.ALL_RESIST, 10);
+    WEATHERPROOF_FUR("Weatherproof Fur", PassiveEffect.ALL_RESIST, 10),
+    SHARP_CLAWS("Sharp Claws", PassiveEffect.PHYSICAL_DAMAGE_PERCENT, 10);
 
     public static final int DEFAULT_SKILL_RANKS = 3;
     public static final int MAGE_SKILL_RANKS = 2;
