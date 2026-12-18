@@ -291,8 +291,8 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 
 | Enemy | HP | Fights with | Found in | Drops |
 |---|---|---|---|---|
-| Neighbor's Lil Doge | 20 | bites and bonks | Wow Forest, Karen's Basement, Soggy Grove, Much Swamp | Very Stick, Spiky Collar |
-| Wild Karen Doge | 35 | bonks, the occasional bite | Karen's Basement, Wow Forest | Karen's Wig, Sneaky Dagger, Spiky Collar |
+| Neighbor's Lil Doge | 20 | bites and bonks | Wow Forest, Karen's Basement, Soggy Grove, Much Swamp | Very Stick, Comfy Hoodie, Spiky Collar |
+| Wild Karen Doge | 35 | bonks, the occasional bite | Karen's Basement, Wow Forest | Karen's Wig, Tinfoil Hat, Sneaky Dagger, Spiky Collar |
 | Soggy Shibe | 32 | magic Toxic Drool that poisons | Soggy Grove, Much Swamp, Bonk Pass | Soggy Raincoat, Star Wand, Doge Fur |
 | Buff Doge (boss) | 140 | Flex (the next hit deals 60% more) and Protein Shake (heals 20%, rests 4 turns), then Leg Day Stomp (1.4x, 40% stun) below half HP | Tower Basement | Buff Harness, Stonks Helmet, Legendary Bonk |
 | Mountain Goat Doge | 60 | stunning headbutts, thick hide | Bonk Pass, Echo Cave, Bonk Mines | Headlamp Hat, Comfy Wizard Robe, Spiky Collar |
@@ -318,7 +318,7 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Quest | Objective | Requires | Reward |
 |---|---|---|---|
 | Karen Problems | Defeat 3 Wild Karen Doges | - | 60 EXP, Stonks Helmet |
-| Never Skip Leg Day | Defeat Buff Doge, report to Owner Doge | Karen Problems, level 4, talk to Owner Doge | 150 EXP, 150 gold, Gym Card |
+| Never Skip Leg Day | Defeat Buff Doge, report to Owner Doge | Karen Problems, level 3, talk to Owner Doge | 150 EXP, 150 gold, Gym Card |
 | Much Mystery Smell | Visit Much Swamp | - | 25 EXP, Cheemsburger |
 | Manager Material | Find 2 Karen's Wigs | - | 80 EXP, Spiky Collar |
 | The Abominable Snow Doge | Defeat the boss on Bonk Peak | Never Skip Leg Day | 300 EXP, Snow Crown |

@@ -129,14 +129,14 @@ class EnemyDefeatedEventTest {
     }
 
     @Test
-    void legDayNeedsKarenProblemsAndLevelFour() {
+    void legDayNeedsKarenProblemsAndLevelThree() {
         questService.accept(characterId, "KAREN_PROBLEMS");
         for (int i = 0; i < 3; i++) {
             defeat("KAREN_DOGE", "Wild Karen Doge", 20);
         }
         assertThat(legDay().status()).isEqualTo(QuestStatus.LOCKED);
 
-        cheems().gainExperience(300);
+        cheems().gainExperience(30);
         assertThat(legDay().status()).isEqualTo(QuestStatus.AVAILABLE);
 
         GameLog log = defeat("BUFF_DOGE", "Buff Doge", 100);

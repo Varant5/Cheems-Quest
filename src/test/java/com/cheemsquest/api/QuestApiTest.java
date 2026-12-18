@@ -78,7 +78,7 @@ class QuestApiTest {
         mvc.perform(get("/api/characters/{id}/quests", id))
                 .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].giver").value("Owner Doge"))
                 .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].giverLocation").value("Tower Office"))
-                .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].requiredLevel").value(4))
+                .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].requiredLevel").value(3))
                 .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].rewardGold").value(150))
                 .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].rewardItem").value("Gym Card"));
 
