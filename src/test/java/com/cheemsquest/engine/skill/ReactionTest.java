@@ -40,13 +40,97 @@ class ReactionTest {
 
         assertThat(Reaction.between(Element.LIGHTNING, soaked)).contains(Reaction.SHOCK);
         assertThat(Reaction.between(Element.LIGHTNING, muddy)).contains(Reaction.ISOLATION);
-        assertThat(Reaction.between(Element.WATER, burning)).contains(Reaction.QUENCH);
+        assertThat(Reaction.between(Element.WATER, burning)).contains(Reaction.STEAM);
         assertThat(Reaction.between(Element.EARTH, soaked)).contains(Reaction.MUD);
         assertThat(Reaction.between(Element.EARTH, burning)).contains(Reaction.MAGMA);
         assertThat(Reaction.between(Element.FIRE, burning)).contains(Reaction.BLUE_FLAME);
-        assertThat(Reaction.between(Element.FIRE, soaked)).isEmpty();
+        assertThat(Reaction.between(Element.LIGHTNING, burning)).contains(Reaction.OVERLOAD);
         assertThat(Reaction.between(Element.WATER, soaked)).isEmpty();
         assertThat(Reaction.MAGMA.displayName()).isEqualTo("Magma");
+    }
+
+    @Test
+    void theOrderOfTheElementsDoesNotMatter() {
+        Combatant soaked = karen("Wet", StatusEffect.wet(2));
+        Combatant shocked = karen("Zapped", StatusEffect.shocked(2, 25));
+        Combatant slowed = karen("Slow", StatusEffect.slow(2, 40));
+
+        assertThat(Reaction.between(Element.WATER, shocked)).contains(Reaction.SHOCK);
+        assertThat(Reaction.between(Element.FIRE, soaked)).contains(Reaction.STEAM);
+        assertThat(Reaction.between(Element.WATER, slowed)).contains(Reaction.MUD);
+        assertThat(Reaction.between(Element.FIRE, slowed)).contains(Reaction.MAGMA);
+        assertThat(Reaction.between(Element.EARTH, shocked)).contains(Reaction.ISOLATION);
+        assertThat(Reaction.between(Element.FIRE, shocked)).contains(Reaction.OVERLOAD);
+        assertThat(Reaction.between(Element.EARTH, slowed)).isEmpty();
+        assertThat(Reaction.between(Element.LIGHTNING, shocked)).isEmpty();
+        for (Element first : Element.values()) {
+            for (Element second : Element.values()) {
+                assertThat(Reaction.pair(first, second)).isEqualTo(Reaction.pair(second, first));
+            }
+        }
+    }
+
+    @Test
+    void fireOnWaterTurnsToBlindingSteam() {
+        Combatant target = karen("Wet", StatusEffect.wet(2));
+
+        Hit hit = new FireBreath().use(wizard, List.of(target), FixedRandom.of(NEUTRAL_ROLL)).hits().getFirst();
+
+        assertThat(hit.reaction()).isEqualTo(Reaction.STEAM);
+        assertThat(hit.damage()).isEqualTo(23);
+        assertThat(target.has(StatusType.WET)).isFalse();
+        assertThat(target.has(StatusType.BLIND)).isTrue();
+    }
+
+    @Test
+    void reversedEarthAndLightningPairsStillReact() {
+        Combatant slowed = karen("Slow", StatusEffect.slow(2, 30));
+        Combatant hot = karen("Slow and hot", StatusEffect.slow(2, 30));
+        Combatant shocked = karen("Zapped", StatusEffect.shocked(2, 25));
+
+        Hit mud = new WaterSplash().use(wizard, List.of(slowed), FixedRandom.of(NEUTRAL_ROLL)).hits().getFirst();
+        Hit magma = new FireBreath().use(wizard, List.of(hot), FixedRandom.of(NEUTRAL_ROLL)).hits().getFirst();
+        Hit grounded = new EarthSpike().use(wizard, List.of(shocked), FixedRandom.of(NEUTRAL_ROLL)).hits().getFirst();
+
+        assertThat(mud.reaction()).isEqualTo(Reaction.MUD);
+        assertThat(slowed.status(StatusType.SLOW)).contains(StatusEffect.slow(2, 60));
+        assertThat(magma.reaction()).isEqualTo(Reaction.MAGMA);
+        assertThat(hot.power(StatusType.MELTED)).isEqualTo(30);
+        assertThat(grounded.reaction()).isEqualTo(Reaction.ISOLATION);
+        assertThat(grounded.damage()).isEqualTo(20);
+        assertThat(shocked.has(StatusType.SHOCKED)).isFalse();
+    }
+
+    @Test
+    void overloadExplodesOntoEveryOtherFoe() {
+        Combatant struck = karen("Karen 1", StatusEffect.burn(2, 3));
+        Combatant bystander = karen("Karen 2");
+        Battle battle = new Battle(wizard, List.of(struck, bystander), (foe, target, rng) -> new Bonk(),
+                ConstantRandom.NEUTRAL);
+
+        RoundResult round = battle.act(new ThunderStrike(), struck);
+
+        assertThat(struck.getHp()).isEqualTo(100 - 43);
+        assertThat(struck.has(StatusType.BURN)).isFalse();
+        assertThat(bystander.getHp()).isEqualTo(90);
+        assertThat(BattleNarrator.narrate(round)).contains(
+                "OVERLOAD! Fire and lightning explode around Karen 1.",
+                "Karen 2 is caught in the blast and loses 10 HP.");
+    }
+
+    @Test
+    void waterOnAShockedFoeShocksItAndEveryWetFriend() {
+        Combatant struck = karen("Karen 1", StatusEffect.shocked(2, 25));
+        Combatant soaked = karen("Karen 2", StatusEffect.wet(2));
+        Battle battle = new Battle(wizard, List.of(struck, soaked), (foe, target, rng) -> new Bonk(),
+                ConstantRandom.NEUTRAL);
+
+        battle.act(new WaterSplash(), struck);
+
+        assertThat(struck.getHp()).isEqualTo(100 - 28 - 20);
+        assertThat(soaked.getHp()).isEqualTo(80);
+        assertThat(struck.has(StatusType.SHOCKED)).isFalse();
+        assertThat(struck.has(StatusType.WET)).isFalse();
     }
 
     @Test
@@ -62,14 +146,15 @@ class ReactionTest {
     }
 
     @Test
-    void waterQuenchesTheFireForLessDamage() {
+    void waterOnFireSteamsForLessDamage() {
         Combatant target = karen("Hot", StatusEffect.burn(2, 3));
 
         Hit hit = new WaterSplash().use(wizard, List.of(target), FixedRandom.of(NEUTRAL_ROLL)).hits().getFirst();
 
-        assertThat(hit.reaction()).isEqualTo(Reaction.QUENCH);
+        assertThat(hit.reaction()).isEqualTo(Reaction.STEAM);
         assertThat(hit.damage()).isEqualTo(20);
         assertThat(target.has(StatusType.BURN)).isFalse();
+        assertThat(target.has(StatusType.BLIND)).isTrue();
         assertThat(target.has(StatusType.WET)).isTrue();
     }
 
@@ -127,7 +212,7 @@ class ReactionTest {
         assertThat(struck.getHp()).isEqualTo(100 - 33 - 20);
         assertThat(soaked.getHp()).isEqualTo(80);
         assertThat(dry.getHp()).isEqualTo(100);
-        assertThat(boss.getHp()).isEqualTo(95);
+        assertThat(boss.getHp()).isEqualTo(92);
         assertThat(soaked.has(StatusType.WET)).isFalse();
         assertThat(BattleNarrator.narrate(round)).contains(
                 "SHOCK! Lightning races through the water.",

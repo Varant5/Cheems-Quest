@@ -516,7 +516,8 @@ class BalanceSimulationTest {
 
     static SkillType stormTactics(Set<Talent> known, Combatant player, Combatant target, int livingFoes) {
         boolean wet = target.has(StatusType.WET);
-        boolean soakable = target.getStats().resistances().water() < 25;
+        boolean soakable = target.getStats().resistances().water() < 25
+                && !(target.isBoss() && target.has(StatusType.SHOCKED));
         boolean finishing = target.getHp() <= estimate(player, target, 1.0, DamageType.MAGIC);
         if (known.contains(Talent.CHAIN_LIGHTNING) && wet && livingFoes >= 2) {
             return SkillType.CHAIN_LIGHTNING;

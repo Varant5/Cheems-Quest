@@ -3,7 +3,7 @@ package com.cheemsquest.engine.combat;
 import com.cheemsquest.engine.model.BattleEvent;
 import com.cheemsquest.engine.model.Combatant;
 import com.cheemsquest.engine.model.Reflection;
-import com.cheemsquest.engine.model.Shock;
+import com.cheemsquest.engine.model.ReactionSplash;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.engine.model.Summon;
@@ -143,9 +143,13 @@ public class Battle {
     void perform(Combatant user, Skill skill, List<Combatant> targets) {
         SkillResult result = skill.use(user, targets, rng);
         record(result);
-        result.hits().stream()
-                .filter(hit -> hit.reaction() == Reaction.SHOCK)
-                .forEach(hit -> shock(user, hit.target()));
+        for (Hit hit : result.hits()) {
+            if (hit.reaction() == Reaction.SHOCK) {
+                shock(user, hit.target());
+            } else if (hit.reaction() == Reaction.OVERLOAD) {
+                overload(user, hit);
+            }
+        }
         for (Hit hit : result.hits()) {
             if (hit.target() != user && hit.outcome().dealsDamage()) {
                 hit.target().absorbIntoCharge(hit.damage());
@@ -161,12 +165,26 @@ public class Battle {
         }
     }
 
+    private List<Combatant> sideOf(Combatant struck) {
+        return struck == player ? List.of(player) : livingEnemies();
+    }
+
     private void shock(Combatant source, Combatant struck) {
-        List<Combatant> side = struck == player ? List.of(player) : livingEnemies();
-        for (Combatant soaked : side) {
-            if (soaked.isAlive() && soaked.has(StatusType.WET)) {
+        for (Combatant soaked : sideOf(struck)) {
+            if (soaked.isAlive() && (soaked == struck || soaked.has(StatusType.WET))) {
                 soaked.cure(StatusType.WET);
-                record(new Shock(source, soaked, soaked.takeDamage(Reaction.shockDamage(soaked))));
+                int damage = soaked.takeDamage(Reaction.shockDamage(soaked));
+                record(new ReactionSplash(source, soaked, damage, Reaction.SHOCK.name()));
+            }
+        }
+    }
+
+    private void overload(Combatant source, Hit hit) {
+        int splash = Reaction.overloadSplash(hit.damage());
+        for (Combatant bystander : sideOf(hit.target())) {
+            if (bystander != hit.target() && bystander.isAlive()) {
+                int damage = bystander.takeDamage(splash);
+                record(new ReactionSplash(source, bystander, damage, Reaction.OVERLOAD.name()));
             }
         }
     }
