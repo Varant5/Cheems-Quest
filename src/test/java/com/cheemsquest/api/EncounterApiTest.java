@@ -132,7 +132,7 @@ class EncounterApiTest {
                 .andExpect(jsonPath("$.log", hasItem(containsString("VICTORY!"))))
                 .andExpect(jsonPath("$.log[-3]").value("Cheems gains 20 EXP."))
                 .andExpect(jsonPath("$.log[-2]").value("Cheems finds 8 gold."))
-                .andExpect(jsonPath("$.log[-1]").value("Loot! Wild Karen Doge drops Karen's Wig (RARE)."))
+                .andExpect(jsonPath("$.log[-1]").value("Loot! Wild Karen Doge drops Sneaky Dagger (RARE)."))
                 .andExpect(jsonPath("$.hp").value(44));
 
         mvc.perform(get("/api/characters/{id}/encounter", id))

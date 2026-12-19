@@ -98,7 +98,7 @@ public class Enemy {
 
     @ElementCollection
     @CollectionTable(name = "enemy_loot", joinColumns = @JoinColumn(name = "enemy_code"))
-    @OrderBy("weight DESC")
+    @OrderBy("weight DESC, item ASC")
     private List<LootEntry> loot = new ArrayList<>();
 
     public GoldDrop goldDrop() {

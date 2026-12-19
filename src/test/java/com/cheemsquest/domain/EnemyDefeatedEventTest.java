@@ -78,13 +78,13 @@ class EnemyDefeatedEventTest {
         assertThat(cheems.getExperience()).isEqualTo(160);
         assertThat(cheems.attributePoints()).isEqualTo(4);
         assertThat(cheems.getInventory()).extracting(slot -> slot.getItem().getCode())
-                .containsExactly("VERY_STICK", "LEGENDARY_BONK");
+                .containsExactly("VERY_STICK", "STONKS_HELMET");
         assertThat(cheems.getGold()).isEqualTo(58);
         assertThat(log.lines()).containsExactly(
                 "Cheems gains 160 EXP.",
                 "LEVEL UP! Cheems is now level 3. Much stronger!",
                 "Cheems finds 58 gold.",
-                "Loot! Buff Doge drops Legendary Bonk (LEGENDARY).");
+                "Loot! Buff Doge drops Stonks Helmet (EPIC).");
     }
 
     @Test

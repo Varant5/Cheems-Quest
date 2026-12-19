@@ -294,7 +294,7 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Neighbor's Lil Doge | 20 | bites and bonks | Wow Forest, Karen's Basement, Soggy Grove, Much Swamp | Very Stick, Comfy Hoodie, Spiky Collar |
 | Wild Karen Doge | 35 | bonks, the occasional bite | Karen's Basement, Wow Forest | Karen's Wig, Tinfoil Hat, Sneaky Dagger, Spiky Collar |
 | Soggy Shibe | 32 | magic Toxic Drool that poisons | Soggy Grove, Much Swamp, Bonk Pass | Soggy Raincoat, Star Wand, Doge Fur |
-| Buff Doge (boss) | 140 | Flex (the next hit deals 60% more) and Protein Shake (heals 20%, rests 4 turns), then Leg Day Stomp (1.4x, 40% stun) below half HP | Tower Basement | Buff Harness, Stonks Helmet, Legendary Bonk |
+| Buff Doge (boss) | 140 | Flex (the next hit deals 60% more) and Protein Shake (heals 20%, rests 4 turns), then Leg Day Stomp (1.4x, 40% stun) below half HP | Tower Basement | Buff Harness, Stonks Helmet |
 | Mountain Goat Doge | 60 | stunning headbutts, thick hide | Bonk Pass, Echo Cave, Bonk Mines | Headlamp Hat, Comfy Wizard Robe, Spiky Collar |
 | Fitness Doge | 70 | Quick Steps: an extra move right away, then 3 turns of rest; dodges 15% | Fitness Floor | Cheemsburger, Doge Fur, Green Crystal |
 | Influencer Doge | 45 | Flashing Light blinds (the next attack misses, items still work; after that Cheems wears shades for 2 turns), Fame calls a fan once per fight | Fitness Floor, Weight Room | Lucky Dice, Blue Crystal, Spiky Collar |
@@ -438,15 +438,15 @@ turns, a fixed talent path, gear found along the way) wins:
 | Fight | Level | Bonk Knight | Such Wizard | Sneaky Doge |
 |---|---|---|---|---|
 | Karen + Lil Doge | 1 | 83% | 76% | 82% |
-| Buff Doge | 4 | 56% | 52% | 74% |
-| 2 Mountain Goat Doges | 4 | 67% | 55% | 49% |
-| Gold Digger Doge | 5 | 75% | 51% | 60% |
-| Abominable Snow Doge | 5 | 52% | 41% | 49% |
-| Head Librarian | 8 | 55% | 46% | 72% |
-| 3 Haunted Books, archive layer 1 | 8 | 64% | 96% | 48% |
-| Lich Doge | 9 | 64% | 67% | 80% |
-| 3 Pickpocket Shibes | 9 | 100% | 44% | 56% |
-| Much Rich Banker Doge | 9 | 57% | 51% | 74% |
+| Buff Doge | 4 | 63% | 61% | 68% |
+| 2 Mountain Goat Doges | 4 | 77% | 60% | 51% |
+| Gold Digger Doge | 5 | 84% | 59% | 64% |
+| Abominable Snow Doge | 5 | 62% | 70% | 53% |
+| Head Librarian | 8 | 67% | 49% | 52% |
+| 3 Haunted Books, archive layer 1 | 8 | 74% | 89% | 57% |
+| Lich Doge | 9 | 76% | 74% | 67% |
+| 3 Pickpocket Shibes | 9 | 100% | 42% | 79% |
+| Much Rich Banker Doge | 9 | 69% | 61% | 59% |
 
 The Sneaky Doge is simulated twice: the poison build above and a bleeding build that takes Shank before Critical
 Bork and skips Such Wealth. Both have to land in the same bands everywhere. Bleeding is a little stronger against
