@@ -291,29 +291,29 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 
 | Enemy | HP | Fights with | Found in | Drops |
 |---|---|---|---|---|
-| Neighbor's Lil Doge | 20 | bites and bonks | Wow Forest, Karen's Basement, Soggy Grove, Much Swamp | Very Stick, Comfy Hoodie, Spiky Collar |
-| Wild Karen Doge | 35 | bonks, the occasional bite | Karen's Basement, Wow Forest | Karen's Wig, Tinfoil Hat, Sneaky Dagger, Spiky Collar |
-| Soggy Shibe | 32 | magic Toxic Drool that poisons | Soggy Grove, Much Swamp, Bonk Pass | Soggy Raincoat, Star Wand, Doge Fur |
-| Buff Doge (boss) | 140 | Flex (the next hit deals 60% more) and Protein Shake (heals 20%, rests 4 turns), then Leg Day Stomp (1.4x, 40% stun) below half HP | Tower Basement | Buff Harness, Stonks Helmet |
-| Mountain Goat Doge | 60 | stunning headbutts, thick hide | Bonk Pass, Echo Cave, Bonk Mines | Headlamp Hat, Comfy Wizard Robe, Spiky Collar |
-| Fitness Doge | 70 | Quick Steps: an extra move right away, then 3 turns of rest; dodges 15% | Fitness Floor | Cheemsburger, Doge Fur, Green Crystal |
-| Influencer Doge | 45 | Flashing Light blinds (the next attack misses, items still work; after that Cheems wears shades for 2 turns), Fame calls a fan once per fight | Fitness Floor, Weight Room | Lucky Dice, Blue Crystal, Spiky Collar |
+| Neighbor's Lil Doge | 20 | bites and bonks | Wow Forest, Karen's Basement, Soggy Grove, Much Swamp | Very Stick, Comfy Hoodie, Spiky Collar, Gardening Gloves, Plastic Ring |
+| Wild Karen Doge | 35 | bonks, the occasional bite | Karen's Basement, Wow Forest | Karen's Wig, Tinfoil Hat, Sneaky Dagger, Spiky Collar, Fluffy Slippers |
+| Soggy Shibe | 32 | magic Toxic Drool that poisons | Soggy Grove, Much Swamp, Bonk Pass | Soggy Raincoat, Star Wand, Doge Fur, Rubber Boots |
+| Buff Doge (boss) | 155 | Flex (the next hit deals 60% more) and Protein Shake (heals 20%, rests 4 turns), then Leg Day Stomp (1.4x, 40% stun) below half HP | Tower Basement | Buff Harness, Stonks Helmet |
+| Mountain Goat Doge | 60 | stunning headbutts, thick hide | Bonk Pass, Echo Cave, Bonk Mines | Headlamp Hat, Comfy Wizard Robe, Spiky Collar, Climbing Boots |
+| Fitness Doge | 70 | Quick Steps: an extra move right away, then 3 turns of rest; dodges 15% | Fitness Floor | Cheemsburger, Doge Fur, Green Crystal, Boxing Gloves, Running Shoes |
+| Influencer Doge | 45 | Flashing Light blinds (the next attack misses, items still work; after that Cheems wears shades for 2 turns), Fame calls a fan once per fight | Fitness Floor, Weight Room | Lucky Dice, Blue Crystal, Spiky Collar, Ring Light |
 | New Year New Me Doge | 40 | Carnet Toss: bleeding that stacks up to 3 times | only answers an influencer's Fame, starstruck for a turn | Cheemsburger, Doge Fur |
-| Upperpart Doge | 160 | Hammerfist: big hit, 50% stun, but stuns itself and is left wide open (next hit crits) | Weight Room | Red Crystal, Spiky Collar, Buff Harness |
-| Cave Bat Shibe | 45 | magic drool, dodges 15% of hits | Echo Cave, Bonk Mines | Bat Fang Necklace, Shadow Cloak, Headlamp Hat |
-| Abominable Snow Doge (boss) | 150 | magic Frost Breath once below half HP | Bonk Peak | Yeti Fur Coat, Galaxy Staff, Frost Bone |
-| Gold Digger Doge (boss) | 170 | bonks and spins | bottom of Bonk Mines | Venom Fang, Golden Pendant, 70 to 110 gold |
+| Upperpart Doge | 160 | Hammerfist: big hit, 50% stun, but stuns itself and is left wide open (next hit crits) | Weight Room | Red Crystal, Spiky Collar, Buff Harness, Gym Membership Ring |
+| Cave Bat Shibe | 45 | magic drool, dodges 15% of hits | Echo Cave, Bonk Mines | Bat Fang Necklace, Shadow Cloak, Headlamp Hat, Bat Wing Gloves |
+| Abominable Snow Doge (boss) | 180 | magic Frost Breath once below half HP | Bonk Peak | Yeti Fur Coat, Galaxy Staff, Frost Bone, Snow Stalker Boots |
+| Gold Digger Doge (boss) | 195 | bonks and spins | bottom of Bonk Mines | Venom Fang, Golden Pendant, Prospector Gauntlets, Gold Nugget Ring, 70 to 110 gold |
 | Mushroom Shibe | 80 | poisonous spores, bonks | Mossy Glade | crystals, Doge Fur |
 | Pixie Doge | 55 | Bork Bolt, Brain Freeze, dodges 20% | Mossy Glade | crystals, Doge Fur |
 | Haunted Book Doge | 70 | Bork Bolt, bites | library, Forbidden Archive | Ancient Page, Bookmark Shiv, Reading Glasses |
-| Shushing Librarian | 95 | bonks, freezing "shhh" | library, Forbidden Archive | Ancient Page, Reading Glasses, Starry Robe |
+| Shushing Librarian | 95 | bonks, freezing "shhh" | library, Forbidden Archive | Ancient Page, Reading Glasses, Starry Robe, Slippers of Silence |
 | Apprentice Corgi Mage | 65 | Bork Bolt, Such Fireball | library, Forbidden Archive | Ancient Page, Wizard Hat, Owl Feather Quill |
 | Arcane Gargoyle | 140 | heavy bonks, stone skin but weak to magic | Much Reading Room, Forbidden Section | Encyclopedia Bonk, Mana Crystal Amulet |
-| Head Librarian (boss) | 295 | bonks, then bites, headbutts and spells once below half HP | Much Reading Room | class weapons, Starry Robe |
-| Lich Doge (boss) | 300 | bonks and drool, then bites and fireballs below 40% HP | bottom of Forbidden Archive | Lich Phylactery (50%) |
-| Pickpocket Shibe | 60 | sneaky and double nibbles, dodges 20% | Back Alley | Stolen Purse, Lucky Dice, Doge Fur, Bandit Mask |
-| Town Watch Doge | 120 | bonks, stunning respect, thick armor | Back Alley | Cheemsburger, Red Crystal, Spiky Collar |
-| Much Rich Banker Doge (boss) | 280 | bonks and paper cuts that bleed, then bites and stunning respect below half HP | bottom of Bork Bank Vault | Golden Vault Key (50%), 150 to 230 gold |
+| Head Librarian (boss) | 355 | bonks, then bites, headbutts and spells once below half HP | Much Reading Room | class weapons, Starry Robe |
+| Lich Doge (boss) | 350 | bonks and drool, then bites and fireballs below 40% HP | bottom of Forbidden Archive | Lich Phylactery (50%) |
+| Pickpocket Shibe | 60 | sneaky and double nibbles, dodges 20% | Back Alley | Stolen Purse, Lucky Dice, Doge Fur, Bandit Mask, Pickpocket Gloves |
+| Town Watch Doge | 120 | bonks, stunning respect, thick armor | Back Alley | Cheemsburger, Red Crystal, Spiky Collar, Guard Boots |
+| Much Rich Banker Doge (boss) | 335 | bonks and paper cuts that bleed, then bites and stunning respect below half HP | bottom of Bork Bank Vault | Golden Vault Key (50%), 150 to 230 gold |
 
 | Quest | Objective | Requires | Reward |
 |---|---|---|---|
@@ -342,7 +342,7 @@ Only the next layer and the boss are visible. Everything else stays dark until C
 |---|---|
 | ⚔️ Fight | A pack from the mine's spawn table. Enemies get +10% HP and EXP and +5% attack per layer |
 | 💀 Elite | Same, plus another +80% HP and EXP and +40% attack |
-| 💰 Treasure | Gold and an item, rolled from the room's own seed |
+| 💰 Treasure | Gold and an item, rolled from the room's own seed (in the mines, rarely a Goat Horn Amulet) |
 | 🔥 Rest | Heals 30% of max HP. The only place to leave the mines safely |
 | 👑 Boss | Gold Digger Doge. Beating him clears the mines: 150 EXP and a Golden Pickaxe |
 
@@ -438,15 +438,15 @@ turns, a fixed talent path, gear found along the way) wins:
 | Fight | Level | Bonk Knight | Such Wizard | Sneaky Doge |
 |---|---|---|---|---|
 | Karen + Lil Doge | 1 | 83% | 76% | 82% |
-| Buff Doge | 4 | 63% | 61% | 68% |
-| 2 Mountain Goat Doges | 4 | 77% | 60% | 51% |
-| Gold Digger Doge | 5 | 84% | 59% | 64% |
-| Abominable Snow Doge | 5 | 62% | 70% | 53% |
-| Head Librarian | 8 | 67% | 49% | 52% |
-| 3 Haunted Books, archive layer 1 | 8 | 74% | 89% | 57% |
-| Lich Doge | 9 | 76% | 74% | 67% |
-| 3 Pickpocket Shibes | 9 | 100% | 42% | 79% |
-| Much Rich Banker Doge | 9 | 69% | 61% | 59% |
+| Buff Doge | 4 | 63% | 59% | 67% |
+| 2 Mountain Goat Doges | 4 | 83% | 76% | 65% |
+| Gold Digger Doge | 5 | 83% | 58% | 56% |
+| Abominable Snow Doge | 5 | 59% | 53% | 49% |
+| Head Librarian | 8 | 74% | 46% | 59% |
+| 3 Haunted Books, archive layer 1 | 8 | 88% | 94% | 83% |
+| Lich Doge | 9 | 80% | 73% | 78% |
+| 3 Pickpocket Shibes | 9 | 100% | 63% | 95% |
+| Much Rich Banker Doge | 9 | 82% | 59% | 67% |
 
 The Sneaky Doge is simulated twice: the poison build above and a bleeding build that takes Shank before Critical
 Bork and skips Such Wealth. Both have to land in the same bands everywhere. Bleeding is a little stronger against

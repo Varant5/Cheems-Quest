@@ -89,7 +89,7 @@ class BossApiTest {
 
     @Test
     void snowDogeEnragesWhenPushedBelowHalfAndBreathesFrost() throws Exception {
-        setBossHp(76);
+        setBossHp(91);
 
         bonk().andExpect(jsonPath("$.log", hasItems(ENRAGED, "Abominable Snow Doge uses Frost Breath!")))
                 .andExpect(jsonPath("$.encounter.enemies[0].phase").value(2));

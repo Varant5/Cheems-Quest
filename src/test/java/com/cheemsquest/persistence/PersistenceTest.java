@@ -116,7 +116,7 @@ class PersistenceTest {
     void enemyHasStatsAndWeightedSkills() {
         Enemy buffDoge = enemies.findById("BUFF_DOGE").orElseThrow();
 
-        assertThat(buffDoge.stats()).isEqualTo(new CombatStats(140, 16, 8, 5, 8, 0, 5));
+        assertThat(buffDoge.stats()).isEqualTo(new CombatStats(155, 16, 8, 5, 8, 0, 5));
         assertThat(buffDoge.getSkills())
                 .extracting(EnemySkill::getPhase, EnemySkill::getSkill, EnemySkill::getWeight)
                 .containsExactlyInAnyOrder(
