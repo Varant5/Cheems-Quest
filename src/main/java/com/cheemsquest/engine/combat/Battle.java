@@ -2,6 +2,7 @@ package com.cheemsquest.engine.combat;
 
 import com.cheemsquest.engine.model.BattleEvent;
 import com.cheemsquest.engine.model.Combatant;
+import com.cheemsquest.engine.model.Perk;
 import com.cheemsquest.engine.model.Reflection;
 import com.cheemsquest.engine.model.ReactionSplash;
 import com.cheemsquest.engine.model.StatusEffect;
@@ -173,7 +174,7 @@ public class Battle {
         for (Combatant soaked : sideOf(struck)) {
             if (soaked.isAlive() && (soaked == struck || soaked.has(StatusType.WET))) {
                 soaked.cure(StatusType.WET);
-                int damage = soaked.takeDamage(Reaction.shockDamage(soaked));
+                int damage = soaked.takeDamage(Reaction.shockDamage(soaked, source.perk(Perk.REACTION_BOOST)));
                 record(new ReactionSplash(source, soaked, damage, Reaction.SHOCK.name()));
             }
         }

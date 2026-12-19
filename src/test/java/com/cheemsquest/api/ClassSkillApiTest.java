@@ -160,6 +160,20 @@ class ClassSkillApiTest {
     }
 
     @Test
+    void stilettoStartsEveryFightInTheShadows() throws Exception {
+        String id = TestPlayers.createCharacter(mvc, "Sneaky", "ROGUE");
+        TestPlayers.equipItem(context, id, "MUCH_SNEAK_STILETTO");
+        rng.set(0.5);
+
+        mvc.perform(post("/api/characters/{id}/move", id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"direction\": \"EAST\"}"))
+                .andExpect(jsonPath("$.encounter.status").value("PLAYER_TURN"))
+                .andExpect(jsonPath("$.encounter.playerStatuses[0].type").value("HIDDEN"))
+                .andExpect(jsonPath("$.encounter.playerStatuses[0].turns").value(1));
+    }
+
+    @Test
     void rogueStartsWithClawSwipe() throws Exception {
         String id = TestPlayers.createCharacter(mvc, "Sneaky", "ROGUE");
         enterBasement(id);

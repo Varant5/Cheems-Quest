@@ -4,6 +4,7 @@ import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.attribute.DamageType;
 import com.cheemsquest.engine.attribute.Element;
 import com.cheemsquest.engine.model.Combatant;
+import com.cheemsquest.engine.model.Perk;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
 
@@ -16,6 +17,8 @@ final class DamageFormula {
     static final double VARIANCE = 0.10;
     static final double CRIT_MULTIPLIER = 1.5;
     static final int MAX_DODGE = 95;
+    static final int FROST_AURA_TURNS = 2;
+    static final int FROST_AURA_SLOW = 30;
 
     record Attack(DamageType type, Optional<Element> element, int penetrationPercent, double rankMultiplier) {
 
@@ -128,6 +131,7 @@ final class DamageFormula {
             reaction = Reaction.between(element, target).orElse(null);
             if (reaction != null) {
                 damage = (int) Math.max(1, Math.round(damage * reaction.damageFactor()));
+                damage = boosted(damage, user.perk(Perk.REACTION_BOOST));
             }
         }
         damage = shielded(target, damage);
@@ -135,6 +139,10 @@ final class DamageFormula {
                 reaction);
         if (reaction != null && target.isAlive()) {
             reaction.unfold(user, target);
+        }
+        if (attack.type() == DamageType.PHYSICAL && hit.outcome().dealsDamage() && user.isAlive()
+                && rolls(target.perk(Perk.FROST_AURA), rng)) {
+            user.afflict(StatusEffect.slow(FROST_AURA_TURNS, FROST_AURA_SLOW));
         }
         return hit;
     }
@@ -158,6 +166,10 @@ final class DamageFormula {
     static int shielded(Combatant target, int damage) {
         int cut = target.power(StatusType.PROTECTED);
         return cut == 0 ? damage : (int) Math.max(1, Math.round(damage * (100 - cut) / 100.0));
+    }
+
+    static int boosted(int damage, int percent) {
+        return percent <= 0 ? damage : (int) Math.max(1, Math.round(damage * (100 + percent) / 100.0));
     }
 
     static boolean rolls(int percent, RandomGenerator rng) {

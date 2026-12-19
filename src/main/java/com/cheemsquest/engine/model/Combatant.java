@@ -30,6 +30,7 @@ public class Combatant {
     private Map<String, Integer> ranks = Map.of();
     private final Map<DamageType, Integer> damageBonus = new EnumMap<>(DamageType.class);
     private final Map<Element, Integer> elementBonus = new EnumMap<>(Element.class);
+    private final Map<Perk, Integer> perks = new EnumMap<>(Perk.class);
 
     public Combatant(String name, CombatStats stats) {
         this(name, stats, stats.maxHp());
@@ -111,6 +112,18 @@ public class Combatant {
 
     public int elementBonus(Element element) {
         return elementBonus.getOrDefault(element, 0);
+    }
+
+    public Combatant withPerk(Perk perk, int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("perk amount cannot be negative, got " + amount);
+        }
+        perks.put(perk, amount);
+        return this;
+    }
+
+    public int perk(Perk perk) {
+        return perks.getOrDefault(perk, 0);
     }
 
     public boolean canAfford(int cost) {

@@ -83,6 +83,10 @@ public enum Reaction {
         return Math.max(1, target.getStats().maxHp() * percent / 100);
     }
 
+    public static int shockDamage(Combatant target, int boostPercent) {
+        return DamageFormula.boosted(shockDamage(target), boostPercent);
+    }
+
     public static int overloadSplash(int damage) {
         return Math.max(1, damage * OVERLOAD_SPLASH_PERCENT / 100);
     }

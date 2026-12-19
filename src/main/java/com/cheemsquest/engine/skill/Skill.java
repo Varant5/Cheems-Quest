@@ -4,6 +4,7 @@ import com.cheemsquest.engine.attribute.DamageType;
 import com.cheemsquest.engine.attribute.Element;
 import com.cheemsquest.engine.item.GearRequirement;
 import com.cheemsquest.engine.model.Combatant;
+import com.cheemsquest.engine.model.Perk;
 import com.cheemsquest.engine.model.StatusType;
 
 import java.util.List;
@@ -77,7 +78,15 @@ public interface Skill {
     }
 
     default int costFor(Combatant user) {
-        return cost(user.rankOf(code()));
+        return cost(user.rankOf(code()), user.perk(Perk.SPELL_DISCOUNT));
+    }
+
+    default int cost(int rank, int spellDiscountPercent) {
+        int base = cost(rank);
+        if (element().isEmpty()) {
+            return base;
+        }
+        return base - base * Math.min(100, spellDiscountPercent) / 100;
     }
 
     default List<String> rankBonuses() {

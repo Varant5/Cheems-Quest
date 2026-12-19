@@ -1,6 +1,8 @@
 package com.cheemsquest.engine.skill;
 
 import com.cheemsquest.engine.model.Combatant;
+import com.cheemsquest.engine.model.Perk;
+import com.cheemsquest.engine.model.StatusEffect;
 
 import java.util.List;
 import java.util.random.RandomGenerator;
@@ -38,7 +40,13 @@ public class Bonk implements Skill {
     public SkillResult use(Combatant user, List<Combatant> targets, RandomGenerator rng) {
         targeting().validate(targets);
         int critBonus = Ranks.of(user.rankOf(code()), 0, 5, 10);
-        Hit hit = DamageFormula.strike(this, user, targets.getFirst(), MULTIPLIER, user.consumeLuck(), critBonus, rng);
+        Combatant target = targets.getFirst();
+        Hit hit = DamageFormula.strike(this, user, target, MULTIPLIER, user.consumeLuck(), critBonus, rng);
+        if (hit.outcome().dealsDamage() && target.isAlive() && DamageFormula.rolls(user.perk(Perk.HOME_RUN), rng)) {
+            StatusEffect stun = StatusEffect.stun(1);
+            target.afflict(stun);
+            hit = hit.inflicting(stun);
+        }
         return new SkillResult(this, user, List.of(hit));
     }
 }

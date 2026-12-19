@@ -44,7 +44,12 @@ const PASSIVE_TEXT = {
     WATER_RESIST: (amount) => `+${amount}% water resist`,
     EARTH_RESIST: (amount) => `+${amount}% earth resist`,
     LIGHTNING_RESIST: (amount) => `+${amount}% lightning resist`,
-    ALL_RESIST: (amount) => `+${amount}% resist to every element`
+    ALL_RESIST: (amount) => `+${amount}% resist to every element`,
+    BONK_STUN_PERCENT: (amount) => `Home Run: Bonk stuns ${amount}% of the time`,
+    SPELL_COST_DISCOUNT_PERCENT: (amount) => `elemental spells cost ${amount}% less`,
+    FROST_AURA_PERCENT: (amount) => `Frost Aura: ${amount}% chance to slow whoever claws you`,
+    REACTION_DAMAGE_PERCENT: (amount) => `+${amount}% reaction damage`,
+    START_HIDDEN_TURNS: () => "starts every fight hidden"
 };
 const ELEMENTS = [
     {key: "fire", name: "Fire", icon: "🔥"},

@@ -309,7 +309,7 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Shushing Librarian | 95 | bonks, freezing "shhh" | library, Forbidden Archive | Ancient Page, Reading Glasses, Starry Robe, Slippers of Silence |
 | Apprentice Corgi Mage | 65 | Bork Bolt, Such Fireball | library, Forbidden Archive | Ancient Page, Wizard Hat, Owl Feather Quill, Ember Ring |
 | Arcane Gargoyle | 140 | heavy bonks, stone skin but weak to magic | Much Reading Room, Forbidden Section | Encyclopedia Bonk, Mana Crystal Amulet, Pebble Gauntlets |
-| Head Librarian (boss) | 355 | bonks, then bites, headbutts and spells once below half HP | Much Reading Room | class weapons, Starry Robe |
+| Head Librarian (boss) | 355 | bonks, then bites, headbutts and spells once below half HP | Much Reading Room | class weapons, Starry Robe, Home Run Ball |
 | Lich Doge (boss) | 350 | bonks and drool, then bites and fireballs below 40% HP | bottom of Forbidden Archive | Lich Phylactery (50%) |
 | Pickpocket Shibe | 60 | sneaky and double nibbles, dodges 20% | Back Alley | Stolen Purse, Lucky Dice, Doge Fur, Bandit Mask, Pickpocket Gloves |
 | Town Watch Doge | 120 | bonks, stunning respect, thick armor | Back Alley | Cheemsburger, Red Crystal, Spiky Collar, Guard Boots |
@@ -389,10 +389,12 @@ in Cheems' paw is safe. Crafted items count for item quests just like found ones
 |---|---|---|
 | Spiky Stick (RARE weapon) | Very Stick + Spiky Collar | +4 ATK, +1 DEF |
 | Fluffy Stick (RARE weapon) | 3× Doge Fur + Very Stick | +10 HP, +3 ATK |
-| Such Wow Necklace (LEGENDARY neck) | Red + Blue + Green Crystal + Golden Pendant | +20 HP, +5 ATK, +3 DEF |
+| Such Wow Necklace (LEGENDARY neck) | Red + Blue + Green Crystal + Golden Pendant | +20 HP, +5 ATK, +3 DEF, +10% EXP and gold |
 | Mana Crystal Amulet (EPIC neck) | 3× Ancient Page + Blue + Red Crystal | +5 HP, +2 MATK, +3 MDEF |
-| Much Wow Grimoire (LEGENDARY wizard weapon) | Galaxy Staff + Lich Phylactery + 5× Ancient Page | +10 MATK, +2 MDEF, +3 INT |
-| Much Sneak Stiletto (LEGENDARY rogue weapon) | Venom Fang + Golden Vault Key + 5× Stolen Purse | +10 ATK, +1 DEF, +3 AGI, +1 LUCK |
+| Much Wow Grimoire (LEGENDARY wizard weapon) | Galaxy Staff + Lich Phylactery + 5× Ancient Page | +10 MATK, +2 MDEF, +3 INT, all four elements, spells cost 20% less |
+| Much Sneak Stiletto (LEGENDARY rogue weapon) | Venom Fang + Golden Vault Key + 5× Stolen Purse | +10 ATK, +1 DEF, +3 AGI, +1 LUCK, starts every fight hidden |
+| Legendary Bonk (LEGENDARY two-handed warrior weapon) | Golden Pickaxe + Home Run Ball + 3× Red Crystal | +8 ATK, Bonk stuns 20% of the time |
+| Ring of Four Elements (LEGENDARY wizard ring) | Ember Ring + Raincloud Boots + Pebble Gauntlets + Static Scarf | +2 MATK, +1 INT, +30% reaction damage |
 
 Materials cannot be worn or used, only crafted with or sold. Doge Fur drops from Lil Doges and Soggy Shibes.
 Crystals come from the Bonk Mines (treasure rooms and a 25% chance after every enemy beaten underground) and from
@@ -401,7 +403,10 @@ The Golden Pendant is in the Gold Digger Doge's hoard (50%) and the Lich Phylact
 Materials found in a dungeon go into the bag like any other loot. The Grimoire's path runs through the whole game:
 a Galaxy Staff from Bonk Peak, pages from the library and the Lich at the bottom of the archive. The Stiletto is the
 rogue's answer: the Venom Fang from the bottom of the Bonk Mines, purses lifted in the village alley and the Golden
-Vault Key from the Banker Doge (50%). Both legendary weapons change the hero's portrait.
+Vault Key from the Banker Doge (50%). The warrior forges the Legendary Bonk from the Golden Pickaxe and the Home Run
+Ball the Head Librarian keeps as a paperweight. Every legendary has an effect of its own, and the Snow Crown from
+Bonk Peak chills whoever claws its wearer: 20% chance to slow them for 2 turns. Legendary weapons change the hero's
+portrait.
 
 ## Classes
 

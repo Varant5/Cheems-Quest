@@ -10,6 +10,7 @@ import com.cheemsquest.engine.combat.RoundResult;
 import com.cheemsquest.engine.combat.Summoner;
 import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.model.Combatant;
+import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.engine.narration.BattleNarrator;
 import com.cheemsquest.engine.narration.Beat;
@@ -49,6 +50,8 @@ import java.util.stream.IntStream;
 @Service
 @RequiredArgsConstructor
 public class EncounterService {
+
+    static final int AMBUSH_DODGE = 30;
 
     private final EncounterRepository encounters;
     private final GameCharacterRepository characters;
@@ -103,7 +106,8 @@ public class EncounterService {
                 .filter(charge -> charge.skill().equals(skillType.name()))
                 .isPresent();
         int rank = Talent.forSkill(skillType).map(character::rankOf).orElse(1);
-        int cost = releasing ? 0 : skillType.skill().cost(rank);
+        int cost = releasing ? 0 : skillType.skill().cost(rank,
+                character.percentBonus(PassiveEffect.SPELL_COST_DISCOUNT_PERCENT));
         if (encounter.getPlayerResource() < cost) {
             String resource = character.getCharacterClass().resourcePool().type().displayName().toLowerCase();
             throw new GameRuleException(character.getName() + " needs " + cost + " " + resource + " for "
@@ -147,6 +151,9 @@ public class EncounterService {
                 .withDamageBonus(DamageType.MAGIC, character.percentBonus(PassiveEffect.MAGIC_DAMAGE_PERCENT));
         for (Element element : Element.values()) {
             player.withElementBonus(element, character.percentBonus(PassiveEffect.damageOf(element)));
+        }
+        for (PassiveEffect effect : PassiveEffect.values()) {
+            effect.perk().ifPresent(perk -> player.withPerk(perk, character.percentBonus(effect)));
         }
         if (encounter.isPlayerLucky()) {
             player.bless();
@@ -280,12 +287,21 @@ public class EncounterService {
         List<Enemy> group = EncounterGroup.roll(spawnTable.build(), Enemy::isSolo,
                 EncounterGroup.maxSizeFor(character.getLevel()), rng);
 
-        Encounter encounter = encounters.save(new Encounter(character, group));
+        Encounter encounter = encounters.save(ambush(character, new Encounter(character, group)));
         return Optional.of(EncounterView.from(encounter));
     }
 
     EncounterView startDungeonFight(GameCharacter character, List<Enemy> enemies, DungeonRun run, int powerPercent) {
-        return EncounterView.from(encounters.save(new Encounter(character, enemies, run, powerPercent)));
+        Encounter encounter = ambush(character, new Encounter(character, enemies, run, powerPercent));
+        return EncounterView.from(encounters.save(encounter));
+    }
+
+    private static Encounter ambush(GameCharacter character, Encounter encounter) {
+        int turns = character.percentBonus(PassiveEffect.START_HIDDEN_TURNS);
+        if (turns > 0) {
+            encounter.updateStatuses(Encounter.PLAYER, List.of(StatusEffect.hidden(turns, AMBUSH_DODGE)));
+        }
+        return encounter;
     }
 
     Location homeLocation() {

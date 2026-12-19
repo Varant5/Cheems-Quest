@@ -18,6 +18,8 @@ import com.cheemsquest.engine.item.EquipmentSlot;
 import com.cheemsquest.engine.item.Loadout;
 import com.cheemsquest.engine.item.OffHandKind;
 import com.cheemsquest.engine.model.Combatant;
+import com.cheemsquest.engine.model.Perk;
+import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.engine.skilltree.Passive;
@@ -338,15 +340,56 @@ class BalanceSimulationTest {
         Build rogue = builds().stream()
                 .filter(build -> build.characterClass() == CharacterClass.ROGUE)
                 .findFirst().orElseThrow();
-        Build shiv = withLibraryGear(rogue, "BOOKMARK_SHIV", "BANDIT_MASK", "SHADOW_CLOAK", "MANA_CRYSTAL_AMULET");
+        Build shiv = withLibraryGear(rogue, "BOOKMARK_SHIV", "BANDIT_MASK", "SHADOW_CLOAK", "MANA_CRYSTAL_AMULET",
+                "SLEEVE_SHIV", "PICKPOCKET_GLOVES", "SNOW_STALKER_BOOTS", "GYM_MEMBERSHIP_RING");
         Build stiletto = withLibraryGear(rogue, "MUCH_SNEAK_STILETTO", "BANDIT_MASK", "SHADOW_CLOAK",
-                "MANA_CRYSTAL_AMULET");
+                "MANA_CRYSTAL_AMULET", "SLEEVE_SHIV", "PICKPOCKET_GLOVES", "SNOW_STALKER_BOOTS", "GYM_MEMBERSHIP_RING");
 
         double before = simulate(banker, shiv).winRate();
         double after = simulate(banker, stiletto).winRate();
         System.out.printf("Banker Doge as ROGUE: shiv %.0f%%, stiletto %.0f%%%n", before * 100, after * 100);
 
         assertThat(after).isGreaterThan(before + 0.05).isLessThan(0.97);
+    }
+
+    @Test
+    void legendaryBonkMakesTheBankerEasierButNotFree() {
+        Scenario banker = scenarioAgainst("BANKER_DOGE");
+        Build warrior = builds().getFirst();
+        Build pickaxe = withLibraryGear(warrior, "GOLDEN_PICKAXE", "STONKS_HELMET", "BUFF_HARNESS",
+                "MANA_CRYSTAL_AMULET", "PROSPECTOR_GAUNTLETS", "GUARD_BOOTS", "GYM_MEMBERSHIP_RING");
+        Build bonk = withLibraryGear(warrior, "LEGENDARY_BONK", "STONKS_HELMET", "BUFF_HARNESS",
+                "MANA_CRYSTAL_AMULET", "PROSPECTOR_GAUNTLETS", "GUARD_BOOTS", "GYM_MEMBERSHIP_RING");
+
+        double before = simulate(banker, pickaxe).winRate();
+        double after = simulate(banker, bonk).winRate();
+        System.out.printf("Banker Doge as WARRIOR: pickaxe %.0f%%, legendary bonk %.0f%%%n", before * 100,
+                after * 100);
+
+        assertThat(after).isGreaterThan(before + 0.05).isLessThan(0.97);
+    }
+
+    @Test
+    void ringOfFourElementsMakesTheStormHitHarder() {
+        Scenario lich = scenarioAgainst("LICH_DOGE");
+        Build storm = stormMage();
+        List<String> nugget = storm.gear().get(Stage.LIBRARY);
+        List<String> ring = nugget.stream()
+                .map(code -> code.equals("GOLD_NUGGET_RING") ? "RING_OF_FOUR_ELEMENTS" : code)
+                .toList();
+
+        double before = simulate(lich, withLibraryGear(storm, nugget.toArray(String[]::new))).winRate();
+        double after = simulate(lich, withLibraryGear(storm, ring.toArray(String[]::new))).winRate();
+        System.out.printf("Lich Doge as the storm mage: nugget ring %.0f%%, four elements %.0f%%%n", before * 100,
+                after * 100);
+
+        assertThat(after).isGreaterThan(before + 0.03).isLessThan(0.97);
+    }
+
+    private static Scenario scenarioAgainst(String foe) {
+        return scenarios().stream()
+                .filter(scenario -> scenario.foes().equals(List.of(foe)))
+                .findFirst().orElseThrow();
     }
 
     private static Build withLibraryGear(Build build, String... items) {
@@ -356,7 +399,7 @@ class BalanceSimulationTest {
     }
 
     record Hero(CombatStats stats, Map<String, Integer> ranks, int physicalBonus, int magicBonus,
-                Map<Element, Integer> elementBonus, Loadout loadout) {
+                Map<Element, Integer> elementBonus, Map<Perk, Integer> perks, int hiddenTurns, Loadout loadout) {
     }
 
     Outcome simulate(Scenario scenario, Build build) {
@@ -377,6 +420,10 @@ class BalanceSimulationTest {
                     .withDamageBonus(DamageType.PHYSICAL, hero.physicalBonus())
                     .withDamageBonus(DamageType.MAGIC, hero.magicBonus());
             hero.elementBonus().forEach(player::withElementBonus);
+            hero.perks().forEach(player::withPerk);
+            if (hero.hiddenTurns() > 0) {
+                player.afflict(StatusEffect.hidden(hero.hiddenTurns(), 30));
+            }
             List<Combatant> combatants = new ArrayList<>();
             PerEnemyAi ai = new PerEnemyAi();
             for (int i = 0; i < foes.size(); i++) {
@@ -456,8 +503,16 @@ class BalanceSimulationTest {
                 .withResistances(resistances);
         return new Hero(stats, ranks(build, scenario.level()), percents.get(PassiveEffect.PHYSICAL_DAMAGE_PERCENT),
                 percents.get(PassiveEffect.MAGIC_DAMAGE_PERCENT),
-                elementBonuses(percents),
+                elementBonuses(percents), perks(percents), percents.get(PassiveEffect.START_HIDDEN_TURNS),
                 new Loadout(twoHanded, twoHanded ? Optional.empty() : offHand, elements));
+    }
+
+    private static Map<Perk, Integer> perks(Map<PassiveEffect, Integer> percents) {
+        Map<Perk, Integer> perks = new EnumMap<>(Perk.class);
+        for (PassiveEffect effect : PassiveEffect.values()) {
+            effect.perk().ifPresent(perk -> perks.merge(perk, percents.get(effect), Integer::sum));
+        }
+        return perks;
     }
 
     private static Map<Element, Integer> elementBonuses(Map<PassiveEffect, Integer> percents) {

@@ -47,7 +47,8 @@ public record SkillTreeView(
             Integer row,
             List<Talent> links) {
 
-        static TalentView of(SkillTree tree, Talent talent, Set<Talent> learned, Map<Talent, Integer> ranks) {
+        static TalentView of(SkillTree tree, Talent talent, Set<Talent> learned, Map<Talent, Integer> ranks,
+                             int spellDiscount) {
             Passive passive = talent.passive().orElse(null);
             TreeSpot spot = tree.spot(talent).orElse(null);
             Skill skill = talent.isActive() ? SkillType.valueOf(talent.name()).skill() : null;
@@ -55,7 +56,7 @@ public record SkillTreeView(
             return new TalentView(talent, talent.displayName(), talent.isActive(),
                     talent.hint().orElse(null),
                     talent.detail().orElse(null),
-                    skill == null ? null : skill.cost(rank),
+                    skill == null ? null : skill.cost(rank, spellDiscount),
                     skill == null ? null : skill.requires().orElse(null),
                     skill == null ? null : skill.element().orElse(null),
                     rank,
@@ -79,8 +80,9 @@ public record SkillTreeView(
         SkillTree tree = character.skillTree();
         Set<Talent> learned = character.learnedTalents();
         Map<Talent, Integer> ranks = character.talentRanks();
+        int spellDiscount = character.percentBonus(PassiveEffect.SPELL_COST_DISCOUNT_PERCENT);
         List<TalentView> talents = tree.talents().stream()
-                .map(talent -> TalentView.of(tree, talent, learned, ranks))
+                .map(talent -> TalentView.of(tree, talent, learned, ranks, spellDiscount))
                 .toList();
         boolean atHome = GameRules.HOME_LOCATION.equals(character.getLocation().getCode());
         return new SkillTreeView(character.getCharacterClass(),
