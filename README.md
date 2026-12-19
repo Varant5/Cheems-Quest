@@ -201,6 +201,12 @@ The layers are enforced by [ArchUnit tests](src/test/java/com/cheemsquest/Archit
   against the dungeon rules for 1000 seeds, and bumping `DungeonGenerator.VERSION` makes older runs refuse to load
   instead of silently turning into different tunnels. Seeds pass through a SplitMix64 mixer first, because
   `java.util.Random` gives nearly the same first roll for neighbouring seeds.
+- **Gear that changes the rules, as data.** Item bonuses live in `item_passive` rows of the same `PassiveEffect` enum
+  that talents use. Most of them are numbers that feed into stats, but some map to an engine `Perk`: a stun chance on
+  Bonk, cheaper spells, a frost aura that slows attackers, stronger elemental reactions or a fight that starts in the
+  shadows. A wizard's weapon and off-hand also decide which elements the `Loadout` can channel, and a spell whose element
+  is missing is refused by the server and grayed out in the skill bar, so new legendaries and element locks need a
+  migration, not new code paths.
 - **Reusable weighted tables.** One `WeightedTable` drives enemy AI, encounter spawns, loot drops, dungeon rooms and treasure.
 - **Data-driven world.** Locations, exits, enemies, items, loot and quests are seeded by Flyway migrations.
   The map has no stored coordinates: `WorldLayout` walks the exits from home and places every location on a grid,
@@ -457,6 +463,11 @@ turns, a fixed talent path, gear found along the way) wins:
 | Lich Doge | 9 | 80% | 71% | 78% |
 | 3 Pickpocket Shibes | 9 | 100% | 64% | 95% |
 | Much Rich Banker Doge | 9 | 82% | 58% | 67% |
+| Lich Doge with every legendary | 10 | 99% | 99% | 100% |
+| 3 Haunted Books +40% with every legendary | 10 | 72% | 100% | 98% |
+
+The last two rows are the endgame check: with a legendary weapon, the Snow Crown and the best gloves, boots and rings,
+today's bosses are a formality for every class, which leaves room for harder content above them.
 
 The Sneaky Doge is simulated twice: the poison build above and a bleeding build that takes Shank before Critical
 Bork and skips Such Wealth. Both have to land in the same bands everywhere. Bleeding is a little stronger against

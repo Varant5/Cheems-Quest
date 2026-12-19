@@ -61,7 +61,7 @@ class BalanceSimulationTest {
     private static final double PLAYSTYLE_SLACK = 0.15;
 
     enum Stage {
-        STARTER, BASEMENT, TOWER, MOUNTAIN, LIBRARY
+        STARTER, BASEMENT, TOWER, MOUNTAIN, LIBRARY, ENDGAME
     }
 
     @FunctionalInterface
@@ -158,7 +158,16 @@ class BalanceSimulationTest {
                 new Scenario("Alley: Pickpocket + Town Watch", 8, Stage.LIBRARY,
                         List.of("PICKPOCKET_SHIBE", "TOWN_WATCH_DOGE"), 0.6, 1.0),
                 new Scenario("Alley: 3 Pickpockets", 9, Stage.LIBRARY,
-                        List.of("PICKPOCKET_SHIBE", "PICKPOCKET_SHIBE", "PICKPOCKET_SHIBE"), 0.4, 1.0));
+                        List.of("PICKPOCKET_SHIBE", "PICKPOCKET_SHIBE", "PICKPOCKET_SHIBE"), 0.4, 1.0),
+                new Scenario("Endgame: Head Librarian", 10, Stage.ENDGAME, List.of("HEAD_LIBRARIAN"), 0.9, 1.0),
+                new Scenario("Endgame: Lich Doge", 10, Stage.ENDGAME, List.of("LICH_DOGE"), 0.9, 1.0),
+                new Scenario("Endgame: Banker Doge", 10, Stage.ENDGAME, List.of("BANKER_DOGE"), 0.9, 1.0),
+                new Scenario("Endgame: Archive elite Corgi Mage +90%", 10, Stage.ENDGAME,
+                        List.of("APPRENTICE_CORGI_MAGE"), 190, 0.8, 1.0),
+                new Scenario("Endgame: 3 Haunted Books +40%", 10, Stage.ENDGAME,
+                        List.of("HAUNTED_BOOK_DOGE", "HAUNTED_BOOK_DOGE", "HAUNTED_BOOK_DOGE"), 140, 0.6, 1.0),
+                new Scenario("Endgame: Town Watch + Pickpocket +60%", 10, Stage.ENDGAME,
+                        List.of("TOWN_WATCH_DOGE", "PICKPOCKET_SHIBE"), 160, 0.8, 1.0));
     }
 
     static List<Build> builds() {
@@ -176,7 +185,9 @@ class BalanceSimulationTest {
                                         "DOGHOUSE_DOOR", "BOXING_GLOVES", "CLIMBING_BOOTS", "GYM_MEMBERSHIP_RING"),
                                 List.of("ENCYCLOPEDIA_BONK", "STONKS_HELMET", "BUFF_HARNESS", "MANA_CRYSTAL_AMULET",
                                         "DOGHOUSE_DOOR", "PROSPECTOR_GAUNTLETS", "GUARD_BOOTS",
-                                        "GYM_MEMBERSHIP_RING")),
+                                        "GYM_MEMBERSHIP_RING"),
+                                List.of("LEGENDARY_BONK", "SNOW_CROWN", "BUFF_HARNESS", "SUCH_WOW_NECKLACE",
+                                        "PROSPECTOR_GAUNTLETS", "GUARD_BOOTS", "GYM_MEMBERSHIP_RING")),
                         BalanceSimulationTest::warriorTactics),
                 new Build(CharacterClass.MAGE,
                         List.of(Attribute.INTELLIGENCE, Attribute.VITALITY),
@@ -190,7 +201,9 @@ class BalanceSimulationTest {
                                 List.of("STAR_WAND", "STONKS_HELMET", "COMFY_WIZARD_ROBE", "SPIKY_COLLAR", "BEDTIME_STORYBOOK",
                                         "GARDENING_GLOVES", "CLIMBING_BOOTS", "RING_LIGHT"),
                                 List.of("OWL_FEATHER_QUILL", "WIZARD_HAT", "STARRY_ROBE", "MANA_CRYSTAL_AMULET",
-                                        "BATTERY_ORB", "GARDENING_GLOVES", "SLIPPERS_OF_SILENCE", "EMBER_RING")),
+                                        "BATTERY_ORB", "GARDENING_GLOVES", "SLIPPERS_OF_SILENCE", "EMBER_RING"),
+                                List.of("MUCH_WOW_GRIMOIRE", "SNOW_CROWN", "STARRY_ROBE", "MANA_CRYSTAL_AMULET",
+                                        "SQUEAKY_ORB", "GARDENING_GLOVES", "SLIPPERS_OF_SILENCE", "RING_OF_FOUR_ELEMENTS")),
                         BalanceSimulationTest::mageTactics),
                 new Build(CharacterClass.ROGUE,
                         List.of(Attribute.AGILITY, Attribute.VITALITY),
@@ -205,7 +218,9 @@ class BalanceSimulationTest {
                                         "SLEEVE_SHIV", "BAT_WING_GLOVES", "RUNNING_SHOES", "GYM_MEMBERSHIP_RING"),
                                 List.of("BOOKMARK_SHIV", "BANDIT_MASK", "SHADOW_CLOAK", "MANA_CRYSTAL_AMULET",
                                         "SLEEVE_SHIV", "PICKPOCKET_GLOVES", "SNOW_STALKER_BOOTS",
-                                        "GYM_MEMBERSHIP_RING")),
+                                        "GYM_MEMBERSHIP_RING"),
+                                List.of("MUCH_SNEAK_STILETTO", "SNOW_CROWN", "SHADOW_CLOAK", "SUCH_WOW_NECKLACE",
+                                        "SLEEVE_SHIV", "PICKPOCKET_GLOVES", "SNOW_STALKER_BOOTS", "GYM_MEMBERSHIP_RING")),
                         BalanceSimulationTest::rogueTactics));
     }
 
@@ -544,13 +559,15 @@ class BalanceSimulationTest {
     }
 
     private static Map<Stage, List<String>> gear(List<String> starter, List<String> basement, List<String> tower,
-                                                 List<String> mountain, List<String> library) {
+                                                 List<String> mountain, List<String> library,
+                                                 List<String> endgame) {
         Map<Stage, List<String>> gear = new EnumMap<>(Stage.class);
         gear.put(Stage.STARTER, starter);
         gear.put(Stage.BASEMENT, basement);
         gear.put(Stage.TOWER, tower);
         gear.put(Stage.MOUNTAIN, mountain);
         gear.put(Stage.LIBRARY, library);
+        gear.put(Stage.ENDGAME, endgame);
         return gear;
     }
 
