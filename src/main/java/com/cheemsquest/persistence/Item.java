@@ -2,6 +2,7 @@ package com.cheemsquest.persistence;
 
 import com.cheemsquest.engine.attribute.Attributes;
 import com.cheemsquest.engine.attribute.CombatBonus;
+import com.cheemsquest.engine.attribute.Element;
 import com.cheemsquest.engine.attribute.StatBonus;
 import com.cheemsquest.engine.hero.CharacterClass;
 import com.cheemsquest.engine.item.EquipmentSlot;
@@ -27,11 +28,15 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Immutable;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "item")
@@ -198,6 +203,12 @@ public class Item {
 
     public Optional<OffHandKind> offHandKind() {
         return Optional.ofNullable(offHandKind);
+    }
+
+    public Set<Element> elements() {
+        return Arrays.stream(Element.values())
+                .filter(element -> passives.containsKey(PassiveEffect.damageOf(element)))
+                .collect(Collectors.toCollection(() -> EnumSet.noneOf(Element.class)));
     }
 
     public boolean usableBy(CharacterClass characterClass) {

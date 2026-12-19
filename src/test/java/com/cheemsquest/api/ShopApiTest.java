@@ -78,7 +78,7 @@ class ShopApiTest {
     }
 
     @Test
-    void doghouseHasAShopWithThreeOffersSortedByPrice() throws Exception {
+    void doghouseSellsFoodDiceCoinsAndMageOffHandsSortedByPrice() throws Exception {
         mvc.perform(get("/api/characters/{id}", id))
                 .andExpect(jsonPath("$.location.shop").value(true));
 
@@ -89,14 +89,16 @@ class ShopApiTest {
                 .andExpect(jsonPath("$.keeper.name").value("Shopkeeper Doge"))
                 .andExpect(jsonPath("$.gold").value(0))
                 .andExpect(jsonPath("$.offers[*].code").value(contains(
-                        "CHEEMSBURGER", "LUCKY_DICE", "DOGE_COIN")))
+                        "CHEEMSBURGER", "BATTERY_ORB", "MATCHBOX_TOME", "PET_ROCK", "WATER_BALLOON_ORB", "LUCKY_DICE",
+                        "DOGE_COIN")))
                 .andExpect(jsonPath("$.offers[0].price").value(15))
                 .andExpect(jsonPath("$.offers[0].effect").value("HEAL"))
                 .andExpect(jsonPath("$.offers[0].effectPower").value(30))
-                .andExpect(jsonPath("$.offers[2].price").value(500))
-                .andExpect(jsonPath("$.offers[2].effect").value("PERMANENT_MAIN_ATTRIBUTE"))
-                .andExpect(jsonPath("$.offers[2].effectPower").value(1))
-                .andExpect(jsonPath("$.offers[2].description", containsString("+1 to your main attribute")));
+                .andExpect(jsonPath("$.offers[1].price").value(25))
+                .andExpect(jsonPath("$.offers[6].price").value(500))
+                .andExpect(jsonPath("$.offers[6].effect").value("PERMANENT_MAIN_ATTRIBUTE"))
+                .andExpect(jsonPath("$.offers[6].effectPower").value(1))
+                .andExpect(jsonPath("$.offers[6].description", containsString("+1 to your main attribute")));
     }
 
     @Test

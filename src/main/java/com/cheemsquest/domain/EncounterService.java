@@ -2,6 +2,7 @@ package com.cheemsquest.domain;
 
 import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.attribute.DamageType;
+import com.cheemsquest.engine.attribute.Element;
 import com.cheemsquest.engine.combat.Battle;
 import com.cheemsquest.engine.combat.BattleStatus;
 import com.cheemsquest.engine.combat.PerEnemyAi;
@@ -82,6 +83,14 @@ public class EncounterService {
                     throw new GameRuleException(skillType.skill().name() + " needs " + requirement.description()
                             + ". Check your gear.");
                 });
+        skillType.skill().element()
+                .filter(element -> !character.loadout().channels(element))
+                .ifPresent(element -> {
+                    String name = element.displayName().toLowerCase();
+                    String article = "aeiou".indexOf(name.charAt(0)) >= 0 ? "an " : "a ";
+                    throw new GameRuleException(skillType.skill().name() + " needs " + article + name
+                            + " weapon or off-hand. Check your gear.");
+                });
         skillType.skill().blockedBy().ifPresent(blocker -> encounter.statusesOf(Encounter.PLAYER).stream()
                 .filter(effect -> effect.type() == blocker)
                 .findFirst()
@@ -136,6 +145,9 @@ public class EncounterService {
                 .withRanks(character.skillRanks())
                 .withDamageBonus(DamageType.PHYSICAL, character.percentBonus(PassiveEffect.PHYSICAL_DAMAGE_PERCENT))
                 .withDamageBonus(DamageType.MAGIC, character.percentBonus(PassiveEffect.MAGIC_DAMAGE_PERCENT));
+        for (Element element : Element.values()) {
+            player.withElementBonus(element, character.percentBonus(PassiveEffect.damageOf(element)));
+        }
         if (encounter.isPlayerLucky()) {
             player.bless();
         }

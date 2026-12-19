@@ -52,6 +52,30 @@ class ElementalDamageTest {
     }
 
     @Test
+    void gearBonusBoostsOnlyItsOwnElement() {
+        Combatant wizard = caster().withElementBonus(Element.FIRE, 25);
+        Combatant doge = target(0, Resistances.NONE);
+        DamageFormula.Attack water = new DamageFormula.Attack(DamageType.MAGIC, Optional.of(Element.WATER), 0, 1.0);
+
+        int fireHit = DamageFormula.strike(wizard, doge, 1.0, fire(0), false, 0, 1.0, FixedRandom.of(NEUTRAL_ROLL))
+                .damage();
+        int waterHit = DamageFormula.strike(wizard, doge, 1.0, water, false, 0, 1.0, FixedRandom.of(NEUTRAL_ROLL))
+                .damage();
+        int plainHit = DamageFormula.strike(wizard, doge, 1.0, DamageFormula.Attack.plain(DamageType.MAGIC), false, 0,
+                1.0, FixedRandom.of(NEUTRAL_ROLL)).damage();
+
+        assertThat(fireHit).isEqualTo(50);
+        assertThat(waterHit).isEqualTo(40);
+        assertThat(plainHit).isEqualTo(40);
+    }
+
+    @Test
+    void elementBonusCannotBeNegative() {
+        assertThatThrownBy(() -> caster().withElementBonus(Element.WATER, -5))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void attacksWithoutAnElementIgnoreResistances() {
         Combatant doge = target(0, new Resistances(90, 90, 90, 90));
 

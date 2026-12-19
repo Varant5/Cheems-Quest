@@ -23,6 +23,7 @@ import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -93,6 +94,27 @@ class ClassSkillApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.log[0]").value("Wizard uses Staff Hit!"))
                 .andExpect(jsonPath("$.log[1]").value("Wild Karen Doge loses 11 HP."));
+    }
+
+    @Test
+    void spellsNeedTheirElementOnTheWeaponOrOffHand() throws Exception {
+        String id = TestPlayers.createCharacter(mvc, "Wizard", "MAGE");
+        TestPlayers.grantTalents(context, id, Talent.FIRE_BREATH, Talent.WATER_SPLASH, Talent.EARTH_SPIKE);
+        enterBasement(id);
+
+        act(id, "WATER_SPLASH")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Water Splash needs a water weapon or off-hand. Check your gear."));
+        act(id, "EARTH_SPIKE")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("Earth Spike needs an earth weapon or off-hand. Check your gear."));
+        act(id, "FIRE_BREATH").andExpect(status().isOk());
+
+        TestPlayers.equipItem(context, id, "WATER_BALLOON_ORB");
+        act(id, "WATER_SPLASH").andExpect(status().isOk());
+        mvc.perform(get("/api/characters/{id}/skill-tree", id))
+                .andExpect(jsonPath("$.talents[?(@.code == 'WATER_SPLASH')].element", contains("WATER")))
+                .andExpect(jsonPath("$.talents[?(@.code == 'STAFF_HIT')].element", contains(nullValue())));
     }
 
     @Test

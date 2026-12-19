@@ -16,6 +16,7 @@ public record StatsView(
         int critPercent,
         int physicalDamagePercent,
         int magicDamagePercent,
+        ElementDamageView elementDamagePercent,
         Resistances resistances,
         Attributes attributes,
         Attribute mainAttribute,
@@ -26,7 +27,8 @@ public record StatsView(
         return new StatsView(stats.physicalAttack(), stats.magicAttack(), stats.physicalDefense(),
                 stats.magicDefense(), stats.dodgePercent(), stats.critPercent(),
                 character.percentBonus(PassiveEffect.PHYSICAL_DAMAGE_PERCENT),
-                character.percentBonus(PassiveEffect.MAGIC_DAMAGE_PERCENT), stats.resistances(),
+                character.percentBonus(PassiveEffect.MAGIC_DAMAGE_PERCENT), ElementDamageView.of(character),
+                stats.resistances(),
                 character.attributes(), character.mainAttribute(), character.attributePoints());
     }
 }

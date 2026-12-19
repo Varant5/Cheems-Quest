@@ -34,7 +34,8 @@ public record Passive(PassiveEffect effect, int amount) {
             case MAGIC_DEFENSE -> StatBonus.of(new CombatBonus(0, 0, 0, 0, amount, 0, 0));
             case ALL_DEFENSE -> StatBonus.of(new CombatBonus(0, 0, 0, amount, amount, 0, 0));
             case CRIT_PERCENT -> StatBonus.of(new CombatBonus(0, 0, 0, 0, 0, 0, amount));
-            case GOLD_PERCENT, EXPERIENCE_PERCENT, PHYSICAL_DAMAGE_PERCENT, MAGIC_DAMAGE_PERCENT, FIRE_RESIST,
+            case GOLD_PERCENT, EXPERIENCE_PERCENT, PHYSICAL_DAMAGE_PERCENT, MAGIC_DAMAGE_PERCENT, FIRE_DAMAGE_PERCENT,
+                 WATER_DAMAGE_PERCENT, EARTH_DAMAGE_PERCENT, LIGHTNING_DAMAGE_PERCENT, FIRE_RESIST,
                  WATER_RESIST, EARTH_RESIST, LIGHTNING_RESIST, ALL_RESIST -> StatBonus.NONE;
         };
     }

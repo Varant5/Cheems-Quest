@@ -109,6 +109,9 @@ final class DamageFormula {
         }
         multiplier = multiplier * (100 + user.power(StatusType.RAGE)) / 100;
         multiplier = multiplier * (100 + user.damageBonus(attack.type())) / 100;
+        if (attack.element().isPresent()) {
+            multiplier = multiplier * (100 + user.elementBonus(attack.element().get())) / 100;
+        }
         multiplier = multiplier * attack.rankMultiplier();
         if (!lucky && !exposed && rolls(dodgeChance(target), rng)) {
             return Hit.miss(target);

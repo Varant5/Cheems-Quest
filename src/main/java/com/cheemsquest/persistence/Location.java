@@ -98,7 +98,7 @@ public class Location {
             name = "shop_item",
             joinColumns = @JoinColumn(name = "location_code"),
             inverseJoinColumns = @JoinColumn(name = "item_code"))
-    @OrderBy("buyPrice")
+    @OrderBy("buyPrice, code")
     private List<Item> shopItems = new ArrayList<>();
 
     @OneToMany(mappedBy = "location")

@@ -32,7 +32,7 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 - **Balance tested by simulation**: thousands of simulated fights per class and level check that every area is winnable but not free.
 - **Items and equipment** in four slots, with rarities from COMMON to LEGENDARY.
 - **Weighted loot tables** with a drop chance per enemy, plus gold drops.
-- **Gold economy**: sell loot, buy Cheemsburgers, Lucky Dice and Doge Coins in the doghouse shop.
+- **Gold economy**: sell loot, buy Cheemsburgers, Lucky Dice, Doge Coins and elemental off-hands for wizards in the doghouse shop.
 - **Crafting** at the doghouse workbench: turn sticks, fur, crystals, ancient pages and boss trophies into better gear, up to a legendary necklace, a legendary grimoire and a legendary stiletto.
 - **Quests** to defeat enemies, visit places, find items or clear a dungeon, with EXP or item rewards and follow-up quests that unlock in a chain.
 - **Accounts** with JWT authentication. Players can only touch their own characters.
@@ -300,15 +300,15 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Influencer Doge | 45 | Flashing Light blinds (the next attack misses, items still work; after that Cheems wears shades for 2 turns), Fame calls a fan once per fight | Fitness Floor, Weight Room | Lucky Dice, Blue Crystal, Spiky Collar, Ring Light |
 | New Year New Me Doge | 40 | Carnet Toss: bleeding that stacks up to 3 times | only answers an influencer's Fame, starstruck for a turn | Cheemsburger, Doge Fur |
 | Upperpart Doge | 160 | Hammerfist: big hit, 50% stun, but stuns itself and is left wide open (next hit crits) | Weight Room | Red Crystal, Spiky Collar, Buff Harness, Gym Membership Ring |
-| Cave Bat Shibe | 45 | magic drool, dodges 15% of hits | Echo Cave, Bonk Mines | Bat Fang Necklace, Shadow Cloak, Headlamp Hat, Bat Wing Gloves |
+| Cave Bat Shibe | 45 | magic drool, dodges 15% of hits | Echo Cave, Bonk Mines | Bat Fang Necklace, Shadow Cloak, Headlamp Hat, Bat Wing Gloves, Static Scarf |
 | Abominable Snow Doge (boss) | 180 | magic Frost Breath once below half HP | Bonk Peak | Yeti Fur Coat, Galaxy Staff, Frost Bone, Snow Stalker Boots |
 | Gold Digger Doge (boss) | 195 | bonks and spins | bottom of Bonk Mines | Venom Fang, Golden Pendant, Prospector Gauntlets, Gold Nugget Ring, 70 to 110 gold |
 | Mushroom Shibe | 80 | poisonous spores, bonks | Mossy Glade | crystals, Doge Fur |
-| Pixie Doge | 55 | Bork Bolt, Brain Freeze, dodges 20% | Mossy Glade | crystals, Doge Fur |
+| Pixie Doge | 55 | Bork Bolt, Brain Freeze, dodges 20% | Mossy Glade | crystals, Doge Fur, Raincloud Boots |
 | Haunted Book Doge | 70 | Bork Bolt, bites | library, Forbidden Archive | Ancient Page, Bookmark Shiv, Reading Glasses |
 | Shushing Librarian | 95 | bonks, freezing "shhh" | library, Forbidden Archive | Ancient Page, Reading Glasses, Starry Robe, Slippers of Silence |
-| Apprentice Corgi Mage | 65 | Bork Bolt, Such Fireball | library, Forbidden Archive | Ancient Page, Wizard Hat, Owl Feather Quill |
-| Arcane Gargoyle | 140 | heavy bonks, stone skin but weak to magic | Much Reading Room, Forbidden Section | Encyclopedia Bonk, Mana Crystal Amulet |
+| Apprentice Corgi Mage | 65 | Bork Bolt, Such Fireball | library, Forbidden Archive | Ancient Page, Wizard Hat, Owl Feather Quill, Ember Ring |
+| Arcane Gargoyle | 140 | heavy bonks, stone skin but weak to magic | Much Reading Room, Forbidden Section | Encyclopedia Bonk, Mana Crystal Amulet, Pebble Gauntlets |
 | Head Librarian (boss) | 355 | bonks, then bites, headbutts and spells once below half HP | Much Reading Room | class weapons, Starry Robe |
 | Lich Doge (boss) | 350 | bonks and drool, then bites and fireballs below 40% HP | bottom of Forbidden Archive | Lich Phylactery (50%) |
 | Pickpocket Shibe | 60 | sneaky and double nibbles, dodges 20% | Back Alley | Stolen Purse, Lucky Dice, Doge Fur, Bandit Mask, Pickpocket Gloves |
@@ -405,8 +405,13 @@ Vault Key from the Banker Doge (50%). Both legendary weapons change the hero's p
 
 ## Classes
 
-The class is picked when creating a character and stays for good. Weapons and wizard robes are class-locked,
-armor and necklaces fit everyone, and a legendary weapon shows up on the avatar.
+The class is picked when creating a character and stays for good. Weapons, off-hands, wizard robes and some gloves,
+boots and rings are class-locked, the rest fits everyone, and a legendary weapon shows up on the avatar.
+Every wizard weapon and off-hand carries an element and adds 5 to 10% damage to spells of it (the Much Wow
+Grimoire carries all four). A spell can only be cast when the weapon or the off-hand carries its element, so a
+lightning staff with a water orb means water and lightning spells only. The doghouse shop sells a cheap off-hand for
+each element (Matchbox Tome, Water Balloon Orb, Pet Rock, Battery Orb), and four epic pieces (Ember Ring, Raincloud
+Boots, Pebble Gauntlets, Static Scarf) add another 10% to one element.
 
 | Class | Main attribute | Starts with (STR/AGI/INT/VIT/LUCK) | Plays like | Starter weapon |
 |---|---|---|---|---|
@@ -438,15 +443,15 @@ turns, a fixed talent path, gear found along the way) wins:
 | Fight | Level | Bonk Knight | Such Wizard | Sneaky Doge |
 |---|---|---|---|---|
 | Karen + Lil Doge | 1 | 83% | 76% | 82% |
-| Buff Doge | 4 | 63% | 59% | 67% |
-| 2 Mountain Goat Doges | 4 | 83% | 76% | 65% |
-| Gold Digger Doge | 5 | 83% | 58% | 56% |
-| Abominable Snow Doge | 5 | 59% | 53% | 49% |
-| Head Librarian | 8 | 74% | 46% | 59% |
-| 3 Haunted Books, archive layer 1 | 8 | 88% | 94% | 83% |
-| Lich Doge | 9 | 80% | 73% | 78% |
-| 3 Pickpocket Shibes | 9 | 100% | 63% | 95% |
-| Much Rich Banker Doge | 9 | 82% | 59% | 67% |
+| Buff Doge | 4 | 63% | 69% | 67% |
+| 2 Mountain Goat Doges | 4 | 83% | 80% | 65% |
+| Gold Digger Doge | 5 | 83% | 54% | 56% |
+| Abominable Snow Doge | 5 | 59% | 52% | 49% |
+| Head Librarian | 8 | 74% | 54% | 59% |
+| 3 Haunted Books, archive layer 1 | 8 | 88% | 99% | 83% |
+| Lich Doge | 9 | 80% | 71% | 78% |
+| 3 Pickpocket Shibes | 9 | 100% | 64% | 95% |
+| Much Rich Banker Doge | 9 | 82% | 58% | 67% |
 
 The Sneaky Doge is simulated twice: the poison build above and a bleeding build that takes Shank before Critical
 Bork and skips Such Wealth. Both have to land in the same bands everywhere. Bleeding is a little stronger against

@@ -36,6 +36,10 @@ const PASSIVE_TEXT = {
     EXPERIENCE_PERCENT: (amount) => `+${amount}% EXP`,
     PHYSICAL_DAMAGE_PERCENT: (amount) => `+${amount}% physical damage`,
     MAGIC_DAMAGE_PERCENT: (amount) => `+${amount}% magic damage`,
+    FIRE_DAMAGE_PERCENT: (amount) => `+${amount}% fire damage`,
+    WATER_DAMAGE_PERCENT: (amount) => `+${amount}% water damage`,
+    EARTH_DAMAGE_PERCENT: (amount) => `+${amount}% earth damage`,
+    LIGHTNING_DAMAGE_PERCENT: (amount) => `+${amount}% lightning damage`,
     FIRE_RESIST: (amount) => `+${amount}% fire resist`,
     WATER_RESIST: (amount) => `+${amount}% water resist`,
     EARTH_RESIST: (amount) => `+${amount}% earth resist`,
@@ -52,6 +56,12 @@ const GEAR_REQUIREMENTS = {
     TWO_HANDED_WEAPON: {text: "a two-handed weapon", met: (loadout) => loadout.twoHanded},
     SHIELD: {text: "a shield", met: (loadout) => loadout.offHand === "SHIELD"},
     OFF_HAND_BLADE: {text: "an off-hand blade", met: (loadout) => ["DAGGER", "HIDDEN_BLADE"].includes(loadout.offHand)}
+};
+const ELEMENT_DAMAGE = {
+    FIRE_DAMAGE_PERCENT: "FIRE",
+    WATER_DAMAGE_PERCENT: "WATER",
+    EARTH_DAMAGE_PERCENT: "EARTH",
+    LIGHTNING_DAMAGE_PERCENT: "LIGHTNING"
 };
 const SLOT_LABELS = {OFF_HAND: "OFF-HAND"};
 const OFF_HAND_KINDS = {SHIELD: "Shield", TOME: "Tome", ORB: "Orb", DAGGER: "Dagger", HIDDEN_BLADE: "Hidden blade"};
@@ -549,7 +559,9 @@ function talentIcon(code, size = "") {
 function talentText(talent) {
     if (talent.active) {
         const requirement = GEAR_REQUIREMENTS[talent.requires];
-        return [talent.detail, requirement ? `Needs ${requirement.text}.` : null].filter(Boolean).join(" ");
+        const element = elementRequirement(talent.element);
+        return [talent.detail, requirement ? `Needs ${requirement.text}.` : null, element ? `Needs ${element.text}.` : null]
+            .filter(Boolean).join(" ");
     }
     const text = PASSIVE_TEXT[talent.effect];
     return text ? text(talent.amount) : "";
@@ -577,6 +589,7 @@ function renderSkills() {
         button.dataset.code = talent.code;
         button.dataset.cost = talent.cost || 0;
         button.dataset.requires = talent.requires || "";
+        button.dataset.element = talent.element || "";
         button.dataset.title = button.title;
         return button;
     }));
@@ -610,12 +623,30 @@ function renderResource() {
 function loadout() {
     const items = state.inventory ? state.inventory.items : [];
     const worn = (slot) => items.find((item) => item.equipped && item.slot === slot);
-    return {twoHanded: Boolean(worn("WEAPON")?.twoHanded), offHand: worn("OFF_HAND")?.offHandKind || null};
+    const elements = [worn("WEAPON"), worn("OFF_HAND")]
+        .flatMap((item) => item?.passives || [])
+        .map((passive) => ELEMENT_DAMAGE[passive.effect])
+        .filter(Boolean);
+    return {
+        twoHanded: Boolean(worn("WEAPON")?.twoHanded),
+        offHand: worn("OFF_HAND")?.offHandKind || null,
+        elements: new Set(elements)
+    };
 }
 
-function missingGear(requires) {
-    const requirement = GEAR_REQUIREMENTS[requires];
-    return requirement && !requirement.met(loadout()) ? requirement : null;
+function elementRequirement(element) {
+    if (!element) {
+        return null;
+    }
+    const name = element.toLowerCase();
+    const article = "aeiou".includes(name.charAt(0)) ? "an" : "a";
+    return {text: `${article} ${name} weapon or off-hand`, met: (loadout) => loadout.elements.has(element)};
+}
+
+function missingGear(requires, element) {
+    const current = loadout();
+    return [GEAR_REQUIREMENTS[requires], elementRequirement(element)]
+        .find((requirement) => requirement && !requirement.met(current)) || null;
 }
 
 function updateSkillLocks() {
@@ -623,7 +654,7 @@ function updateSkillLocks() {
     const charge = state.encounter ? state.encounter.charge : null;
     for (const button of document.querySelectorAll("#skills .skill")) {
         const block = skillBlock(button.dataset.code);
-        const gear = missingGear(button.dataset.requires);
+        const gear = missingGear(button.dataset.requires, button.dataset.element);
         const charging = Boolean(charge) && charge.skill === button.dataset.code;
         const short = !charging && Boolean(resource) && resource.current < Number(button.dataset.cost);
         button.disabled = Boolean(block) || Boolean(gear) || short;
@@ -870,9 +901,12 @@ function combatStatRows(view) {
 
 function gearStatRows(stats) {
     const resistances = stats.resistances || {};
+    const elementDamage = stats.elementDamagePercent || {};
     return [
         ["ATK dmg", stats.physicalDamagePercent, "Extra physical damage from gear and talents"],
         ["MATK dmg", stats.magicDamagePercent, "Extra magic damage from gear and talents"],
+        ...ELEMENTS.map((element) => [`${element.icon} dmg`, elementDamage[element.key],
+            `Extra ${element.name.toLowerCase()} damage from gear`]),
         ...ELEMENTS.map((element) => [`${element.icon} res`, resistances[element.key],
             `Takes less ${element.name.toLowerCase()} damage`])
     ].filter(([, value]) => value)

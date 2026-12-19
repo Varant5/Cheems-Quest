@@ -3,6 +3,7 @@ package com.cheemsquest.persistence;
 import com.cheemsquest.engine.attribute.Attribute;
 import com.cheemsquest.engine.attribute.Attributes;
 import com.cheemsquest.engine.attribute.CombatStats;
+import com.cheemsquest.engine.attribute.Element;
 import com.cheemsquest.engine.attribute.Resistances;
 import com.cheemsquest.engine.attribute.ScalingProfile;
 import com.cheemsquest.engine.attribute.StatBonus;
@@ -244,7 +245,10 @@ public class GameCharacter {
 
     public Loadout loadout() {
         boolean twoHanded = equippedIn(EquipmentSlot.WEAPON).map(Item::isTwoHanded).orElse(false);
-        return new Loadout(twoHanded, equippedIn(EquipmentSlot.OFF_HAND).flatMap(Item::offHandKind));
+        Set<Element> elements = EnumSet.noneOf(Element.class);
+        equippedIn(EquipmentSlot.WEAPON).ifPresent(item -> elements.addAll(item.elements()));
+        equippedIn(EquipmentSlot.OFF_HAND).ifPresent(item -> elements.addAll(item.elements()));
+        return new Loadout(twoHanded, equippedIn(EquipmentSlot.OFF_HAND).flatMap(Item::offHandKind), elements);
     }
 
     private Stream<Item> equippedItems() {

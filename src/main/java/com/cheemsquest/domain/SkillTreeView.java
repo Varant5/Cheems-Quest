@@ -1,6 +1,7 @@
 package com.cheemsquest.domain;
 
 import com.cheemsquest.engine.hero.CharacterClass;
+import com.cheemsquest.engine.attribute.Element;
 import com.cheemsquest.engine.item.GearRequirement;
 import com.cheemsquest.engine.model.ResourceType;
 import com.cheemsquest.engine.skill.Skill;
@@ -34,6 +35,7 @@ public record SkillTreeView(
             String detail,
             Integer cost,
             GearRequirement requires,
+            Element element,
             int rank,
             int maxRank,
             Integer rankDamagePercent,
@@ -55,6 +57,7 @@ public record SkillTreeView(
                     talent.detail().orElse(null),
                     skill == null ? null : skill.cost(rank),
                     skill == null ? null : skill.requires().orElse(null),
+                    skill == null ? null : skill.element().orElse(null),
                     rank,
                     talent.maxRank(),
                     skill == null ? null : (int) Math.round((skill.rankMultiplier(2) - 1) * 100),
