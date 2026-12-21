@@ -1183,7 +1183,13 @@ function featureSpot(feature, blocked, location) {
     return button;
 }
 
+const QUEST_MARKERS = {
+    OFFER: {symbol: "!", label: "has a quest for you"},
+    TURN_IN: {symbol: "?", label: "is waiting for your report"}
+};
+
 function npcSpot(npc, blocked) {
+    const marker = QUEST_MARKERS[npc.questMarker];
     const button = el("button", {
             type: "button",
             className: "feature feature-npc",
@@ -1191,9 +1197,10 @@ function npcSpot(npc, blocked) {
             disabled: blocked,
             onclick: () => talkTo(npc.code)
         },
+        marker ? el("span", {className: `quest-marker ${npc.questMarker}`, textContent: marker.symbol, ariaHidden: "true"}) : null,
         el("span", {className: "feature-icon", textContent: "💬", ariaHidden: "true"}),
         el("span", {className: "feature-name", textContent: npc.name}));
-    button.setAttribute("aria-label", `Talk to ${npc.name}`);
+    button.setAttribute("aria-label", marker ? `Talk to ${npc.name}, who ${marker.label}` : `Talk to ${npc.name}`);
     button.style.left = `${npc.position.x}%`;
     button.style.top = `${npc.position.y}%`;
     return button;

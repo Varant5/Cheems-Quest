@@ -3,6 +3,7 @@ package com.cheemsquest.persistence;
 import com.cheemsquest.engine.quest.ObjectiveType;
 import com.cheemsquest.engine.quest.QuestObjective;
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -77,6 +78,13 @@ public class Quest {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "giver_npc_code")
     private Npc giver;
+
+    @Embedded
+    private QuestDialogue dialogue;
+
+    public Optional<QuestDialogue> dialogue() {
+        return Optional.ofNullable(dialogue);
+    }
 
     public Optional<Item> rewardItem() {
         return Optional.ofNullable(rewardItem);

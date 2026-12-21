@@ -34,13 +34,14 @@ public class QuestService {
     public List<QuestView> list(UUID characterId) {
         GameCharacter character = load(characterId);
         Map<String, QuestProgress> progressByQuest = progressByQuest(characterId);
+        QuestCodes codes = QuestCodes.of(List.copyOf(progressByQuest.values()));
 
         return quests.findAll(Sort.by("code")).stream()
                 .map(quest -> {
                     QuestProgress progress = progressByQuest.get(quest.getCode());
                     return progress != null
                             ? QuestView.from(progress)
-                            : QuestView.of(quest, statusOf(quest, character, progressByQuest));
+                            : QuestView.of(quest, codes.statusOf(quest, character.getLevel()));
                 })
                 .toList();
     }
@@ -58,12 +59,10 @@ public class QuestService {
     }
 
     Map<String, QuestStatus> statuses(GameCharacter character) {
-        Map<String, QuestProgress> progressByQuest = progressByQuest(character.getId());
+        QuestCodes codes = QuestCodes.of(progresses.findByCharacterId(character.getId()));
         Map<String, QuestStatus> statuses = new HashMap<>();
         for (Quest quest : quests.findAll()) {
-            QuestProgress progress = progressByQuest.get(quest.getCode());
-            statuses.put(quest.getCode(),
-                    progress != null ? progress.getStatus() : statusOf(quest, character, progressByQuest));
+            statuses.put(quest.getCode(), codes.statusOf(quest, character.getLevel()));
         }
         return statuses;
     }
@@ -85,11 +84,11 @@ public class QuestService {
     }
 
     private QuestProgress start(GameCharacter character, Quest quest) {
-        Map<String, QuestProgress> progressByQuest = progressByQuest(character.getId());
-        if (progressByQuest.containsKey(quest.getCode())) {
+        QuestCodes codes = QuestCodes.of(progresses.findByCharacterId(character.getId()));
+        if (codes.started().contains(quest.getCode())) {
             throw new GameRuleException("Quest " + quest.getName() + " was already accepted. Such eager.");
         }
-        if (!isUnlocked(quest, progressByQuest)) {
+        if (!codes.unlocks(quest)) {
             throw new GameRuleException("Quest " + quest.getName() + " is locked. Finish "
                     + quest.prerequisite().orElseThrow().getName() + " first. Such patience.");
         }
@@ -104,21 +103,6 @@ public class QuestService {
     private Map<String, QuestProgress> progressByQuest(UUID characterId) {
         return progresses.findByCharacterId(characterId).stream()
                 .collect(Collectors.toMap(progress -> progress.getQuest().getCode(), Function.identity()));
-    }
-
-    private static QuestStatus statusOf(Quest quest, GameCharacter character,
-                                        Map<String, QuestProgress> progressByQuest) {
-        boolean strongEnough = quest.requiredLevel().map(level -> character.getLevel() >= level).orElse(true);
-        return isUnlocked(quest, progressByQuest) && strongEnough ? QuestStatus.AVAILABLE : QuestStatus.LOCKED;
-    }
-
-    private static boolean isUnlocked(Quest quest, Map<String, QuestProgress> progressByQuest) {
-        Optional<Quest> required = quest.prerequisite();
-        if (required.isEmpty()) {
-            return true;
-        }
-        QuestProgress progress = progressByQuest.get(required.get().getCode());
-        return progress != null && progress.getStatus() == QuestStatus.COMPLETED;
     }
 
     private Quest find(String questCode) {

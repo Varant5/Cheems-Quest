@@ -35,7 +35,9 @@ public record LocationView(String code, String name, String description, List<Lo
                 .map(feature -> new SceneFeatureView(feature.getKey(), ScenePosition.from(feature.getValue())))
                 .toList();
         return new LocationView(location.getCode(), location.getName(), location.getDescription(), exits,
-                features, location.getNpcs().stream().map(NpcView::of).toList(), location.hasShop(),
+                features, location.getNpcs().stream()
+                        .map(npc -> NpcView.of(npc, character.getLevel(), questCodes))
+                        .toList(), location.hasShop(),
                 location.hasShop() ? ShopView.KeeperView.of(location).name() : null, location.hasWorkbench(),
                 location.healPricePerHp().orElse(null));
     }
