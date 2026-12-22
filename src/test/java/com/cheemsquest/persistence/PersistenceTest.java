@@ -17,6 +17,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -75,6 +76,16 @@ class PersistenceTest {
         assertThat(forest.getExits()).containsOnlyKeys(Direction.NORTH, Direction.SOUTH, Direction.WEST);
         assertThat(forest.exit(Direction.NORTH)).get().extracting(Location::getCode).isEqualTo("BUFF_DOGE_RECEPTION");
         assertThat(forest.exit(Direction.EAST)).isEmpty();
+    }
+
+    @Test
+    void safehousesAreSafeAndTheDoghouseIsOne() {
+        List<Location> safehouses = locations.findAll().stream().filter(Location::isSafehouse).toList();
+
+        assertThat(safehouses).extracting(Location::getCode).containsExactlyInAnyOrder(
+                "CHEEMS_DOGHOUSE", "BUFF_DOGE_RECEPTION", "MONKS_NOOK", "VILLAGE_SQUARE");
+        assertThat(safehouses).allSatisfy(safehouse -> assertThat(safehouse.isSafe())
+                .as("%s has no encounters", safehouse.getCode()).isTrue());
     }
 
     @Test

@@ -253,7 +253,7 @@ class EncounterApiTest {
     }
 
     @Test
-    void defeatRespawnsCharacterAtHomeWithFullHp() throws Exception {
+    void defeatRespawnsCharacterInTheLastSafehouseWithFullHp() throws Exception {
         TestPlayers.teleport(context, id, "BUFF_DOGE_RECEPTION");
         TestPlayers.startQuest(context, id, "LEG_DAY");
         TestPlayers.update(context, id, cheems -> {
@@ -272,10 +272,10 @@ class EncounterApiTest {
         }
 
         assertThat(status).isEqualTo("DEFEAT");
-        assertThat(JsonPath.<String>read(lastBody, "$.log[-1]")).contains("faints and wakes up in Cheems' Doghouse");
+        assertThat(JsonPath.<String>read(lastBody, "$.log[-1]")).contains("faints and wakes up in Buff Doge Tower");
         mvc.perform(get("/api/characters/{id}", id))
                 .andExpect(jsonPath("$.hp").value(60))
-                .andExpect(jsonPath("$.location.code").value("CHEEMS_DOGHOUSE"));
+                .andExpect(jsonPath("$.location.code").value("BUFF_DOGE_RECEPTION"));
     }
 
     @Test

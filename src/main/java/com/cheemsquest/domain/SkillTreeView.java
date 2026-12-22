@@ -84,9 +84,9 @@ public record SkillTreeView(
         List<TalentView> talents = tree.talents().stream()
                 .map(talent -> TalentView.of(tree, talent, learned, ranks, spellDiscount))
                 .toList();
-        boolean atHome = GameRules.HOME_LOCATION.equals(character.getLocation().getCode());
+        boolean atSafehouse = character.getLocation().isSafehouse();
         return new SkillTreeView(character.getCharacterClass(),
                 character.getCharacterClass().resourcePool().type(), character.getLevel(), character.skillPoints(),
-                resetCost(character), atHome, talents);
+                resetCost(character), atSafehouse, talents);
     }
 }

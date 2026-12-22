@@ -741,7 +741,7 @@ function renderTree() {
     reset.textContent = `🌀 Forget all (${cost} gold)`;
     reset.disabled = !tree.resetHere || inFight || !affordable;
     reset.title = !tree.resetHere
-        ? "Only Cheems' Doghouse is cozy enough to forget things"
+        ? "Only a safehouse is cozy enough to forget things"
         : inFight
             ? "Not mid-fight"
             : affordable ? "Refunds every skill point" : "Much poor";
@@ -930,7 +930,7 @@ function renderAttributes() {
     $("#attr-hint").textContent = inFight
         ? "No time to train mid-fight. Finish the fight first."
         : view.stats.attributePoints > 0
-            ? "Plan points with +, then Train. Taking them back costs gold in the Doghouse."
+            ? "Plan points with +, then Train. Taking them back costs gold in a safehouse."
             : "Level up to earn attribute points: two per level.";
     $("#attr-list").replaceChildren(...ATTRIBUTES.map((attribute) => attributeRow(attribute, view, left, inFight)));
     $("#attr-clear").hidden = planned === 0;
@@ -945,7 +945,7 @@ function renderAttributes() {
     reset.textContent = `🌀 Untrain all (${cost} gold)`;
     reset.disabled = !view.resetHere || inFight || !affordable;
     reset.title = !view.resetHere
-        ? "Only Cheems' Doghouse is cozy enough to forget workouts"
+        ? "Only a safehouse is cozy enough to forget workouts"
         : inFight
             ? "Not mid-fight"
             : affordable ? "Refunds every attribute point" : "Much poor";
@@ -1706,14 +1706,17 @@ function drawMap(element, view) {
         }
     }
 
+    const canTravel = Boolean(current && current.waypoint && !state.encounter && !state.run);
     const nodes = shown.map((location) => {
         const {x, y} = center(location);
         const direction = walkable.get(location.code);
+        const travel = !direction && canTravel && location.waypoint && location.code !== here;
         const classes = ["node"];
         if (!location.discovered) classes.push("unknown");
         if (location.safe) classes.push("safe");
+        if (location.waypoint) classes.push("waypoint");
         if (location.code === here) classes.push("current");
-        if (direction) classes.push("reachable");
+        if (direction || travel) classes.push("reachable");
         const lines = mapLabel(location.name);
         const text = svg("text", {x, y: y - (lines.length - 1) * 7},
             ...lines.map((line, index) => svg("tspan", {x, dy: index === 0 ? 0 : 14}, line)));
@@ -1723,7 +1726,11 @@ function drawMap(element, view) {
             ? `${location.name} (you are here)`
             : direction
                 ? `Walk ${direction.toLowerCase()} to ${name}${gate ? ` (requires ${gate.join(", ")})` : ""}`
-                : location.discovered ? location.name : "Unexplored";
+                : travel
+                    ? `Take the waypoint to ${location.name}`
+                    : location.waypoint
+                        ? `${location.name} (safehouse with a waypoint)`
+                        : location.discovered ? location.name : "Unexplored";
         const stairs = ["UP", "DOWN"].filter((vertical) => location.exits[vertical]);
         const node = svg("g", {class: classes.join(" ")},
             svg("title", {}, title),
@@ -1734,14 +1741,19 @@ function drawMap(element, view) {
                 svg("title", {}, `Stairs ${stairs.map((vertical) => vertical.toLowerCase()).join(" and ")}`),
                 stairs.length === 2 ? "⇅" : EXIT_SPOTS[stairs[0]].arrow));
         }
-        if (direction) {
+        if (location.waypoint) {
+            node.append(svg("text", {x: x + width / 2 - 10, y: y - height / 2 + 10, class: "waypoint-mark"},
+                svg("title", {}, "Safehouse with a waypoint"), "⛺"));
+        }
+        const go = direction ? () => move(direction) : travel ? () => travelTo(location.code) : null;
+        if (go) {
             node.setAttribute("tabindex", "0");
             node.setAttribute("role", "button");
-            node.addEventListener("click", () => move(direction));
+            node.addEventListener("click", go);
             node.addEventListener("keydown", (event) => {
                 if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
-                    move(direction);
+                    go();
                 }
             });
         }
@@ -1997,6 +2009,25 @@ async function move(direction) {
         }
         renderCharacter();
         setEncounter(result.encounter);
+    });
+}
+
+async function travelTo(destination) {
+    if (!state.character || state.encounter || state.run) {
+        return;
+    }
+    await guarded(async () => {
+        const result = await api("POST", `/characters/${state.character.id}/travel`, {destination});
+        state.map = await api("GET", `/characters/${state.character.id}/map`);
+        Object.assign(state.character, {location: result.location, hp: result.hp, maxHp: result.maxHp});
+        log(result.message, "system turn");
+        log(result.location.description, "muted");
+        result.log.forEach((line) => log(line, lineTone(line)));
+        if (result.log.length) {
+            await refreshGame();
+        }
+        renderCharacter();
+        setEncounter(null);
     });
 }
 

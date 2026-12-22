@@ -7,6 +7,7 @@ import com.cheemsquest.persistence.GameCharacterRepository;
 import com.cheemsquest.persistence.Item;
 import com.cheemsquest.persistence.ItemRepository;
 import com.cheemsquest.persistence.Location;
+import com.cheemsquest.persistence.LocationRepository;
 import com.cheemsquest.persistence.Player;
 import com.cheemsquest.persistence.PlayerRepository;
 import com.cheemsquest.persistence.QuestProgressRepository;
@@ -30,6 +31,7 @@ public class CharacterService {
     private final DungeonService dungeonService;
     private final ApplicationEventPublisher events;
     private final QuestProgressRepository quests;
+    private final LocationRepository locations;
 
     @Transactional
     public CharacterView create(UUID playerId, String characterName, CharacterClass characterClass) {
@@ -81,20 +83,58 @@ public class CharacterService {
                         + String.join(", ", unmet) + ".");
             }
         });
-        character.moveTo(destination);
-
         StringBuilder message = new StringBuilder("You enter " + destination.getName() + ".");
-        if (destination.isRestSpot() && character.getCurrentHp() < character.stats().maxHp()) {
-            character.restoreHp();
-            message.append(" Much nap. HP fully restored.");
-        }
-        GameLog log = new GameLog();
-        events.publishEvent(new LocationEnteredEvent(characterId, destination.getCode(), log));
+        GameLog log = arrive(character, destination, message);
         Optional<EncounterView> encounter = encounterService.rollEncounter(character, destination);
         encounter.ifPresent(e -> message.append(' ').append(e.introduction()));
 
         return new MoveView(message.toString(), LocationView.of(character, questCodes(characterId)),
                 character.getCurrentHp(), character.stats().maxHp(), encounter.orElse(null), log.lines());
+    }
+
+    @Transactional
+    public MoveView travel(UUID characterId, String destinationCode) {
+        GameCharacter character = load(characterId);
+        encounterService.findActive(characterId).ifPresent(active -> {
+            throw new GameRuleException("You can't run from " + EncounterView.from(active).enemyNames() + ". Fight!");
+        });
+        dungeonService.findActive(characterId).ifPresent(run -> {
+            throw new GameRuleException(character.getName() + " is deep in " + run.getDungeon().getName()
+                    + ". Leave the dungeon first.");
+        });
+
+        Location current = character.getLocation();
+        Location destination = locations.findById(destinationCode)
+                .orElseThrow(() -> new NotFoundException("Location " + destinationCode + " not found"));
+        if (!current.isSafehouse()) {
+            throw new GameRuleException("Waypoints only link safehouses, and " + current.getName()
+                    + " is not one. Much walk.");
+        }
+        if (!character.visitedLocationCodes().contains(destination.getCode())) {
+            throw new GameRuleException(character.getName() + " has never found that place. Much explore first.");
+        }
+        if (!destination.isSafehouse()) {
+            throw new GameRuleException(destination.getName() + " has no waypoint. Much walk.");
+        }
+        if (destination.getCode().equals(current.getCode())) {
+            throw new GameRuleException(character.getName() + " is already in " + current.getName() + ". Such travel.");
+        }
+
+        StringBuilder message = new StringBuilder("You take the waypoint to " + destination.getName() + ". Much fast.");
+        GameLog log = arrive(character, destination, message);
+        return new MoveView(message.toString(), LocationView.of(character, questCodes(characterId)),
+                character.getCurrentHp(), character.stats().maxHp(), null, log.lines());
+    }
+
+    private GameLog arrive(GameCharacter character, Location destination, StringBuilder message) {
+        character.moveTo(destination);
+        if (destination.isRestSpot() && character.getCurrentHp() < character.stats().maxHp()) {
+            character.restoreHp();
+            message.append(" Much nap. HP fully restored.");
+        }
+        GameLog log = new GameLog();
+        events.publishEvent(new LocationEnteredEvent(character.getId(), destination.getCode(), log));
+        return log;
     }
 
     private QuestCodes questCodes(UUID characterId) {

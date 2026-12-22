@@ -9,7 +9,7 @@ import java.util.Set;
 
 public record LocationView(String code, String name, String description, List<LocationExitView> exits,
                            List<SceneFeatureView> features, List<NpcView> npcs, boolean shop, String shopkeeper, boolean workbench,
-                           Integer healPricePerHp) {
+                           Integer healPricePerHp, boolean safehouse) {
 
     static LocationView of(GameCharacter character, QuestCodes questCodes) {
         Location location = character.getLocation();
@@ -39,6 +39,6 @@ public record LocationView(String code, String name, String description, List<Lo
                         .map(npc -> NpcView.of(npc, character.getLevel(), questCodes))
                         .toList(), location.hasShop(),
                 location.hasShop() ? ShopView.KeeperView.of(location).name() : null, location.hasWorkbench(),
-                location.healPricePerHp().orElse(null));
+                location.healPricePerHp().orElse(null), location.isSafehouse());
     }
 }

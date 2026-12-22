@@ -24,11 +24,11 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 - **Three classes**: Bonk Knight (strength), Such Wizard (intelligence) and Sneaky Doge (agility), each with its own scaling, skill tree and class-locked gear.
 - **Turn-based combat** with seventeen class skills, physical and magic damage, dodging, critical hits, area attacks, multi-enemy fights and status effects (poison, stun, drowsy, blind, stacking bleed, vulnerable, robbed). Enemy skills can have cooldowns, grant an extra move or summon a new enemy mid-fight.
 - **Tactical enemy AI**: weighted skill tables per enemy, adjusted to the fight. Enemies do not re-poison a poisoned Cheems and go for a finishing bite when HP runs low. Bosses switch to a new skill set when their HP drops below a threshold.
-- **World map** of twenty-five locations in four regions, with random encounters (packs of up to three enemies from level 3, two before that, while bosses always fight alone), exits gated by level, quest or key item, fog of war over unexplored places, a safe home where Cheems naps to full HP and a monk who heals for gold.
+- **World map** of twenty-five locations in four regions, with random encounters (packs of up to three enemies from level 3, two before that, while bosses always fight alone), exits gated by level, quest or key item, fog of war over unexplored places, a safe home where Cheems naps to full HP, safehouses linked by waypoints where Cheems wakes up after fainting, and a monk who heals for gold.
 - **Seeded dungeons**: Bonk Mines and the Forbidden Archive are generated anew for every run from a shareable seed (same seed, same tunnels). Pick a path through layers of fights, elite packs, treasure and rest rooms down to a boss, with loot that is only yours if you get out alive.
 - **Progression**: experience, levels, five attributes and a branching skill tree. Every level after the first gives
   two attribute points to spend on strength, agility, intelligence, vitality or luck, and a skill point for a new
-  active skill or a passive bonus. Both can be reset in the doghouse for gold.
+  active skill or a passive bonus. Both can be reset in any safehouse for gold.
 - **Balance tested by simulation**: thousands of simulated fights per class and level check that every area is winnable but not free.
 - **Items and equipment** in four slots, with rarities from COMMON to LEGENDARY.
 - **Weighted loot tables** with a drop chance per enemy, plus gold drops.
@@ -109,14 +109,15 @@ curl -s -X POST localhost:8080/api/characters/$ID/encounter/action \
 | GET | `/api/characters/{id}` | Stats and current location |
 | GET | `/api/characters/{id}/map` | Explored locations on a grid, unexplored neighbours shown as ??? |
 | POST | `/api/characters/{id}/move` | Move `NORTH`, `SOUTH`, `EAST` or `WEST`, may start a fight |
+| POST | `/api/characters/{id}/travel` | Take the waypoint from a safehouse to another visited safehouse, no fights on the way |
 | GET | `/api/characters/{id}/encounter` | Current fight |
 | POST | `/api/characters/{id}/encounter/action` | Use a learned skill such as `BONK` or `STONKS` (optionally on a `target`), or a consumable `item` |
 | GET | `/api/characters/{id}/attributes` | Attributes with and without gear, free points and combat stats |
 | POST | `/api/characters/{id}/attributes/allocate` | Spend attribute points, e.g. `{"strength": 1, "vitality": 1}` |
-| POST | `/api/characters/{id}/attributes/reset` | Take back all attribute points in the doghouse for 20 gold per point |
+| POST | `/api/characters/{id}/attributes/reset` | Take back all attribute points in a safehouse for 20 gold per point |
 | GET | `/api/characters/{id}/skill-tree` | Talents with their state, links and free skill points |
 | POST | `/api/characters/{id}/skill-tree/learn` | Spend a skill point on a talent next to a learned one |
-| POST | `/api/characters/{id}/skill-tree/reset` | Forget all talents in the doghouse for 25 gold per spent point |
+| POST | `/api/characters/{id}/skill-tree/reset` | Forget all talents in a safehouse for 25 gold per spent point |
 | GET | `/api/characters/{id}/inventory` | Items and stats with equipment |
 | POST | `/api/characters/{id}/inventory/{itemId}/equip` | Equip an item |
 | POST | `/api/characters/{id}/inventory/{itemId}/unequip` | Unequip an item |
@@ -289,6 +290,11 @@ tree: he hands out Never Skip Leg Day once Cheems is strong enough, takes the re
 regulars with a random line. The basement opens once the quest is accepted, the gym floors need the Gym Card he gives
 as a reward. Dialogues live in the database (`dialogue_node`, `dialogue_line`, `dialogue_choice`), so new NPCs need
 no code. Only the doghouse is a nap spot that restores HP.
+
+Four safe places are **safehouses**: Cheems' Doghouse, the Buff Doge Tower reception, the Monk's Nook and the Much
+Market Square. A ⛺ marks them on the map. From any safehouse Cheems can take the waypoint to another one he has
+already found, with no fights on the way. The last safehouse he entered is where he wakes up after fainting, and
+attributes and talents can be reset in any of them.
 
 Gated exits only open when Cheems reaches a level, finishes a quest or carries an item. {Bonk Mines} and
 {Forbidden Archive} are dungeons entered from Echo Cave and the Forbidden Section. The way back is always open.
@@ -480,7 +486,7 @@ bosses (Lich Doge 83%) and a little weaker against packs (3 Haunted Books 41%), 
 ## Skill trees
 
 Each class starts with its root skill and earns one skill point per level. A talent can be learned when it is linked
-to one that is already learned, so the bottom skills can be reached from two sides. A long nap in the doghouse resets
+to one that is already learned, so the bottom skills can be reached from two sides. A long nap in any safehouse resets
 the tree for 25 gold per spent point. All three trees share one shape:
 
 ```text

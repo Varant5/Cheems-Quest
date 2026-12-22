@@ -80,8 +80,8 @@ public class SkillTreeService {
         if (encounterService.findActive(characterId).isPresent()) {
             throw new GameRuleException("No time to forget things mid-fight. Such danger!");
         }
-        if (!GameRules.HOME_LOCATION.equals(character.getLocation().getCode())) {
-            throw new GameRuleException("Only the Doghouse is cozy enough to forget things. Go home first.");
+        if (!character.getLocation().isSafehouse()) {
+            throw new GameRuleException("Only a safehouse is cozy enough to forget things. Find one first.");
         }
         if (character.spentSkillPoints() == 0) {
             throw new GameRuleException("Nothing to forget. Such empty head.");

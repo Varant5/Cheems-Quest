@@ -67,6 +67,10 @@ public class Location {
     private boolean restSpot;
 
     @Getter(AccessLevel.NONE)
+    @Column(nullable = false)
+    private boolean safehouse;
+
+    @Getter(AccessLevel.NONE)
     @Embedded
     private Shopkeeper shopkeeper;
 
@@ -127,6 +131,10 @@ public class Location {
 
     public boolean isRestSpot() {
         return restSpot;
+    }
+
+    public boolean isSafehouse() {
+        return safehouse;
     }
 
     public boolean hasShop() {

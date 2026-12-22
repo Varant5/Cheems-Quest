@@ -272,7 +272,7 @@ class SkillTreeApiTest {
     }
 
     @Test
-    void resetOnlyWorksAtHome() throws Exception {
+    void resetOnlyWorksInASafehouse() throws Exception {
         learnChonkAndPaws(60);
         rng.set(0.99);
         mvc.perform(post("/api/characters/{id}/move", id)
@@ -284,7 +284,7 @@ class SkillTreeApiTest {
 
         reset()
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.detail").value("Only the Doghouse is cozy enough to forget things. Go home first."));
+                .andExpect(jsonPath("$.detail").value("Only a safehouse is cozy enough to forget things. Find one first."));
     }
 
     @Test

@@ -167,7 +167,7 @@ class AttributeApiTest {
     }
 
     @Test
-    void resetOnlyWorksAtHome() throws Exception {
+    void resetOnlyWorksInASafehouse() throws Exception {
         trainVitality(80);
         rng.set(0.99);
         mvc.perform(post("/api/characters/{id}/move", id)
@@ -179,7 +179,7 @@ class AttributeApiTest {
 
         reset()
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.detail").value("Only the Doghouse is cozy enough to forget workouts. Go home first."));
+                .andExpect(jsonPath("$.detail").value("Only a safehouse is cozy enough to forget workouts. Find one first."));
     }
 
     @Test

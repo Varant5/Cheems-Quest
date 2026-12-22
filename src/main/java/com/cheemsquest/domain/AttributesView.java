@@ -16,8 +16,8 @@ public record AttributesView(
     }
 
     static AttributesView from(GameCharacter character) {
-        boolean atHome = GameRules.HOME_LOCATION.equals(character.getLocation().getCode());
+        boolean atSafehouse = character.getLocation().isSafehouse();
         return new AttributesView(character.getCurrentHp(), character.stats().maxHp(), StatsView.of(character),
-                character.baseAttributes(), resetCost(character), atHome);
+                character.baseAttributes(), resetCost(character), atSafehouse);
     }
 }

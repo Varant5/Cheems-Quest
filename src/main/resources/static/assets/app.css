@@ -418,6 +418,12 @@ label {
     stroke: var(--good);
 }
 
+.map .node text.waypoint-mark {
+    font-size: 12px;
+    pointer-events: auto;
+    cursor: help;
+}
+
 .map .node.reachable {
     cursor: pointer;
 }

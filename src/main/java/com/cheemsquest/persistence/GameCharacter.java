@@ -114,6 +114,10 @@ public class GameCharacter {
     @JoinColumn(name = "location_code")
     private Location location;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "last_safehouse_code")
+    private Location lastSafehouse;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -150,6 +154,7 @@ public class GameCharacter {
         this.level = 1;
         this.experience = 0;
         this.location = startLocation;
+        this.lastSafehouse = startLocation;
         this.createdAt = Instant.now();
         if (startLocation != null) {
             visitedLocations.add(startLocation.getCode());
@@ -458,6 +463,9 @@ public class GameCharacter {
     public void moveTo(Location destination) {
         this.location = destination;
         visitedLocations.add(destination.getCode());
+        if (destination.isSafehouse()) {
+            this.lastSafehouse = destination;
+        }
     }
 
     public void updateHp(int hp) {
@@ -472,9 +480,10 @@ public class GameCharacter {
         this.currentHp = stats().maxHp();
     }
 
-    public void respawnAt(Location home) {
-        moveTo(home);
+    public Location respawn() {
+        moveTo(lastSafehouse);
         restoreHp();
+        return lastSafehouse;
     }
 
     public int gainExperience(int amount) {

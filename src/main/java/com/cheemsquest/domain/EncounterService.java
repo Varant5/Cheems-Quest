@@ -211,9 +211,8 @@ public class EncounterService {
         switch (round.status()) {
             case VICTORY -> log.add("VICTORY! " + character.getName() + " earns much respect.");
             case DEFEAT -> {
-                Location home = homeLocation();
-                character.respawnAt(home);
-                log.add(character.getName() + " faints and wakes up in " + home.getName()
+                Location safehouse = character.respawn();
+                log.add(character.getName() + " faints and wakes up in " + safehouse.getName()
                         + " with full HP. Much shame.");
             }
             case PLAYER_TURN, ENEMY_TURN -> {

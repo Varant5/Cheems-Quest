@@ -51,9 +51,10 @@ public class WorldService {
                     int floor = position.floor();
                     return entry.getValue() == Visibility.DISCOVERED
                             ? new MapLocationView(location.getCode(), location.getName(), x, y, floor, true,
-                                    location.isSafe(), exits.get(location.getCode()), gateRequirements(location))
+                                    location.isSafe(), location.isSafehouse(), exits.get(location.getCode()),
+                                    gateRequirements(location))
                             : new MapLocationView(location.getCode(), GameRules.UNKNOWN_LOCATION_NAME, x, y, floor,
-                                    false, false, Map.of(), Map.of());
+                                    false, false, false, Map.of(), Map.of());
                 })
                 .sorted(Comparator.comparingInt(MapLocationView::floor)
                         .thenComparingInt(MapLocationView::y)

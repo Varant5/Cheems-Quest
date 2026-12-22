@@ -74,7 +74,7 @@ class CharacterController {
     @PreAuthorize(SecurityConfig.OWNS_CHARACTER)
     @Operation(summary = "Move in a direction",
             description = "Entering a dangerous location may start a fight: check `encounter` in the response. "
-                    + "Entering a safe location restores HP.")
+                    + "Entering Cheems' Doghouse restores HP.")
     @ApiResponse(responseCode = "200", description = "Moved")
     @ApiResponse(responseCode = "403", description = "The character belongs to another player",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
@@ -84,6 +84,26 @@ class CharacterController {
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
     MoveView move(@PathVariable UUID id, @Valid @RequestBody MoveRequest request) {
         return characterService.move(id, request.direction());
+    }
+
+    @PostMapping("/{id}/travel")
+    @PreAuthorize(SecurityConfig.OWNS_CHARACTER)
+    @Operation(summary = "Travel by waypoint",
+            description = "Jumps from the safehouse the character stands in to another safehouse it has already "
+                    + "visited. No fights on the way. The last safehouse entered is where the character wakes up "
+                    + "after fainting.")
+    @ApiResponse(responseCode = "200", description = "Travelled")
+    @ApiResponse(responseCode = "400", description = "Missing destination",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "403", description = "The character belongs to another player",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "404", description = "No such character or location",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    @ApiResponse(responseCode = "409", description = "Not standing in a safehouse, destination unknown or without a "
+            + "waypoint, or the character is in a fight or a dungeon",
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    MoveView travel(@PathVariable UUID id, @Valid @RequestBody TravelRequest request) {
+        return characterService.travel(id, request.destination());
     }
 
     private static UUID playerId(Jwt jwt) {
