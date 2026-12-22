@@ -34,7 +34,7 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 - **Weighted loot tables** with a drop chance per enemy, plus gold drops.
 - **Gold economy**: sell loot, buy Cheemsburgers, Lucky Dice, Doge Coins and elemental off-hands for wizards in the doghouse shop.
 - **Crafting** at the doghouse workbench: turn sticks, fur, crystals, ancient pages and boss trophies into better gear, up to a legendary necklace, a legendary grimoire and a legendary stiletto.
-- **Quests** to defeat enemies, visit places, find items or clear a dungeon, with EXP or item rewards and follow-up quests that unlock in a chain.
+- **Quests** to defeat enemies, visit places, find items or clear a dungeon, taken from and reported back to NPCs, with EXP or item rewards and follow-up quests that unlock in a chain.
 - **Accounts** with JWT authentication. Players can only touch their own characters.
 - **Browser client**: a single static page in plain HTML, CSS and JavaScript, served by Spring Boot itself.
   Every location is a pixel-art scene with clickable signposts for exits, and fights play out on the scene itself.
@@ -128,7 +128,6 @@ curl -s -X POST localhost:8080/api/characters/$ID/encounter/action \
 | POST | `/api/characters/{id}/workbench/craft` | Craft items from unequipped ingredients |
 | POST | `/api/characters/{id}/heal` | Pay the healer in the current location for missing HP (partial if gold runs out) |
 | GET | `/api/characters/{id}/quests` | Quest log |
-| POST | `/api/characters/{id}/quests/{code}/accept` | Accept a quest (NPC quests are accepted by talking) |
 | POST | `/api/characters/{id}/npcs/{npc}/talk` | Start talking to an NPC in the current location |
 | POST | `/api/characters/{id}/npcs/{npc}/answer` | Pick an answer; some accept or turn in a quest |
 | GET | `/api/dungeons` | Dungeons with their entrance and required level |
@@ -282,11 +281,14 @@ reached by stairs (R / F):
 
 The map shows the floor Cheems stands on, and a ⇅ marks a location with stairs.
 
-Owner Doge sits in the Tower Office and is the first NPC to talk to. What he says depends on Cheems' quests: he
-hands out Never Skip Leg Day once Cheems is strong enough, takes the report back and pays out, and greets regulars
-with a random line. The basement opens once the quest is accepted, the gym floors need the Gym Card he gives as a
-reward. Dialogues live in the database (`dialogue_node`, `dialogue_line`, `dialogue_choice`), so new NPCs need no code.
-Only the doghouse is a nap spot that restores HP.
+Every quest comes from an NPC. Neighbor Doge lives in the doghouse next door and hands out the first two. A ! over an
+NPC means a quest to take, a ? means one to report back. Simple quest givers need no dialogue tree: a quest row holds
+what Cheems asks and what the giver says when offering it, while it is in progress, when Cheems is too weak and on
+turn-in, and the giver's greeting lists those answers on its own. Owner Doge in the Tower Office has a hand-written
+tree: he hands out Never Skip Leg Day once Cheems is strong enough, takes the report back and pays out, and greets
+regulars with a random line. The basement opens once the quest is accepted, the gym floors need the Gym Card he gives
+as a reward. Dialogues live in the database (`dialogue_node`, `dialogue_line`, `dialogue_choice`), so new NPCs need
+no code. Only the doghouse is a nap spot that restores HP.
 
 Gated exits only open when Cheems reaches a level, finishes a quest or carries an item. {Bonk Mines} and
 {Forbidden Archive} are dungeons entered from Echo Cave and the Forbidden Section. The way back is always open.
@@ -321,21 +323,23 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Town Watch Doge | 120 | bonks, stunning respect, thick armor | Back Alley | Cheemsburger, Red Crystal, Spiky Collar, Guard Boots |
 | Much Rich Banker Doge (boss) | 335 | bonks and paper cuts that bleed, then bites and stunning respect below half HP | bottom of Bork Bank Vault | Golden Vault Key (50%), 150 to 230 gold |
 
-| Quest | Objective | Requires | Reward |
-|---|---|---|---|
-| Karen Problems | Defeat 3 Wild Karen Doges | - | 60 EXP, Stonks Helmet |
-| Never Skip Leg Day | Defeat Buff Doge, report to Owner Doge | Karen Problems, level 3, talk to Owner Doge | 150 EXP, 150 gold, Gym Card |
-| Much Mystery Smell | Visit Much Swamp | - | 25 EXP, Cheemsburger |
-| Manager Material | Find 2 Karen's Wigs | - | 80 EXP, Spiky Collar |
-| The Abominable Snow Doge | Defeat the boss on Bonk Peak | Never Skip Leg Day | 300 EXP, Snow Crown |
-| Much Deep, Very Dig | Clear Bonk Mines | Never Skip Leg Day | 200 EXP, Lucky Dice |
-| Much Paperwork | Defeat 4 Pixie Doges | Never Skip Leg Day | 120 EXP, Library Card |
-| Much Lost Pages | Find 5 Ancient Pages | Much Paperwork | 200 EXP, Reading Glasses |
-| Very Overdue | Defeat the Head Librarian | Much Lost Pages | 400 EXP, Mana Crystal Amulet |
-| Much Forbidden, Very Knowledge | Clear the Forbidden Archive | Very Overdue | 400 EXP, Doge Coin |
-| Much Sneaky, Very Recruit | Find 3 Stolen Purses, bring them to the Hooded Doge | level 8, talk to the Hooded Doge | 250 EXP, 100 gold, Guild Token |
-| Watch Out | Defeat 4 Town Watch Doges, report to the Guild Master | Much Sneaky, Very Recruit, talk to the Guild Master | 300 EXP, 150 gold, Lucky Dice |
-| Such Heist, Very Vault | Clear the Bork Bank Vault, report to the Guild Master | Watch Out, level 9, talk to the Guild Master | 450 EXP, 300 gold |
+| Quest | Given by | Objective | Requires | Reward |
+|---|---|---|---|---|
+| Karen Problems | Neighbor Doge, Doghouse | Defeat 3 Wild Karen Doges | - | 60 EXP, Stonks Helmet |
+| Much Mystery Smell | Neighbor Doge, Doghouse | Visit Much Swamp | - | 25 EXP, Cheemsburger |
+| Manager Material | Trench Coat Doge, Wow Forest | Find 2 Karen's Wigs | - | 80 EXP, Spiky Collar |
+| Never Skip Leg Day | Owner Doge, Tower Office | Defeat Buff Doge | Karen Problems, level 3 | 150 EXP, 150 gold, Gym Card |
+| The Abominable Snow Doge | Hermit Doge, Bonk Pass | Defeat the boss on Bonk Peak | Never Skip Leg Day | 300 EXP, Snow Crown |
+| Much Deep, Very Dig | Miner Doge, Echo Cave | Clear Bonk Mines | Never Skip Leg Day | 200 EXP, Lucky Dice |
+| Much Paperwork | Doorkeeper Doge, Mossy Glade | Defeat 4 Pixie Doges | Never Skip Leg Day | 120 EXP, Library Card |
+| Much Lost Pages | Librarian Doge, Wowbrary Hall | Find 5 Ancient Pages | Much Paperwork | 200 EXP, Reading Glasses |
+| Very Overdue | Librarian Doge, Wowbrary Hall | Defeat the Head Librarian | Much Lost Pages | 400 EXP, Mana Crystal Amulet |
+| Much Forbidden, Very Knowledge | Librarian Doge, Wowbrary Hall | Clear the Forbidden Archive | Very Overdue | 400 EXP, Doge Coin |
+| Much Sneaky, Very Recruit | Hooded Doge, Very Back Alley | Find 3 Stolen Purses | level 8 | 250 EXP, 100 gold, Guild Token |
+| Watch Out | Guild Master Doge, Much Sneaky Den | Defeat 4 Town Watch Doges | Much Sneaky, Very Recruit | 300 EXP, 150 gold, Lucky Dice |
+| Such Heist, Very Vault | Guild Master Doge, Much Sneaky Den | Clear the Bork Bank Vault | Watch Out, level 9 | 450 EXP, 300 gold |
+
+Every quest is taken from and reported back to the NPC who gives it.
 
 ## Dungeons
 

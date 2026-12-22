@@ -16,6 +16,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -66,26 +67,55 @@ class QuestApiTest {
     }
 
     @Test
-    void lockedQuestCannotBeAccepted() throws Exception {
-        mvc.perform(post("/api/characters/{id}/quests/{code}/accept", id, "YETI_HUNT"))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.detail").value(
-                        "Quest The Abominable Snow Doge is locked. Finish Never Skip Leg Day first. Such patience."));
+    void lockedQuestIsNotOffered() throws Exception {
+        TestPlayers.teleport(context, id, "BONK_PASS");
+
+        talk("HERMIT_DOGE")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.choices.length()").value(1))
+                .andExpect(jsonPath("$.choices[0].text").value("Stay warm."));
+
+        TestPlayers.completeQuest(context, id, "LEG_DAY");
+        talk("HERMIT_DOGE").andExpect(jsonPath("$.choices[0].text").value("Who lives up on the peak?"));
     }
 
     @Test
-    void npcQuestIsNotOnTheBoard() throws Exception {
+    void everyQuestNamesItsGiver() throws Exception {
         mvc.perform(get("/api/characters/{id}/quests", id))
+                .andExpect(jsonPath("$[?(@.giver == null)]").isEmpty())
+                .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].giver").value("Neighbor Doge"))
+                .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].giverLocation").value("Cheems' Doghouse"))
+                .andExpect(jsonPath("$[?(@.code == 'WIG_HUNT')].giver").value("Trench Coat Doge"))
+                .andExpect(jsonPath("$[?(@.code == 'YETI_HUNT')].giver").value("Hermit Doge"))
+                .andExpect(jsonPath("$[?(@.code == 'DEEP_DIG')].giver").value("Miner Doge"))
+                .andExpect(jsonPath("$[?(@.code == 'PIXIE_PAPERWORK')].giverLocation").value("Much Mossy Glade"))
+                .andExpect(jsonPath("$[?(@.code == 'FORBIDDEN_KNOWLEDGE')].giver").value("Librarian Doge"))
                 .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].giver").value("Owner Doge"))
                 .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].giverLocation").value("Tower Office"))
                 .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].requiredLevel").value(3))
                 .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].rewardGold").value(150))
                 .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].rewardItem").value("Gym Card"));
+    }
 
-        mvc.perform(post("/api/characters/{id}/quests/{code}/accept", id, "LEG_DAY"))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.detail")
-                        .value("Quest Never Skip Leg Day is given by Owner Doge in Tower Office. Much talk first."));
+    @Test
+    void questsCannotBeAcceptedOutOfThinAir() throws Exception {
+        mvc.perform(post("/api/characters/{id}/quests/{code}/accept", id, "KAREN_PROBLEMS"))
+                .andExpect(status().is4xxClientError());
+
+        mvc.perform(get("/api/characters/{id}/quests", id))
+                .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].status").value("AVAILABLE"));
+    }
+
+    @Test
+    void neighborShowsAMarkerWhileHeHasWork() throws Exception {
+        mvc.perform(get("/api/characters/{id}", id))
+                .andExpect(jsonPath("$.location.npcs[?(@.code == 'NEIGHBOR_DOGE')].questMarker").value("OFFER"));
+
+        answer("NEIGHBOR_DOGE", "NEIGHBOR_GREETING", 1);
+        answer("NEIGHBOR_DOGE", "NEIGHBOR_GREETING", 2);
+
+        mvc.perform(get("/api/characters/{id}", id))
+                .andExpect(jsonPath("$.location.npcs[?(@.code == 'NEIGHBOR_DOGE')].questMarker", contains(nullValue())));
     }
 
     @Test
@@ -117,17 +147,29 @@ class QuestApiTest {
     }
 
     @Test
-    void enteringTheTargetLocationCompletesVisitQuest() throws Exception {
-        mvc.perform(post("/api/characters/{id}/quests/{code}/accept", id, "MYSTERY_SMELL"));
+    void enteringTheTargetLocationReadiesVisitQuestForTheNeighbor() throws Exception {
+        answer("NEIGHBOR_DOGE", "NEIGHBOR_GREETING", 2)
+                .andExpect(jsonPath("$.node").value("MYSTERY_SMELL.OFFER"))
+                .andExpect(jsonPath("$.log[0]").value("Quest accepted: Much Mystery Smell. Much determination."));
 
         move("NORTH").andExpect(jsonPath("$.log").isEmpty());
         move("WEST").andExpect(jsonPath("$.log").isEmpty());
         move("WEST")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.log[0]").value("Quest progress: Much Mystery Smell 1/1."))
-                .andExpect(jsonPath("$.log[1]").value("QUEST COMPLETE! Much Mystery Smell. Much hero. Very reward."))
-                .andExpect(jsonPath("$.log[2]").value("Cheems gains 25 EXP."))
-                .andExpect(jsonPath("$.log[3]").value("Cheems receives Cheemsburger (COMMON)."));
+                .andExpect(jsonPath("$.log[1]").value(
+                        "Quest ready: Much Mystery Smell. Report back to Neighbor Doge in Cheems' Doghouse."));
+        mvc.perform(get("/api/characters/{id}/quests", id))
+                .andExpect(jsonPath("$[?(@.code == 'MYSTERY_SMELL')].status").value("READY"));
+
+        TestPlayers.teleport(context, id, "CHEEMS_DOGHOUSE");
+        talk("NEIGHBOR_DOGE")
+                .andExpect(jsonPath("$.choices[1].index").value(2))
+                .andExpect(jsonPath("$.choices[1].text").value("Much Mystery Smell: done!"));
+        answer("NEIGHBOR_DOGE", "NEIGHBOR_GREETING", 2)
+                .andExpect(jsonPath("$.log[0]").value("QUEST COMPLETE! Much Mystery Smell. Much hero. Very reward."))
+                .andExpect(jsonPath("$.log[1]").value("Cheems gains 25 EXP."))
+                .andExpect(jsonPath("$.log[2]").value("Cheems receives Cheemsburger (COMMON)."));
 
         mvc.perform(get("/api/characters/{id}/quests", id))
                 .andExpect(jsonPath("$[?(@.code == 'MYSTERY_SMELL')].progress").value(1))
@@ -152,35 +194,50 @@ class QuestApiTest {
                 .content("{\"direction\": \"" + direction + "\"}"));
     }
 
+    private ResultActions talk(String npc) throws Exception {
+        return mvc.perform(post("/api/characters/{id}/npcs/{npc}/talk", id, npc));
+    }
+
+    private ResultActions answer(String npc, String node, int choice) throws Exception {
+        return mvc.perform(post("/api/characters/{id}/npcs/{npc}/answer", id, npc)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"node\": \"" + node + "\", \"choice\": " + choice + "}"));
+    }
+
     @Test
-    void acceptingMakesQuestActive() throws Exception {
-        mvc.perform(post("/api/characters/{id}/quests/{code}/accept", id, "KAREN_PROBLEMS"))
+    void talkingToTheNeighborMakesQuestActive() throws Exception {
+        talk("NEIGHBOR_DOGE")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("ACTIVE"));
+                .andExpect(jsonPath("$.choices[0].index").value(1))
+                .andExpect(jsonPath("$.choices[0].text").value("Why so grumpy, neighbor?"))
+                .andExpect(jsonPath("$.choices[1].text").value("What is that smell?"))
+                .andExpect(jsonPath("$.choices[2].text").value("See you, neighbor."));
+
+        answer("NEIGHBOR_DOGE", "NEIGHBOR_GREETING", 1)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ended").value(true))
+                .andExpect(jsonPath("$.line").value(startsWith("Karens!")));
 
         mvc.perform(get("/api/characters/{id}/quests", id))
                 .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].status").value("ACTIVE"));
     }
 
     @Test
-    void cannotAcceptTwice() throws Exception {
-        mvc.perform(post("/api/characters/{id}/quests/{code}/accept", id, "KAREN_PROBLEMS"));
+    void acceptedQuestIsNotOfferedAgain() throws Exception {
+        answer("NEIGHBOR_DOGE", "NEIGHBOR_GREETING", 1);
 
-        mvc.perform(post("/api/characters/{id}/quests/{code}/accept", id, "KAREN_PROBLEMS"))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.detail").value("Quest Karen Problems was already accepted. Such eager."));
-    }
-
-    @Test
-    void unknownQuestIs404() throws Exception {
-        mvc.perform(post("/api/characters/{id}/quests/{code}/accept", id, "FIND_THE_CHEESEBURGER"))
-                .andExpect(status().isNotFound());
+        talk("NEIGHBOR_DOGE")
+                .andExpect(jsonPath("$.choices[0].text").value("Still working on Karen Problems."))
+                .andExpect(jsonPath("$.choices[1].text").value("What is that smell?"));
+        answer("NEIGHBOR_DOGE", "NEIGHBOR_GREETING", 1)
+                .andExpect(jsonPath("$.log").isEmpty())
+                .andExpect(jsonPath("$.node").value("KAREN_PROBLEMS.IN_PROGRESS"));
     }
 
     @Test
     void killsCountThroughRealFights() throws Exception {
         TestPlayers.grantTalents(context, id, Talent.BITE);
-        mvc.perform(post("/api/characters/{id}/quests/{code}/accept", id, "KAREN_PROBLEMS"));
+        TestPlayers.startQuest(context, id, "KAREN_PROBLEMS");
         rng.set(0.5);
         mvc.perform(post("/api/characters/{id}/move", id).contentType(MediaType.APPLICATION_JSON).content("""
                 {"direction": "EAST"}

@@ -69,6 +69,16 @@ class EnemyDefeatedEventTest {
         return characters.findById(characterId).orElseThrow();
     }
 
+    private void accept(String questCode) {
+        questService.startFor(cheems(), questCode, new GameLog());
+    }
+
+    private GameLog turnIn(String questCode) {
+        GameLog log = new GameLog();
+        questService.turnIn(cheems(), questCode, log);
+        return log;
+    }
+
     @Test
     void defeatingBuffDogeGrantsExperienceLevelsAndGuaranteedLoot() {
         GameLog log = defeat("BUFF_DOGE", "Buff Doge", 160);
@@ -103,8 +113,8 @@ class EnemyDefeatedEventTest {
     }
 
     @Test
-    void bonkingThreeKarensCompletesTheQuestAndGrantsRewards() {
-        questService.accept(characterId, "KAREN_PROBLEMS");
+    void bonkingThreeKarensReadiesTheQuestAndTheNeighborPaysOnTurnIn() {
+        accept("KAREN_PROBLEMS");
         defeat("KAREN_DOGE", "Wild Karen Doge", 20);
         GameLog second = defeat("KAREN_DOGE", "Wild Karen Doge", 20);
 
@@ -116,6 +126,11 @@ class EnemyDefeatedEventTest {
                 "LEVEL UP! Cheems is now level 2. Much stronger!",
                 "Cheems finds 10 gold.",
                 "Quest progress: Karen Problems 3/3.",
+                "Quest ready: Karen Problems. Report back to Neighbor Doge in Cheems' Doghouse.");
+        assertThat(karenProblems().status()).isEqualTo(QuestStatus.READY);
+        assertThat(cheems().getExperience()).isEqualTo(60);
+
+        assertThat(turnIn("KAREN_PROBLEMS").lines()).containsExactly(
                 "QUEST COMPLETE! Karen Problems. Much hero. Very reward.",
                 "Cheems gains 60 EXP.",
                 "Cheems receives Stonks Helmet (EPIC).");
@@ -130,10 +145,12 @@ class EnemyDefeatedEventTest {
 
     @Test
     void legDayNeedsKarenProblemsAndLevelThree() {
-        questService.accept(characterId, "KAREN_PROBLEMS");
+        accept("KAREN_PROBLEMS");
         for (int i = 0; i < 3; i++) {
             defeat("KAREN_DOGE", "Wild Karen Doge", 20);
         }
+        assertThat(legDay().status()).isEqualTo(QuestStatus.LOCKED);
+        turnIn("KAREN_PROBLEMS");
         assertThat(legDay().status()).isEqualTo(QuestStatus.LOCKED);
 
         cheems().gainExperience(30);
@@ -152,7 +169,7 @@ class EnemyDefeatedEventTest {
 
     @Test
     void otherEnemiesDoNotCountTowardsTheQuest() {
-        questService.accept(characterId, "KAREN_PROBLEMS");
+        accept("KAREN_PROBLEMS");
 
         GameLog log = defeat("LIL_DOGE", "Neighbor's Lil Doge", 8);
 
@@ -170,7 +187,7 @@ class EnemyDefeatedEventTest {
 
     @Test
     void lootedWigsCountTowardsTheCollectQuest() {
-        questService.accept(characterId, "WIG_HUNT");
+        accept("WIG_HUNT");
         rng.set(0.2);
 
         GameLog first = defeat("KAREN_DOGE", "Wild Karen Doge", 20);
@@ -184,24 +201,22 @@ class EnemyDefeatedEventTest {
                 "Cheems finds 6 gold.",
                 "Loot! Wild Karen Doge drops Karen's Wig (RARE).",
                 "Quest progress: Manager Material 2/2.",
-                "QUEST COMPLETE! Manager Material. Much hero. Very reward.",
-                "Cheems gains 80 EXP.",
-                "LEVEL UP! Cheems is now level 2. Much stronger!",
-                "Cheems receives Spiky Collar (RARE).");
+                "Quest ready: Manager Material. Report back to Trench Coat Doge in Wow Forest.");
         assertThat(cheems().getInventory()).extracting(slot -> slot.getItem().getCode())
-                .containsExactly("VERY_STICK", "KARENS_WIG", "KARENS_WIG", "SPIKY_COLLAR");
+                .containsExactly("VERY_STICK", "KARENS_WIG", "KARENS_WIG");
     }
 
     @Test
     void collectQuestIgnoresOtherItems() {
-        questService.accept(characterId, "WIG_HUNT");
-        questService.accept(characterId, "KAREN_PROBLEMS");
+        accept("WIG_HUNT");
+        accept("KAREN_PROBLEMS");
 
         defeat("KAREN_DOGE", "Wild Karen Doge", 20);
         defeat("KAREN_DOGE", "Wild Karen Doge", 20);
         GameLog third = defeat("KAREN_DOGE", "Wild Karen Doge", 20);
 
-        assertThat(third.lines()).endsWith("Cheems receives Stonks Helmet (EPIC).");
+        assertThat(third.lines())
+                .endsWith("Quest ready: Karen Problems. Report back to Neighbor Doge in Cheems' Doghouse.");
         assertThat(questService.list(characterId)).filteredOn(quest -> quest.code().equals("WIG_HUNT"))
                 .singleElement().satisfies(quest -> assertThat(quest.progress()).isZero());
     }

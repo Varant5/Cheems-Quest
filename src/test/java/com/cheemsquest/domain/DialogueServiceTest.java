@@ -71,10 +71,11 @@ class DialogueServiceTest {
     }
 
     private void readyForLegDay() {
-        questService.accept(characterId, "KAREN_PROBLEMS");
+        questService.startFor(cheems(), "KAREN_PROBLEMS", new GameLog());
         for (int i = 0; i < 3; i++) {
             events.publishEvent(new EnemyDefeatedEvent(characterId, "KAREN_DOGE", "Wild Karen Doge", 20, new GameLog()));
         }
+        questService.turnIn(cheems(), "KAREN_PROBLEMS", new GameLog());
         cheems().gainExperience(300);
     }
 

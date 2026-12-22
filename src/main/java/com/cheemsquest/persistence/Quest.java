@@ -75,7 +75,7 @@ public class Quest {
     @Column(name = "reward_gold", nullable = false)
     private int rewardGold;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "giver_npc_code")
     private Npc giver;
 
@@ -96,10 +96,6 @@ public class Quest {
 
     public Optional<Integer> requiredLevel() {
         return Optional.ofNullable(requiredLevel);
-    }
-
-    public Optional<Npc> giver() {
-        return Optional.ofNullable(giver);
     }
 
     public QuestObjective objective() {

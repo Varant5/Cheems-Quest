@@ -313,7 +313,7 @@ class DungeonRoomApiTest {
     @Test
     void beatingTheBossClearsTheMinesAndPaysOut() throws Exception {
         TestPlayers.completeQuest(context, id, "LEG_DAY");
-        mvc.perform(post("/api/characters/{id}/quests/{code}/accept", id, "DEEP_DIG")).andExpect(status().isOk());
+        TestPlayers.startQuest(context, id, "DEEP_DIG");
         startRun(seedWhere(layout -> true));
         UUID runId = jdbc.queryForObject("select id from dungeon_run where character_id = ? and status = 'ACTIVE'",
                 UUID.class, UUID.fromString(id));
@@ -337,7 +337,7 @@ class DungeonRoomApiTest {
                 .andExpect(jsonPath("$.log", hasItem("Cheems gains 150 EXP.")))
                 .andExpect(jsonPath("$.log", hasItem("Hoard prize: Golden Pickaxe (EPIC)!")))
                 .andExpect(jsonPath("$.log", hasItem("Quest progress: Much Deep, Very Dig 1/1.")))
-                .andExpect(jsonPath("$.log", hasItem("QUEST COMPLETE! Much Deep, Very Dig. Much hero. Very reward.")));
+                .andExpect(jsonPath("$.log", hasItem("Quest ready: Much Deep, Very Dig. Report back to Miner Doge in Echo Cave.")));
 
         int bossGold = jdbc.queryForObject("select bag_gold from dungeon_run where id = ?", Integer.class, runId) - 40;
         assertThat(bossGold).isBetween(70, 110);
@@ -347,7 +347,9 @@ class DungeonRoomApiTest {
         mvc.perform(get("/api/characters/{id}/dungeon", id)).andExpect(status().isNotFound());
         mvc.perform(get("/api/characters/{id}/inventory", id))
                 .andExpect(jsonPath("$.items[*].code", hasItem("GOLDEN_PICKAXE")))
-                .andExpect(jsonPath("$.items[*].code", hasItem("LUCKY_DICE")));
+                .andExpect(jsonPath("$.items[*].code", not(hasItem("LUCKY_DICE"))));
+        mvc.perform(get("/api/characters/{id}/quests", id))
+                .andExpect(jsonPath("$[?(@.code == 'DEEP_DIG')].status").value("READY"));
     }
 
     private void clearEntrance() throws Exception {

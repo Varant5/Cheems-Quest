@@ -64,11 +64,7 @@ public class QuestProgress {
         }
         progress++;
         if (quest.objective().isMet(progress)) {
-            if (quest.giver().isPresent()) {
-                status = QuestStatus.READY;
-            } else {
-                complete();
-            }
+            status = QuestStatus.READY;
         }
         return status;
     }
@@ -77,10 +73,6 @@ public class QuestProgress {
         if (status != QuestStatus.READY) {
             throw new IllegalStateException("quest " + quest.getCode() + " is not ready to turn in");
         }
-        complete();
-    }
-
-    private void complete() {
         status = QuestStatus.COMPLETED;
         completedAt = Instant.now();
     }

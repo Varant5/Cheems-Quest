@@ -231,7 +231,7 @@ class CharacterApiTest {
         intruder.perform(post("/api/characters/{id}/encounter/action", mine).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"skill\": \"BONK\"}"))
                 .andExpect(status().isForbidden());
-        intruder.perform(post("/api/characters/{id}/quests/{code}/accept", mine, "KAREN_PROBLEMS"))
+        intruder.perform(post("/api/characters/{id}/npcs/{npc}/talk", mine, "NEIGHBOR_DOGE"))
                 .andExpect(status().isForbidden());
 
         mvc.perform(get("/api/characters/{id}", mine))

@@ -3,7 +3,6 @@ package com.cheemsquest.domain;
 import com.cheemsquest.engine.quest.QuestStatus;
 import com.cheemsquest.persistence.GameCharacter;
 import com.cheemsquest.persistence.GameCharacterRepository;
-import com.cheemsquest.persistence.Npc;
 import com.cheemsquest.persistence.Quest;
 import com.cheemsquest.persistence.QuestProgress;
 import com.cheemsquest.persistence.QuestProgressRepository;
@@ -46,18 +45,6 @@ public class QuestService {
                 .toList();
     }
 
-    @Transactional
-    public QuestView accept(UUID characterId, String questCode) {
-        GameCharacter character = load(characterId);
-        Quest quest = find(questCode);
-        Optional<Npc> giver = quest.giver();
-        if (giver.isPresent() && !progressByQuest(characterId).containsKey(questCode)) {
-            throw new GameRuleException("Quest " + quest.getName() + " is given by " + giver.get().getName()
-                    + " in " + giver.get().getLocation().getName() + ". Much talk first.");
-        }
-        return QuestView.from(start(character, quest));
-    }
-
     Map<String, QuestStatus> statuses(GameCharacter character) {
         QuestCodes codes = QuestCodes.of(progresses.findByCharacterId(character.getId()));
         Map<String, QuestStatus> statuses = new HashMap<>();
@@ -83,7 +70,7 @@ public class QuestService {
         questRewards.grant(character, quest, log);
     }
 
-    private QuestProgress start(GameCharacter character, Quest quest) {
+    private void start(GameCharacter character, Quest quest) {
         QuestCodes codes = QuestCodes.of(progresses.findByCharacterId(character.getId()));
         if (codes.started().contains(quest.getCode())) {
             throw new GameRuleException("Quest " + quest.getName() + " was already accepted. Such eager.");
@@ -97,7 +84,7 @@ public class QuestService {
             throw new GameRuleException("Quest " + quest.getName() + " needs level " + level.get()
                     + ". Such weak. Very train.");
         }
-        return progresses.save(new QuestProgress(character, quest));
+        progresses.save(new QuestProgress(character, quest));
     }
 
     private Map<String, QuestProgress> progressByQuest(UUID characterId) {

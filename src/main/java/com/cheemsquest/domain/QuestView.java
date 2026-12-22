@@ -3,7 +3,6 @@ package com.cheemsquest.domain;
 import com.cheemsquest.engine.quest.ObjectiveType;
 import com.cheemsquest.engine.quest.QuestStatus;
 import com.cheemsquest.persistence.Item;
-import com.cheemsquest.persistence.Npc;
 import com.cheemsquest.persistence.Quest;
 import com.cheemsquest.persistence.QuestProgress;
 
@@ -37,7 +36,6 @@ public record QuestView(
                 quest.getObjectiveType(), quest.targetName(), quest.getRequiredAmount(), progress, status,
                 quest.getRewardExp(), quest.getRewardGold(), quest.rewardItem().map(Item::getName).orElse(null),
                 quest.prerequisite().map(Quest::getName).orElse(null), quest.requiredLevel().orElse(null),
-                quest.giver().map(Npc::getName).orElse(null),
-                quest.giver().map(giver -> giver.getLocation().getName()).orElse(null));
+                quest.getGiver().getName(), quest.getGiver().getLocation().getName());
     }
 }

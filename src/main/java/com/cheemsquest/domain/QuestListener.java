@@ -2,8 +2,7 @@ package com.cheemsquest.domain;
 
 import com.cheemsquest.engine.quest.ObjectiveType;
 import com.cheemsquest.engine.quest.QuestStatus;
-import com.cheemsquest.persistence.GameCharacter;
-import com.cheemsquest.persistence.GameCharacterRepository;
+import com.cheemsquest.persistence.Npc;
 import com.cheemsquest.persistence.Quest;
 import com.cheemsquest.persistence.QuestProgress;
 import com.cheemsquest.persistence.QuestProgressRepository;
@@ -19,8 +18,6 @@ import java.util.UUID;
 class QuestListener {
 
     private final QuestProgressRepository progresses;
-    private final GameCharacterRepository characters;
-    private final QuestRewards questRewards;
 
     @EventListener
     @Order(ListenerOrder.QUEST)
@@ -55,13 +52,10 @@ class QuestListener {
             QuestStatus status = progress.advance();
             log.add("Quest progress: " + quest.getName() + " " + progress.getProgress() + "/"
                     + quest.getRequiredAmount() + ".");
-            if (status == QuestStatus.COMPLETED) {
-                GameCharacter character = characters.findById(characterId)
-                        .orElseThrow(() -> new NotFoundException("Character " + characterId + " not found"));
-                questRewards.grant(character, quest, log);
-            } else if (status == QuestStatus.READY) {
-                quest.giver().ifPresent(giver -> log.add("Quest ready: " + quest.getName() + ". Report back to "
-                        + giver.getName() + " in " + giver.getLocation().getName() + "."));
+            if (status == QuestStatus.READY) {
+                Npc giver = quest.getGiver();
+                log.add("Quest ready: " + quest.getName() + ". Report back to " + giver.getName() + " in "
+                        + giver.getLocation().getName() + ".");
             }
         }
     }

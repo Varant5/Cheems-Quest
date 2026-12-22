@@ -2944,7 +2944,7 @@ function renderQuests(quests) {
             .filter(Boolean).join(", ");
         const task = {
             LOCKED: `Requires: ${requires}`,
-            AVAILABLE: quest.giver ? `Talk to ${quest.giver} in ${quest.giverLocation}` : objective,
+            AVAILABLE: `Talk to ${quest.giver} in ${quest.giverLocation}`,
             READY: `Report back to ${quest.giver} in ${quest.giverLocation}`
         }[quest.status] || objective;
         const meta = `${task} · Reward: ${reward}`;
@@ -2955,19 +2955,8 @@ function renderQuests(quests) {
             el("p", {textContent: quest.description}),
             started ? progress : null,
             el("div", {className: "row meta"},
-                el("span", {textContent: meta}),
-                quest.status === "AVAILABLE" && !quest.giver
-                    ? el("button", {type: "button", className: "primary", textContent: "Accept", onclick: () => acceptQuest(quest)})
-                    : null));
+                el("span", {textContent: meta})));
     }));
-}
-
-async function acceptQuest(quest) {
-    await guarded(async () => {
-        await api("POST", `/characters/${state.character.id}/quests/${quest.code}/accept`);
-        renderQuests(await api("GET", `/characters/${state.character.id}/quests`));
-        log(`Quest accepted: ${quest.name}. Much determination.`, "level");
-    });
 }
 
 function showPanel(panel) {
