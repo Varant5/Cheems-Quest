@@ -1127,6 +1127,8 @@ kbd {
 .float.damage { color: var(--bad); }
 .float.crit { color: var(--legendary); font-size: 26px; }
 .float.heal { color: var(--good); }
+.float.mana { color: var(--mana); }
+.float.stamina { color: var(--stamina); }
 .float.poison { color: #a875e0; }
 .float.bleed { color: #e0475b; }
 .float.burn { color: #f08a24; }

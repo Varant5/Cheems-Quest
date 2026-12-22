@@ -32,7 +32,7 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 - **Balance tested by simulation**: thousands of simulated fights per class and level check that every area is winnable but not free.
 - **Items and equipment** in four slots, with rarities from COMMON to LEGENDARY.
 - **Weighted loot tables** with a drop chance per enemy, plus gold drops.
-- **Gold economy**: sell loot, buy Cheemsburgers, Lucky Dice, Doge Coins and elemental off-hands for wizards in the doghouse shop.
+- **Gold economy**: sell loot, buy food that heals, mana and stamina potions for long fights, Lucky Dice, Doge Coins and elemental off-hands for wizards in the shops of the doghouse, the market square and the Monk's Nook.
 - **Crafting** at the doghouse workbench: turn sticks, fur, crystals, ancient pages and boss trophies into better gear, up to a legendary necklace, a legendary grimoire and a legendary stiletto.
 - **Quests** to defeat enemies, visit places, find items or clear a dungeon, taken from and reported back to NPCs, with EXP or item rewards and follow-up quests that unlock in a chain.
 - **Accounts** with JWT authentication. Players can only touch their own characters.
@@ -49,7 +49,7 @@ docker compose up --build
 ```
 
 Open <http://localhost:8080>, register and play in the browser. Move by clicking the signposts on the scene or with `WASD` / arrow keys,
-fight with learned skills on `1`-`5`, use a Cheemsburger or Lucky Dice mid-fight with `6`+, click an enemy to target it.
+fight with learned skills on `1`-`5`, use food, a potion or Lucky Dice mid-fight with `6`+, click an enemy to target it.
 Open the skill tree with `K`, the attributes with `C` and the world map with `M`. Click the stall or the anvil in the doghouse to shop and craft.
 
 Prefer raw HTTP? Swagger UI lives at <http://localhost:8080/swagger-ui.html>: register, click **Authorize**,
@@ -295,6 +295,12 @@ Four safe places are **safehouses**: Cheems' Doghouse, the Buff Doge Tower recep
 Market Square. A ⛺ marks them on the map. From any safehouse Cheems can take the waypoint to another one he has
 already found, with no fights on the way. The last safehouse he entered is where he wakes up after fainting, and
 attributes and talents can be reset in any of them.
+
+Shops sell food in three sizes (Cheemsburger 30 HP, Double Cheemsburger 80 HP, Much Feast Platter 160 HP) and
+potions for the class resource: Blue Bork Soda and Galaxy Brain Juice for wizards' mana, Energy Bone and Zoomies Drink
+for stamina. Mana and stamina refill between fights, so potions only work mid-fight, cost the turn and are refused
+when the pool is already full or the drink is for the other resource. The doghouse sells the small ones, the market
+square the big food and stamina, and Monk Doge in the Monk's Nook keeps a stall for wizards next to his tea.
 
 Gated exits only open when Cheems reaches a level, finishes a quest or carries an item. {Bonk Mines} and
 {Forbidden Archive} are dungeons entered from Echo Cave and the Forbidden Section. The way back is always open.

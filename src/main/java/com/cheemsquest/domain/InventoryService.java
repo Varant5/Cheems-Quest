@@ -55,6 +55,10 @@ public class InventoryService {
         if (item.getEffect() == ItemEffect.GUARANTEED_CRIT) {
             throw new GameRuleException(item.getName() + " only works in a fight. Save it for a bonk.");
         }
+        if (item.getEffect().restoredResource().isPresent()) {
+            throw new GameRuleException(item.getName() + " only works in a fight. Mana and stamina refill on their "
+                    + "own between fights.");
+        }
         if (item.getEffect() == ItemEffect.HEAL && character.getCurrentHp() >= character.stats().maxHp()) {
             throw new GameRuleException("Already at full HP. Save the " + item.getName() + " for later.");
         }

@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.context.WebApplicationContext;
 
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -52,7 +53,7 @@ class HealerApiTest {
                 .andExpect(jsonPath("$.hp").value(10))
                 .andExpect(jsonPath("$.encounter").doesNotExist())
                 .andExpect(jsonPath("$.location.healPricePerHp").value(2))
-                .andExpect(jsonPath("$.location.features[0].feature").value("HEALER"));
+                .andExpect(jsonPath("$.location.features[*].feature").value(contains("SHOP", "HEALER")));
     }
 
     @Test

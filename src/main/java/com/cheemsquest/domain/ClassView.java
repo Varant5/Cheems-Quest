@@ -6,6 +6,7 @@ import com.cheemsquest.engine.attribute.CombatBonus;
 import com.cheemsquest.engine.attribute.CombatStats;
 import com.cheemsquest.engine.attribute.ScalingProfile;
 import com.cheemsquest.engine.hero.CharacterClass;
+import com.cheemsquest.engine.model.ResourceType;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -19,13 +20,15 @@ public record ClassView(
         Attribute mainAttribute,
         Attributes startingAttributes,
         CombatStats startingStats,
-        Map<Attribute, String> attributeEffects) {
+        Map<Attribute, String> attributeEffects,
+        ResourceType resource) {
 
     static ClassView of(CharacterClass characterClass) {
         ScalingProfile profile = characterClass.profile();
         return new ClassView(characterClass, characterClass.displayName(), characterClass.description(),
                 profile.mainAttribute(), profile.startingAttributes(),
-                profile.combatStats(profile.startingAttributes(), CombatBonus.NONE), effects(profile));
+                profile.combatStats(profile.startingAttributes(), CombatBonus.NONE), effects(profile),
+                characterClass.resourcePool().type());
     }
 
     static Map<Attribute, String> effects(ScalingProfile profile) {

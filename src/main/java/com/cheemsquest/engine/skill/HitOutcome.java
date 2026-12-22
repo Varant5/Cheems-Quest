@@ -6,6 +6,7 @@ public enum HitOutcome {
     MISS,
     HEAL,
     LUCK,
+    RESTORE,
     EFFECT,
     BLINDED;
 

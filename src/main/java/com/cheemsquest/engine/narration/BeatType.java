@@ -7,6 +7,7 @@ public enum BeatType {
     MISS,
     HEAL,
     LUCK,
+    RESTORE,
     STATUS,
     POISON,
     STUNNED,

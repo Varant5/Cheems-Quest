@@ -424,7 +424,8 @@ public class GameCharacter {
                 mainAttributeBonus += item.getEffectPower();
                 yield item.getEffectPower();
             }
-            case GUARANTEED_CRIT -> throw new IllegalArgumentException(item.getCode() + " only works in a fight");
+            case GUARANTEED_CRIT, RESTORE_MANA, RESTORE_STAMINA ->
+                    throw new IllegalArgumentException(item.getCode() + " only works in a fight");
         };
         inventory.remove(slot);
         return effect;

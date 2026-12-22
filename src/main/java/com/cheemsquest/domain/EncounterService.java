@@ -10,6 +10,8 @@ import com.cheemsquest.engine.combat.RoundResult;
 import com.cheemsquest.engine.combat.Summoner;
 import com.cheemsquest.engine.item.ItemEffect;
 import com.cheemsquest.engine.model.Combatant;
+import com.cheemsquest.engine.model.ResourcePool;
+import com.cheemsquest.engine.model.ResourceType;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.engine.narration.BattleNarrator;
@@ -133,6 +135,16 @@ public class EncounterService {
         }
         if (item.getEffect() == ItemEffect.GUARANTEED_CRIT && encounter.isPlayerLucky()) {
             throw new GameRuleException("Already feeling lucky. Save the " + item.getName() + " for later.");
+        }
+        ResourcePool pool = character.getCharacterClass().resourcePool();
+        Optional<ResourceType> restored = item.getEffect().restoredResource();
+        if (restored.isPresent() && restored.get() != pool.type()) {
+            throw new GameRuleException(character.getName() + " runs on " + pool.type().displayName().toLowerCase()
+                    + ", not " + restored.get().displayName().toLowerCase() + ". Much wrong drink.");
+        }
+        if (restored.isPresent() && encounter.getPlayerResource() >= pool.max()) {
+            throw new GameRuleException("Already full of " + pool.type().displayName().toLowerCase() + ". Save the "
+                    + item.getName() + " for later.");
         }
         boolean stunned = encounter.statusesOf(Encounter.PLAYER).stream()
                 .anyMatch(effect -> effect.type() == StatusType.STUN);

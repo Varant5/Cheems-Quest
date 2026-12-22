@@ -156,8 +156,10 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
 const SCENE_DEBUG = new URLSearchParams(window.location.search).get("debug") === "scene";
 const ITEM_FALLBACK_ICONS = {
     WEAPON: "🗡️", OFF_HAND: "🛡️", HEAD: "🎩", NECK: "📿", BODY: "🧥", GLOVES: "🧤", BOOTS: "🥾", RING: "💍",
-    HEAL: "🍔", GUARANTEED_CRIT: "🎲", PERMANENT_MAIN_ATTRIBUTE: "🪙", MATERIAL: "💎"
+    HEAL: "🍔", GUARANTEED_CRIT: "🎲", PERMANENT_MAIN_ATTRIBUTE: "🪙", MATERIAL: "💎",
+    RESTORE_MANA: "🧪", RESTORE_STAMINA: "🦴"
 };
+const RESTORED_RESOURCE = {RESTORE_MANA: "MANA", RESTORE_STAMINA: "STAMINA"};
 const HERO_AVATARS = {
     WARRIOR: "assets/img/hero/cheems.webp",
     MAGE: "assets/img/hero/mage.webp",
@@ -2576,6 +2578,11 @@ function playBeat(event, hp, result, index) {
         case "LUCK":
             floatText(target, "🍀", "info");
             break;
+        case "RESTORE": {
+            const resource = state.encounter?.resource?.type || myResource();
+            floatText(target, `+${amount} ${resource === "MANA" ? "MP" : "SP"}`, resource.toLowerCase());
+            break;
+        }
         case "STATUS":
             floatText(target, statusIcon(event.status), "info");
             addAura(fighter(target), event.status);
@@ -2696,7 +2703,12 @@ async function playAction(body) {
 
 function combatItems() {
     const items = state.inventory ? state.inventory.items : [];
-    return items.filter((item) => item.effect === "HEAL" || item.effect === "GUARANTEED_CRIT");
+    return items.filter((item) => item.effect === "HEAL" || item.effect === "GUARANTEED_CRIT"
+        || (RESTORED_RESOURCE[item.effect] && RESTORED_RESOURCE[item.effect] === myResource()));
+}
+
+function myResource() {
+    return state.character ? classOf(state.character.characterClass)?.resource : undefined;
 }
 
 function renderCombatItems() {
@@ -2712,11 +2724,14 @@ function renderCombatItems() {
     $("#combat-items").replaceChildren(...items.map((item, index) => {
         const fullHp = item.effect === "HEAL" && state.character.hp >= state.character.maxHp;
         const alreadyLucky = item.effect === "GUARANTEED_CRIT" && state.encounter.lucky;
+        const resource = state.encounter.resource;
+        const fullResource = Boolean(RESTORED_RESOURCE[item.effect]) && resource && resource.current >= resource.max;
         return el("button", {
                 type: "button",
                 className: "combat-item",
-                disabled: fullHp || alreadyLucky,
-                title: fullHp ? "Already at full HP" : alreadyLucky ? "Already feeling lucky" : "Uses your turn",
+                disabled: fullHp || alreadyLucky || fullResource,
+                title: fullHp ? "Already at full HP" : alreadyLucky ? "Already feeling lucky"
+                    : fullResource ? `Already full of ${resource.type.toLowerCase()}` : "Uses your turn",
                 onclick: () => actWithItem(item)
             },
             index < 10 - FIRST_ITEM_KEY ? el("kbd", {textContent: String(index + FIRST_ITEM_KEY)}) : null,
@@ -2925,7 +2940,11 @@ function itemDetails(item, items) {
             : `${itemMeta(item)} · sells for ${item.sellValue} gold`}),
         statCompare(item, items),
         el("div", {className: "actions item-actions"},
-            item.effect
+            RESTORED_RESOURCE[item.effect]
+                ? el("button", {type: "button", className: "secondary locked", textContent: "Fight only", disabled: true,
+                    title: usableByMe(item) ? "Drink it in a fight, between fights it refills on its own"
+                        : classTag(item).slice(3)})
+                : item.effect
                 ? button("primary", "Use", () => useItem(item))
                 : item.slot
                     ? el("button", {
@@ -3015,21 +3034,31 @@ function effectText(item) {
         case "HEAL": return `heals ${item.effectPower} HP`;
         case "PERMANENT_MAIN_ATTRIBUTE": return `+${item.effectPower} ${mainAttributeLabel()} forever`;
         case "GUARANTEED_CRIT": return "next attack crits";
+        case "RESTORE_MANA": return `restores ${item.effectPower} mana in a fight`;
+        case "RESTORE_STAMINA": return `restores ${item.effectPower} stamina in a fight`;
         default: return "";
     }
 }
 
 function usableByMe(item) {
+    const resource = RESTORED_RESOURCE[item.effect];
+    if (resource) {
+        return resource === myResource();
+    }
     return !item.requiredClass || item.requiredClass === state.character.characterClass;
 }
 
 function classTag(item) {
+    const resource = RESTORED_RESOURCE[item.effect];
+    if (resource) {
+        return ` · for ${resource === "MANA" ? "mana" : "stamina"} users only`;
+    }
     return item.requiredClass ? ` · ${classOf(item.requiredClass)?.name || item.requiredClass} only` : "";
 }
 
 function itemMeta(item) {
     if (item.effect) {
-        return `CONSUMABLE · ${item.rarity} · ${effectText(item)}`;
+        return `CONSUMABLE · ${item.rarity} · ${effectText(item)}${usableByMe(item) ? "" : classTag(item)}`;
     }
     return item.slot
         ? [[slotLabel(item.slot), gripText(item)].filter(Boolean).join(" "), item.rarity,

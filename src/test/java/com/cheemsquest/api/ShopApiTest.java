@@ -78,7 +78,7 @@ class ShopApiTest {
     }
 
     @Test
-    void doghouseSellsFoodDiceCoinsAndMageOffHandsSortedByPrice() throws Exception {
+    void doghouseSellsFoodPotionsDiceCoinsAndMageOffHandsSortedByPrice() throws Exception {
         mvc.perform(get("/api/characters/{id}", id))
                 .andExpect(jsonPath("$.location.shop").value(true));
 
@@ -89,16 +89,17 @@ class ShopApiTest {
                 .andExpect(jsonPath("$.keeper.name").value("Shopkeeper Doge"))
                 .andExpect(jsonPath("$.gold").value(0))
                 .andExpect(jsonPath("$.offers[*].code").value(contains(
-                        "CHEEMSBURGER", "BATTERY_ORB", "MATCHBOX_TOME", "PET_ROCK", "WATER_BALLOON_ORB", "LUCKY_DICE",
+                        "CHEEMSBURGER", "BATTERY_ORB", "BORK_SODA", "ENERGY_BONE", "MATCHBOX_TOME", "PET_ROCK",
+                        "WATER_BALLOON_ORB", "LUCKY_DICE",
                         "DOGE_COIN")))
                 .andExpect(jsonPath("$.offers[0].price").value(15))
                 .andExpect(jsonPath("$.offers[0].effect").value("HEAL"))
                 .andExpect(jsonPath("$.offers[0].effectPower").value(30))
                 .andExpect(jsonPath("$.offers[1].price").value(25))
-                .andExpect(jsonPath("$.offers[6].price").value(500))
-                .andExpect(jsonPath("$.offers[6].effect").value("PERMANENT_MAIN_ATTRIBUTE"))
-                .andExpect(jsonPath("$.offers[6].effectPower").value(1))
-                .andExpect(jsonPath("$.offers[6].description", containsString("+1 to your main attribute")));
+                .andExpect(jsonPath("$.offers[8].price").value(500))
+                .andExpect(jsonPath("$.offers[8].effect").value("PERMANENT_MAIN_ATTRIBUTE"))
+                .andExpect(jsonPath("$.offers[8].effectPower").value(1))
+                .andExpect(jsonPath("$.offers[8].description", containsString("+1 to your main attribute")));
     }
 
     @Test
@@ -111,8 +112,9 @@ class ShopApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.keeper.code").value("fence"))
                 .andExpect(jsonPath("$.keeper.greeting", containsString("fell off a cart")))
-                .andExpect(jsonPath("$.offers[*].code").value(contains("CHEEMSBURGER", "LUCKY_DICE", "BANDIT_MASK")))
-                .andExpect(jsonPath("$.offers[2].requiredClass").value("ROGUE"));
+                .andExpect(jsonPath("$.offers[*].code").value(contains("CHEEMSBURGER", "ENERGY_BONE",
+                        "DOUBLE_CHEEMSBURGER", "LUCKY_DICE", "ZOOMIES_DRINK", "FEAST_PLATTER", "BANDIT_MASK")))
+                .andExpect(jsonPath("$.offers[6].requiredClass").value("ROGUE"));
     }
 
     @Test

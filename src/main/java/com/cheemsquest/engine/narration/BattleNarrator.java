@@ -118,6 +118,10 @@ public final class BattleNarrator {
                         name + " heals " + hit.damage() + " HP. " + healFlavor(result));
                 case LUCK -> Beat.on(BeatType.LUCK, user, target, 0,
                         name + " feels lucky. The next attack will crit!");
+                case RESTORE -> Beat.on(BeatType.RESTORE, user, target, hit.damage(),
+                        name + " restores " + hit.damage() + " "
+                                + target.getPool().map(pool -> pool.type().displayName()).orElse("energy")
+                                + ". Much refresh.");
                 case BLINDED -> Beat.on(BeatType.MISS, user, target, 0,
                         user.getName() + " can't see a thing and misses " + name + ".");
                 case EFFECT -> null;
