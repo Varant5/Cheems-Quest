@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -34,8 +35,11 @@ public class QuestService {
         GameCharacter character = load(characterId);
         Map<String, QuestProgress> progressByQuest = progressByQuest(characterId);
         QuestCodes codes = QuestCodes.of(List.copyOf(progressByQuest.values()));
+        Set<String> visited = character.visitedLocationCodes();
 
         return quests.findAll(Sort.by("code")).stream()
+                .filter(quest -> progressByQuest.containsKey(quest.getCode())
+                        || visited.contains(quest.getGiver().getLocation().getCode()))
                 .map(quest -> {
                     QuestProgress progress = progressByQuest.get(quest.getCode());
                     return progress != null

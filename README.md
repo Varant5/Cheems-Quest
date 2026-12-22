@@ -128,7 +128,7 @@ curl -s -X POST localhost:8080/api/characters/$ID/encounter/action \
 | GET | `/api/characters/{id}/workbench` | Recipes with owned ingredients and how many can be crafted |
 | POST | `/api/characters/{id}/workbench/craft` | Craft items from unequipped ingredients |
 | POST | `/api/characters/{id}/heal` | Pay the healer in the current location for missing HP (partial if gold runs out) |
-| GET | `/api/characters/{id}/quests` | Quest log |
+| GET | `/api/characters/{id}/quests` | Quest log: taken quests plus those of givers in visited places |
 | POST | `/api/characters/{id}/npcs/{npc}/talk` | Start talking to an NPC in the current location |
 | POST | `/api/characters/{id}/npcs/{npc}/answer` | Pick an answer; some accept or turn in a quest |
 | GET | `/api/dungeons` | Dungeons with their entrance and required level |
@@ -282,8 +282,10 @@ reached by stairs (R / F):
 
 The map shows the floor Cheems stands on, and a ⇅ marks a location with stairs.
 
-Every quest comes from an NPC. Neighbor Doge lives in the doghouse next door and hands out the first two. A ! over an
-NPC means a quest to take, a ? means one to report back. Simple quest givers need no dialogue tree: a quest row holds
+Every quest comes from an NPC, and the quest log only lists quests already taken and those of givers in places
+Cheems has visited, sorted into Active, Available, Completed and All. Neighbor Doge lives in the doghouse next door
+and hands out the first two. A ! over an NPC means a quest to take, a ? means one
+to report back. Simple quest givers need no dialogue tree: a quest row holds
 what Cheems asks and what the giver says when offering it, while it is in progress, when Cheems is too weak and on
 turn-in, and the giver's greeting lists those answers on its own. Owner Doge in the Tower Office has a hand-written
 tree: he hands out Never Skip Leg Day once Cheems is strong enough, takes the report back and pays out, and greets

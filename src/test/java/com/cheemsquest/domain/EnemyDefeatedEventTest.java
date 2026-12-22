@@ -8,6 +8,8 @@ import com.cheemsquest.engine.quest.QuestStatus;
 import com.cheemsquest.persistence.GameCharacter;
 import com.cheemsquest.persistence.GameCharacterRepository;
 import com.cheemsquest.persistence.InventorySlot;
+import com.cheemsquest.persistence.Location;
+import com.cheemsquest.persistence.LocationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +32,9 @@ class EnemyDefeatedEventTest {
 
     @Autowired
     private GameCharacterRepository characters;
+
+    @Autowired
+    private LocationRepository locations;
 
     @Autowired
     private ApplicationEventPublisher events;
@@ -145,6 +150,9 @@ class EnemyDefeatedEventTest {
 
     @Test
     void legDayNeedsKarenProblemsAndLevelThree() {
+        Location home = cheems().getLocation();
+        cheems().moveTo(locations.findById("BUFF_DOGE_OFFICE").orElseThrow());
+        cheems().moveTo(home);
         accept("KAREN_PROBLEMS");
         for (int i = 0; i < 3; i++) {
             defeat("KAREN_DOGE", "Wild Karen Doge", 20);

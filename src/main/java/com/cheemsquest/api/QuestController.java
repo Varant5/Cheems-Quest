@@ -30,7 +30,9 @@ class QuestController {
     private final QuestService questService;
 
     @GetMapping
-    @Operation(summary = "List quests", description = "Every quest with this character's progress: LOCKED, AVAILABLE, ACTIVE, READY or COMPLETED. Quests are accepted and turned in by talking to their giver.")
+    @Operation(summary = "List quests", description = "Quests this character has taken, plus those of givers in places it has visited, with their "
+            + "status: LOCKED, AVAILABLE, ACTIVE, READY or COMPLETED. Quests are accepted and turned in by talking to "
+            + "their giver.")
     @ApiResponse(responseCode = "200", description = "Quest log")
     @ApiResponse(responseCode = "404", description = "No such character",
             content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))

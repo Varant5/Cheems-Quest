@@ -195,6 +195,8 @@ const state = {
     workbench: null,
     inventory: null,
     inventoryFilter: "all",
+    quests: [],
+    questFilter: "active",
     selectedItem: null,
     skillTree: null,
     classes: null,
@@ -463,6 +465,7 @@ async function enterGame(id) {
     state.character = character;
     state.selectedItem = null;
     state.inventoryFilter = "all";
+    state.questFilter = "active";
     state.skillTree = skillTree;
     state.dungeons = dungeons;
     state.attributes = attributes;
@@ -2982,8 +2985,35 @@ async function toggleItem(item) {
     });
 }
 
+const QUEST_FILTERS = {
+    active: {label: "Active", statuses: ["READY", "ACTIVE"], empty: "No quests in progress. Look for a ! over an NPC."},
+    available: {label: "Available", statuses: ["AVAILABLE", "LOCKED"], empty: "Nobody you met has work. Much explore."},
+    completed: {label: "Completed", statuses: ["COMPLETED"], empty: "Nothing finished yet. Such fresh."},
+    all: {label: "All", statuses: ["READY", "ACTIVE", "AVAILABLE", "LOCKED", "COMPLETED"], empty: "No quests known yet."}
+};
+
 function renderQuests(quests) {
-    $("#quests").replaceChildren(...quests.map((quest) => {
+    state.quests = quests;
+    const filter = QUEST_FILTERS[state.questFilter] ? state.questFilter : "active";
+    const inFilter = (key) => quests.filter((quest) => QUEST_FILTERS[key].statuses.includes(quest.status));
+    $("#quest-filters").replaceChildren(...Object.entries(QUEST_FILTERS).map(([key, {label}]) => el("button", {
+            type: "button",
+            className: `chip${filter === key ? " active" : ""}`,
+            ariaPressed: String(filter === key),
+            onclick: () => {
+                state.questFilter = key;
+                renderQuests(state.quests);
+            }
+        },
+        `${label} `,
+        el("span", {className: "chip-count", textContent: inFilter(key).length}))));
+    const order = QUEST_FILTERS.all.statuses;
+    const shown = inFilter(filter).sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
+    if (!shown.length) {
+        $("#quest-list").replaceChildren(el("li", {className: "muted small", textContent: QUEST_FILTERS[filter].empty}));
+        return;
+    }
+    $("#quest-list").replaceChildren(...shown.map((quest) => {
         const progress = el("div", {className: "bar"}, el("div", {className: "fill exp"}));
         progress.firstChild.style.width = `${(quest.progress / quest.requiredAmount) * 100}%`;
         const reward = [`${quest.rewardExp} EXP`, quest.rewardGold ? `${quest.rewardGold} gold` : null, quest.rewardItem]

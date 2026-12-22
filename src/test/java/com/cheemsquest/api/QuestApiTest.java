@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.context.WebApplicationContext;
 
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -44,10 +45,29 @@ class QuestApiTest {
     }
 
     @Test
+    void questsOfUnmetGiversStayHidden() throws Exception {
+        mvc.perform(get("/api/characters/{id}/quests", id))
+                .andExpect(jsonPath("$[*].code", containsInAnyOrder("KAREN_PROBLEMS", "MYSTERY_SMELL")));
+
+        TestPlayers.visit(context, id, "WOW_FOREST", "BUFF_DOGE_OFFICE");
+        mvc.perform(get("/api/characters/{id}/quests", id))
+                .andExpect(jsonPath("$[*].code",
+                        containsInAnyOrder("KAREN_PROBLEMS", "MYSTERY_SMELL", "WIG_HUNT", "LEG_DAY")));
+    }
+
+    @Test
+    void takenQuestsStayInTheLogEvenFromUnvisitedGivers() throws Exception {
+        TestPlayers.startQuest(context, id, "DEEP_DIG");
+
+        mvc.perform(get("/api/characters/{id}/quests", id))
+                .andExpect(jsonPath("$[?(@.code == 'DEEP_DIG')].status").value("ACTIVE"));
+    }
+
+    @Test
     void listsAvailableQuest() throws Exception {
         mvc.perform(get("/api/characters/{id}/quests", id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(13))
+                .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].status").value("AVAILABLE"))
                 .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].objectiveType").value("DEFEAT_ENEMY"))
                 .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].target").value("Wild Karen Doge"))
@@ -59,6 +79,7 @@ class QuestApiTest {
 
     @Test
     void followUpQuestIsLockedUntilItsPrerequisiteIsDone() throws Exception {
+        TestPlayers.visit(context, id, "BUFF_DOGE_OFFICE");
         mvc.perform(get("/api/characters/{id}/quests", id))
                 .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].requires", contains(nullValue())))
                 .andExpect(jsonPath("$[?(@.code == 'LEG_DAY')].status").value("LOCKED"))
@@ -81,7 +102,10 @@ class QuestApiTest {
 
     @Test
     void everyQuestNamesItsGiver() throws Exception {
+        TestPlayers.visit(context, id, "WOW_FOREST", "BUFF_DOGE_OFFICE", "BONK_PASS", "ECHO_CAVE", "MOSSY_GLADE",
+                "WOWBRARY_HALL", "VILLAGE_ALLEY", "THIEVES_DEN");
         mvc.perform(get("/api/characters/{id}/quests", id))
+                .andExpect(jsonPath("$.length()").value(13))
                 .andExpect(jsonPath("$[?(@.giver == null)]").isEmpty())
                 .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].giver").value("Neighbor Doge"))
                 .andExpect(jsonPath("$[?(@.code == 'KAREN_PROBLEMS')].giverLocation").value("Cheems' Doghouse"))
@@ -129,6 +153,7 @@ class QuestApiTest {
 
     @Test
     void listsCollectQuest() throws Exception {
+        TestPlayers.visit(context, id, "WOW_FOREST");
         mvc.perform(get("/api/characters/{id}/quests", id))
                 .andExpect(jsonPath("$[?(@.code == 'WIG_HUNT')].objectiveType").value("COLLECT_ITEM"))
                 .andExpect(jsonPath("$[?(@.code == 'WIG_HUNT')].target").value("Karen's Wig"))
@@ -138,6 +163,7 @@ class QuestApiTest {
 
     @Test
     void listsDungeonQuest() throws Exception {
+        TestPlayers.visit(context, id, "ECHO_CAVE");
         mvc.perform(get("/api/characters/{id}/quests", id))
                 .andExpect(jsonPath("$[?(@.code == 'DEEP_DIG')].objectiveType").value("CLEAR_DUNGEON"))
                 .andExpect(jsonPath("$[?(@.code == 'DEEP_DIG')].target").value("Bonk Mines"))

@@ -136,6 +136,17 @@ final class TestPlayers {
         update(context, characterId, character -> character.moveTo(locations.findById(locationCode).orElseThrow()));
     }
 
+    static void visit(WebApplicationContext context, String characterId, String... locationCodes) {
+        LocationRepository locations = context.getBean(LocationRepository.class);
+        update(context, characterId, character -> {
+            var here = character.getLocation();
+            for (String code : locationCodes) {
+                character.moveTo(locations.findById(code).orElseThrow());
+            }
+            character.moveTo(here);
+        });
+    }
+
     static void update(WebApplicationContext context, String characterId, Consumer<GameCharacter> change) {
         GameCharacterRepository characters = context.getBean(GameCharacterRepository.class);
         context.getBean(TransactionTemplate.class).executeWithoutResult(status ->

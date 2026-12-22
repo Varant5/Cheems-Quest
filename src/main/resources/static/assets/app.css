@@ -1719,7 +1719,8 @@ img.legend-dungeon {
     }
 }
 
-.inventory {
+.inventory,
+.quest-log {
     display: grid;
     gap: 12px;
 }

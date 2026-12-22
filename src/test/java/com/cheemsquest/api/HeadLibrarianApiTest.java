@@ -76,6 +76,7 @@ class HeadLibrarianApiTest {
 
     @Test
     void overdueUnlocksAfterTheLostPages() throws Exception {
+        TestPlayers.visit(context, id, "WOWBRARY_HALL");
         mvc.perform(get("/api/characters/{id}/quests", id))
                 .andExpect(jsonPath("$[?(@.code == 'LOST_PAGES')].status").value("LOCKED"))
                 .andExpect(jsonPath("$[?(@.code == 'OVERDUE')].status").value("LOCKED"));
