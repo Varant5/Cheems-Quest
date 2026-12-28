@@ -104,6 +104,7 @@
             <div class="hud hud-place">
                 <h2 id="loc-name"></h2>
                 <p id="loc-desc" class="visually-hidden"></p>
+                <span id="place-note" class="minimap-floor" hidden></span>
                 <span id="minimap-floor" class="minimap-floor" hidden></span>
                 <svg id="minimap" class="map minimap" role="button" tabindex="0" aria-label="Minimap, opens the world map (M)"></svg>
             </div>
@@ -225,6 +226,15 @@
             <button class="primary" type="submit" id="entrance-submit">Enter</button>
         </form>
     </div>
+</dialog>
+<dialog id="run-dialog" class="map-dialog run-dialog" aria-labelledby="run-title">
+    <div class="map-dialog-header">
+        <h2 id="run-title"></h2>
+        <button type="button" id="run-close" class="map-button" title="Close (Esc)">✕</button>
+    </div>
+    <p id="run-seed" class="small muted"></p>
+    <ol id="run-lines" class="log run-lines"></ol>
+    <button type="button" id="run-done" class="primary run-done"></button>
 </dialog>
 <dialog id="talk-dialog" class="map-dialog talk-dialog" aria-labelledby="talk-name">
     <div class="talk">

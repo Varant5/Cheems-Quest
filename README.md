@@ -394,6 +394,8 @@ through. The Much Rich Banker Doge waits at the bottom and turns nastier below h
 
 Gold and items found inside go into a **bag**. EXP counts at once, but the bag pays out only when Cheems beats
 the boss or walks out from a rest room. Fainting, or fleeing from anywhere else, leaves the bag in the tunnels.
+Walking back out before the first room is always safe. When a run ends, a summary lists the loot, the EXP and the
+seed, and during a run the corner of the scene names the layer and the kind of room Cheems stands in.
 Give a friend your seed and they get the very same mines.
 
 ```mermaid

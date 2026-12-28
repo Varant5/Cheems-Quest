@@ -216,9 +216,12 @@ public class DungeonService {
         }
         GameLog log = new GameLog();
         String hero = run.getCharacter().getName();
-        if (run.isLayoutOutdated() || isResting(run)) {
+        boolean atEntrance = run.getCurrentRoom() == null;
+        if (atEntrance || run.isLayoutOutdated() || isResting(run)) {
             log.add(hero + " follows the lantern light back to " + run.getDungeon().getEntrance().getName() + ".");
-            dungeonRewards.emptyBag(run, log);
+            if (!atEntrance) {
+                dungeonRewards.emptyBag(run, log);
+            }
         } else {
             log.add(hero + " flees " + run.getDungeon().getName() + " in a hurry. Only rest rooms have a safe way out.");
             dungeonRewards.loseBag(run, log);

@@ -176,6 +176,7 @@ class DungeonApiTest {
         mvc.perform(post("/api/characters/{id}/dungeon/abandon", id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.run.status").value("ABANDONED"))
+                .andExpect(jsonPath("$.log[0]").value("Cheems follows the lantern light back to Echo Cave."))
                 .andExpect(jsonPath("$.run.layers[0][*].state", everyItem(is("LOCKED"))));
 
         mvc.perform(get("/api/characters/{id}/dungeon", id)).andExpect(status().isNotFound());

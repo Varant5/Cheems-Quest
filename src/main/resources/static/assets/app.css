@@ -3878,3 +3878,32 @@ body:has(#game:not([hidden])) {
     text-align: right;
     color: #c9bba3;
 }
+
+.run-dialog {
+    width: min(92vw, 540px);
+}
+
+.run-dialog h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 16px;
+    color: var(--good);
+}
+
+.run-dialog.bad h2 {
+    color: var(--bad);
+}
+
+.run-lines {
+    height: auto;
+    max-height: 50vh;
+    margin: 8px 0 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-2);
+}
+
+.run-done {
+    width: 100%;
+}

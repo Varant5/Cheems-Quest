@@ -1125,6 +1125,12 @@ function enemyAvatar(enemy) {
 function renderLocation() {
     const location = state.character.location;
     $("#loc-name").textContent = state.run ? state.run.name : location.name;
+    const room = state.run && state.run.currentRoom ? currentRoom(state.run) : null;
+    $("#place-note").hidden = !state.run;
+    $("#place-note").textContent = !state.run ? ""
+        : room ? `Layer ${room.layer + 1}/${state.run.layers.length} · ${ROOMS[room.type]?.icon || "❔"} ${ROOMS[room.type]?.name || "Unknown room"}`
+            : "At the entrance · pick a tunnel";
+    $("#minimap").toggleAttribute("hidden", Boolean(state.run));
     $("#loc-desc").textContent = location.description;
     renderScene();
     renderEntrance();
@@ -1674,6 +1680,7 @@ async function leaveDungeon() {
         result.log.forEach((line, index) => log(line, index === 0 ? `${lineTone(line)} turn` : lineTone(line)));
         state.run = null;
         await refreshGame();
+        showRunSummary(run, canLeaveWithBag(run) ? "LEFT" : "FLED", result.log);
     });
 }
 
@@ -2882,6 +2889,7 @@ async function animateRound(result) {
 }
 
 async function playAction(body) {
+    const run = state.run;
     const result = await api("POST", `/characters/${state.character.id}/encounter/action`, body);
     await animateRound(result);
     result.log.slice(result.events.length).forEach((line, index) =>
@@ -2897,8 +2905,29 @@ async function playAction(body) {
     setEncounter(result.encounter);
     if (result.status !== "PLAYER_TURN") {
         await refreshGame();
+        if (run && !state.run) {
+            showRunSummary(run, result.status === "VICTORY" ? "CLEARED" : "FAINTED", result.log.slice(result.events.length));
+        }
     }
     return result.status;
+}
+
+function showRunSummary(run, outcome, lines) {
+    const titles = {
+        CLEARED: `🏆 ${run.name} cleared!`,
+        LEFT: `🏮 Back from ${run.name}`,
+        FLED: `🏃 Fled from ${run.name}`,
+        FAINTED: `💀 Fainted in ${run.name}`
+    };
+    $("#run-title").textContent = titles[outcome];
+    $("#run-seed").textContent = `Seed ${run.seed}. Enter it at the entrance to dig the same tunnels again.`;
+    $("#run-lines").replaceChildren(...lines.map((line) => el("li", {className: lineTone(line), textContent: line})));
+    $("#run-done").textContent = `Back to ${state.character.location.name}`;
+    const dialog = $("#run-dialog");
+    dialog.classList.toggle("bad", outcome === "FAINTED" || outcome === "FLED");
+    if (!dialog.open) {
+        dialog.showModal();
+    }
 }
 
 function combatItems() {
@@ -3495,7 +3524,7 @@ function onKey(event) {
     const direction = KEY_DIRECTIONS[event.key];
     const digit = /^[1-9]$/.test(event.key) ? Number(event.key) : null;
     const skill = digit && digit < FIRST_ITEM_KEY ? learnedSkills()[digit - 1] : null;
-    if ($("#entrance-dialog").open) {
+    if ($("#entrance-dialog").open || $("#run-dialog").open) {
         return;
     }
     if ($("#talk-dialog").open) {
@@ -3591,6 +3620,8 @@ async function init() {
     }
     $("#entrance-form").addEventListener("submit", startDungeon);
     $("#entrance-close").addEventListener("click", () => $("#entrance-dialog").close());
+    $("#run-close").addEventListener("click", () => $("#run-dialog").close());
+    $("#run-done").addEventListener("click", () => $("#run-dialog").close());
     $("#entrance-dialog").addEventListener("click", (event) => {
         if (event.target === event.currentTarget) {
             event.currentTarget.close();
