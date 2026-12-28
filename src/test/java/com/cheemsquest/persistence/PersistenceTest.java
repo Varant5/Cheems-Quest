@@ -50,7 +50,7 @@ class PersistenceTest {
 
     @Test
     void seedsTheWorld() {
-        assertThat(locations.count()).isEqualTo(24);
+        assertThat(locations.count()).isEqualTo(25);
         assertThat(enemies.count()).isEqualTo(23);
     }
 
@@ -83,7 +83,7 @@ class PersistenceTest {
         List<Location> safehouses = locations.findAll().stream().filter(Location::isSafehouse).toList();
 
         assertThat(safehouses).extracting(Location::getCode).containsExactlyInAnyOrder(
-                "CHEEMS_DOGHOUSE", "BUFF_DOGE_RECEPTION", "MONKS_NOOK", "VILLAGE_SQUARE");
+                "CHEEMS_DOGHOUSE", "BUFF_DOGE_RECEPTION", "MONKS_NOOK", "VILLAGE_SQUARE", "HERMITS_HUT");
         assertThat(safehouses).allSatisfy(safehouse -> assertThat(safehouse.isSafe())
                 .as("%s has no encounters", safehouse.getCode()).isTrue());
     }

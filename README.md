@@ -284,7 +284,8 @@ reached by stairs (R / F):
 
 The map shows the floor Cheems stands on as tiles with a picture of each place, and a ⇅ marks a location with stairs.
 Icons on the tiles show where someone has a quest (❗) or waits for a report (❓) and where to find a shop, the
-healer or a workbench. A minimap in the corner of the scene shows the places around Cheems and opens the full map.
+healer or a workbench. Floors above and below show through as faded tiles, and the floor chips or a stair arrow switch
+the map to another floor. A minimap in the corner of the scene shows the places around Cheems and opens the full map.
 
 Every quest comes from an NPC, and the quest log only lists quests already taken and those of givers in places
 Cheems has visited, sorted into Active, Available, Completed and All. Neighbor Doge lives in the doghouse next door
@@ -297,8 +298,8 @@ regulars with a random line. The basement opens once the quest is accepted, the 
 as a reward. Dialogues live in the database (`dialogue_node`, `dialogue_line`, `dialogue_choice`), so new NPCs need
 no code. Only the doghouse is a nap spot that restores HP.
 
-Four safe places are **safehouses**: Cheems' Doghouse, the Buff Doge Tower reception, the Monk's Nook and the Much
-Market Square. A ⛺ marks them on the map. From any safehouse Cheems can take the waypoint to another one he has
+Five safe places are **safehouses**: Cheems' Doghouse, the Buff Doge Tower reception, the Monk's Nook, the Much
+Market Square and the Hermit's Hut below Bonk Pass. A ⛺ marks them on the map. From any safehouse Cheems can take the waypoint to another one he has
 already found, with no fights on the way. The last safehouse he entered is where he wakes up after fainting, and
 attributes and talents can be reset in any of them.
 
@@ -347,7 +348,7 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Much Mystery Smell | Neighbor Doge, Doghouse | Visit Much Swamp | - | 25 EXP, Cheemsburger |
 | Manager Material | Trench Coat Doge, Wow Forest | Find 2 Karen's Wigs | - | 80 EXP, Spiky Collar |
 | Never Skip Leg Day | Owner Doge, Tower Office | Defeat Buff Doge | Karen Problems, level 3 | 150 EXP, 150 gold, Gym Card |
-| The Abominable Snow Doge | Hermit Doge, Bonk Pass | Defeat the boss on Bonk Peak | Never Skip Leg Day | 300 EXP, Snow Crown |
+| The Abominable Snow Doge | Hermit Doge, Hermit's Hut | Defeat the boss on Bonk Peak | Never Skip Leg Day | 300 EXP, Snow Crown |
 | Much Deep, Very Dig | Miner Doge, Echo Cave | Clear Bonk Mines | Never Skip Leg Day | 200 EXP, Lucky Dice |
 | Much Paperwork | Doorkeeper Doge, Mossy Glade | Defeat 4 Pixie Doges | Never Skip Leg Day | 120 EXP, Library Card |
 | Much Lost Pages | Librarian Doge, Wowbrary Hall | Find 5 Ancient Pages | Much Paperwork | 200 EXP, Reading Glasses |

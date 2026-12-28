@@ -104,6 +104,7 @@
             <div class="hud hud-place">
                 <h2 id="loc-name"></h2>
                 <p id="loc-desc" class="visually-hidden"></p>
+                <span id="minimap-floor" class="minimap-floor" hidden></span>
                 <svg id="minimap" class="map minimap" role="button" tabindex="0" aria-label="Minimap, opens the world map (M)"></svg>
             </div>
 
@@ -193,6 +194,7 @@
         <h2 id="map-title">World map</h2>
         <button type="button" id="map-dialog-close" class="map-button" title="Close (M / Esc)">✕</button>
     </div>
+    <div id="map-floors" class="chips map-floors" role="group" aria-label="Floors" hidden></div>
     <svg id="full-map" class="map" role="img" aria-label="Full world map"></svg>
     <p class="map-legend small muted">
         <span class="dot current"></span>you
@@ -206,6 +208,7 @@
         <span class="legend-lock" aria-hidden="true">🏪</span>shop
         <span class="legend-lock" aria-hidden="true">🍵</span>healer
         <span class="legend-lock" aria-hidden="true">🔨</span>workbench
+        <span class="legend-lock" aria-hidden="true">▲▼</span>faded tiles are the floors above and below, click a stair arrow to look
     </p>
 </dialog>
 <dialog id="entrance-dialog" class="map-dialog entrance-dialog" aria-labelledby="entrance-name">

@@ -89,7 +89,7 @@ class QuestApiTest {
 
     @Test
     void lockedQuestIsNotOffered() throws Exception {
-        TestPlayers.teleport(context, id, "BONK_PASS");
+        TestPlayers.teleport(context, id, "HERMITS_HUT");
 
         talk("HERMIT_DOGE")
                 .andExpect(status().isOk())
@@ -102,7 +102,7 @@ class QuestApiTest {
 
     @Test
     void everyQuestNamesItsGiver() throws Exception {
-        TestPlayers.visit(context, id, "WOW_FOREST", "BUFF_DOGE_OFFICE", "BONK_PASS", "ECHO_CAVE", "MOSSY_GLADE",
+        TestPlayers.visit(context, id, "WOW_FOREST", "BUFF_DOGE_OFFICE", "HERMITS_HUT", "ECHO_CAVE", "MOSSY_GLADE",
                 "WOWBRARY_HALL", "VILLAGE_ALLEY", "THIEVES_DEN");
         mvc.perform(get("/api/characters/{id}/quests", id))
                 .andExpect(jsonPath("$.length()").value(13))

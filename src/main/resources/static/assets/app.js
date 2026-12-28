@@ -1719,6 +1719,10 @@ function mapLabel(name) {
     return [words.slice(0, best).join(" "), words.slice(best).join(" ")];
 }
 
+function floorName(floor) {
+    return floor === 0 ? "Ground" : floor > 0 ? `Floor +${floor}` : `Floor −${-floor}`;
+}
+
 function renderMap() {
     const map = state.map;
     if (!map || !state.character) {
@@ -1727,27 +1731,51 @@ function renderMap() {
     const spot = map.locations.find((location) => location.code === state.character.location.code);
     if (spot) {
         drawMap($("#minimap"), {x: spot.x - 1, y: spot.y - 1, cols: 3, rows: 3, floor: spot.floor, mini: true});
+        $("#minimap-floor").textContent = spot.floor === 0 ? "" : floorName(spot.floor);
+        $("#minimap-floor").hidden = spot.floor === 0;
     }
     const dialog = $("#map-dialog");
     if (dialog.open && state.encounter) {
         dialog.close();
     } else if (dialog.open) {
-        const here = map.locations.find((location) => location.code === state.character.location.code);
-        const floor = here ? here.floor : 0;
+        const floors = [...new Set(map.locations.filter((location) => location.discovered)
+            .map((location) => location.floor))].sort((a, b) => b - a);
+        const floor = floors.includes(state.mapFloor) ? state.mapFloor : spot ? spot.floor : 0;
         const onFloor = map.locations.filter((location) => location.floor === floor);
         const xs = onFloor.map((location) => location.x);
         const ys = onFloor.map((location) => location.y);
-        const x = Math.min(...xs);
-        const y = Math.min(...ys);
-        $("#map-title").textContent = floor === 0 ? "World map" : `World map · Floor ${floor > 0 ? "+" : ""}${floor}`;
-        drawMap($("#full-map"), {x, y, cols: Math.max(...xs) - x + 1, rows: Math.max(...ys) - y + 1, floor});
+        const cols = Math.max(5, Math.max(...xs) - Math.min(...xs) + 1);
+        const rows = Math.max(4, Math.max(...ys) - Math.min(...ys) + 1);
+        const x = Math.floor((Math.min(...xs) + Math.max(...xs) + 1 - cols) / 2);
+        const y = Math.floor((Math.min(...ys) + Math.max(...ys) + 1 - rows) / 2);
+        $("#map-title").textContent = floor === 0 ? "World map" : `World map · ${floorName(floor)}`;
+        $("#map-floors").hidden = floors.length < 2;
+        $("#map-floors").replaceChildren(...floors.map((level) => el("button", {
+                type: "button",
+                className: `chip${level === floor ? " active" : ""}`,
+                ariaPressed: String(level === floor),
+                title: spot && level === spot.floor ? "The floor Cheems stands on" : `Look at ${floorName(level).toLowerCase()}`,
+                onclick: () => showMapFloor(level)
+            },
+            `${level > 0 ? "▲ " : level < 0 ? "▼ " : ""}${floorName(level)}`,
+            spot && level === spot.floor ? el("span", {className: "chip-count", textContent: " · you"}) : null)));
+        drawMap($("#full-map"), {x, y, cols, rows, floor});
     }
+}
+
+function showMapFloor(floor) {
+    if (!state.map.locations.some((location) => location.floor === floor && location.discovered)) {
+        return;
+    }
+    state.mapFloor = floor;
+    renderMap();
 }
 
 function openFullMap() {
     if (!state.map) {
         return;
     }
+    state.mapFloor = null;
     $("#map-dialog").showModal();
     renderMap();
 }
@@ -1802,6 +1830,29 @@ function drawMap(element, view) {
 
     const mini = Boolean(view.mini);
     const defs = svg("defs");
+    const inWindow = (location) => location.x >= view.x && location.x < view.x + view.cols
+        && location.y >= view.y && location.y < view.y + view.rows;
+    const ghosts = [
+        {floor: view.floor - 1, dx: 12, dy: 10, kind: "below", badge: "▼"},
+        {floor: view.floor + 1, dx: -12, dy: -10, kind: "above", badge: "▲"}
+    ].flatMap(({floor, dx, dy, kind, badge}) => map.locations
+        .filter((location) => location.floor === floor && location.discovered && inWindow(location))
+        .map((location) => {
+            const {x, y} = center(location);
+            const box = {x: x - width / 2 + dx, y: y - height / 2 + dy, width, height, rx: 8};
+            const clipId = `clip-${element.id}-ghost-${location.code}`;
+            defs.append(svg("clipPath", {id: clipId}, svg("rect", box)));
+            return svg("g", {class: `ghost ghost-${kind}`},
+                svg("title", {}, `${location.name} (floor ${floor > 0 ? "+" : ""}${floor})`),
+                svg("rect", {...box, class: "tile"}),
+                svg("image", {
+                    href: `assets/img/locations/${location.code.toLowerCase()}.webp`,
+                    x: box.x, y: box.y, width, height,
+                    preserveAspectRatio: "xMidYMid slice", "clip-path": `url(#${clipId})`
+                }),
+                svg("text", {x: kind === "below" ? box.x + width - 9 : box.x + 9,
+                    y: kind === "below" ? box.y + height - 7 : box.y + 9, class: "ghost-badge"}, badge));
+        }));
     const canTravel = Boolean(current && current.waypoint && !state.encounter && !state.run);
     const nodes = shown.map((location) => {
         const {x, y} = center(location);
@@ -1834,9 +1885,18 @@ function drawMap(element, view) {
             svg("rect", {...box, class: "tile"}),
             text);
         if (stairs.length) {
-            node.append(svg("text", {x: x - width / 2 + 9, y: y - height / 2 + 10, class: "stairs"},
-                svg("title", {}, `Stairs ${stairs.map((vertical) => vertical.toLowerCase()).join(" and ")}`),
-                stairs.length === 2 ? "⇅" : EXIT_SPOTS[stairs[0]].arrow));
+            const mark = svg("text", {x: x - width / 2 + 9, y: y - height / 2 + 10, class: "stairs"},
+                svg("title", {}, mini
+                    ? `Stairs ${stairs.map((vertical) => vertical.toLowerCase()).join(" and ")}`
+                    : `Stairs ${stairs.map((vertical) => vertical.toLowerCase()).join(" and ")}: click to look at that floor`),
+                stairs.length === 2 ? "⇅" : EXIT_SPOTS[stairs[0]].arrow);
+            if (!mini) {
+                mark.addEventListener("click", (event) => {
+                    event.stopPropagation();
+                    showMapFloor(view.floor + (stairs.includes("UP") ? 1 : -1));
+                });
+            }
+            node.append(mark);
         }
         if (location.waypoint) {
             node.append(svg("text", {x: x + width / 2 - 10, y: y - height / 2 + 10, class: "waypoint-mark"},
@@ -1860,7 +1920,7 @@ function drawMap(element, view) {
     const svgWidth = padding * 2 + view.cols * (width + gapX) - gapX;
     const svgHeight = padding * 2 + view.rows * (height + gapY) - gapY;
     element.setAttribute("viewBox", `0 0 ${svgWidth} ${svgHeight}`);
-    element.replaceChildren(defs, ...edges, ...nodes, ...locks, ...dungeonBadges(shown, center, here));
+    element.replaceChildren(defs, ...ghosts, ...edges, ...nodes, ...locks, ...dungeonBadges(shown, center, here));
 }
 
 const MAP_MARKERS = {

@@ -99,6 +99,7 @@ class BossApiTest {
 
     @Test
     void yetiHuntUnlocksAfterLegDay() throws Exception {
+        TestPlayers.visit(context, id, "HERMITS_HUT");
         mvc.perform(get("/api/characters/{id}/quests", id))
                 .andExpect(jsonPath("$[?(@.code == 'YETI_HUNT')].status").value("AVAILABLE"))
                 .andExpect(jsonPath("$[?(@.code == 'YETI_HUNT')].target").value("Abominable Snow Doge"))
