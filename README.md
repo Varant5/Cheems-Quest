@@ -109,7 +109,7 @@ curl -s -X POST localhost:8080/api/characters/$ID/encounter/action \
 | GET | `/api/characters` | List my characters |
 | POST | `/api/characters` | Create a character of a class (`WARRIOR`, `MAGE` or `ROGUE`, warrior by default) |
 | GET | `/api/characters/{id}` | Stats and current location |
-| GET | `/api/characters/{id}/map` | Explored locations on a grid, unexplored neighbours shown as ??? |
+| GET | `/api/characters/{id}/map` | Explored locations on a grid with markers for quests, shops, healers and workbenches, unexplored neighbours shown as ??? |
 | POST | `/api/characters/{id}/move` | Move `NORTH`, `SOUTH`, `EAST` or `WEST`, may start a fight |
 | POST | `/api/characters/{id}/travel` | Take the waypoint from a safehouse to another visited safehouse, no fights on the way |
 | GET | `/api/characters/{id}/encounter` | Current fight |
@@ -282,7 +282,9 @@ reached by stairs (R / F):
  -1   Tower Basement
 ```
 
-The map shows the floor Cheems stands on, and a ⇅ marks a location with stairs.
+The map shows the floor Cheems stands on as tiles with a picture of each place, and a ⇅ marks a location with stairs.
+Icons on the tiles show where someone has a quest (❗) or waits for a report (❓) and where to find a shop, the
+healer or a workbench. A minimap in the corner of the scene shows the places around Cheems and opens the full map.
 
 Every quest comes from an NPC, and the quest log only lists quests already taken and those of givers in places
 Cheems has visited, sorted into Active, Available, Completed and All. Neighbor Doge lives in the doghouse next door

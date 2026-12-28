@@ -61,6 +61,25 @@ class WorldApiTest {
     }
 
     @Test
+    void mapMarksQuestGiversAndServicesOfDiscoveredPlaces() throws Exception {
+        mvc.perform(get("/api/characters/{id}/map", id))
+                .andExpect(jsonPath("$.locations[?(@.code == 'CHEEMS_DOGHOUSE')].markers[*]",
+                        contains("QUEST_OFFER", "SHOP", "WORKBENCH")))
+                .andExpect(jsonPath("$.locations[?(@.code == 'WOW_FOREST')].markers[*]").isEmpty());
+
+        TestPlayers.startQuest(context, id, "KAREN_PROBLEMS");
+        TestPlayers.startQuest(context, id, "MYSTERY_SMELL");
+        mvc.perform(get("/api/characters/{id}/map", id))
+                .andExpect(jsonPath("$.locations[?(@.code == 'CHEEMS_DOGHOUSE')].markers[*]",
+                        contains("SHOP", "WORKBENCH")));
+
+        TestPlayers.visit(context, id, "WOW_FOREST", "BUFF_DOGE_RECEPTION", "MOSSY_GLADE", "WOWBRARY_HALL");
+        mvc.perform(get("/api/characters/{id}/map", id))
+                .andExpect(jsonPath("$.locations[?(@.code == 'WOW_FOREST')].markers[*]", contains("QUEST_OFFER")))
+                .andExpect(jsonPath("$.locations[?(@.code == 'MOSSY_GLADE')].markers[*]").isEmpty());
+    }
+
+    @Test
     void walkingRevealsTheMapAndItsGates() throws Exception {
         mvc.perform(post("/api/characters/{id}/move", id).contentType(MediaType.APPLICATION_JSON).content("""
                 {"direction": "NORTH"}

@@ -148,7 +148,7 @@ const STAGE_SPOTS = {
     BUFF_DOGE_WEIGHT_ROOM: {hero: {x: 30, y: 88}, foes: {x: 66, y: 86}},
     BUFF_DOGE_BASEMENT: {hero: {x: 28, y: 92}, foes: {x: 60, y: 88}}
 };
-const MAP_CELL = {width: 96, height: 50, gapX: 26, gapY: 22, padding: 16};
+const MAP_CELL = {width: 112, height: 64, gapX: 26, gapY: 22, padding: 16};
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PLAYER = -1;
 const BEAT_DELAYS = {DEFAULT: 420, SKILL: 300, DOWN: 650, PHASE_SHIFT: 1000, SUMMON: 900};
@@ -1724,6 +1724,10 @@ function renderMap() {
     if (!map || !state.character) {
         return;
     }
+    const spot = map.locations.find((location) => location.code === state.character.location.code);
+    if (spot) {
+        drawMap($("#minimap"), {x: spot.x - 1, y: spot.y - 1, cols: 3, rows: 3, floor: spot.floor, mini: true});
+    }
     const dialog = $("#map-dialog");
     if (dialog.open && state.encounter) {
         dialog.close();
@@ -1796,6 +1800,8 @@ function drawMap(element, view) {
         }
     }
 
+    const mini = Boolean(view.mini);
+    const defs = svg("defs");
     const canTravel = Boolean(current && current.waypoint && !state.encounter && !state.run);
     const nodes = shown.map((location) => {
         const {x, y} = center(location);
@@ -1806,10 +1812,11 @@ function drawMap(element, view) {
         if (location.safe) classes.push("safe");
         if (location.waypoint) classes.push("waypoint");
         if (location.code === here) classes.push("current");
-        if (direction || travel) classes.push("reachable");
-        const lines = mapLabel(location.name);
-        const text = svg("text", {x, y: y - (lines.length - 1) * 7},
-            ...lines.map((line, index) => svg("tspan", {x, dy: index === 0 ? 0 : 14}, line)));
+        if (!mini && (direction || travel)) classes.push("reachable");
+        const box = {x: x - width / 2, y: y - height / 2, width, height, rx: 8};
+        const text = location.discovered
+            ? mapTile(location, box, defs, `${element.id}-${location.code}`, mini)
+            : svg("text", {x, y}, "???");
         const gate = direction && current.gates[direction];
         const name = location.discovered ? location.name : "somewhere unexplored";
         const title = location.code === here
@@ -1824,7 +1831,7 @@ function drawMap(element, view) {
         const stairs = ["UP", "DOWN"].filter((vertical) => location.exits[vertical]);
         const node = svg("g", {class: classes.join(" ")},
             svg("title", {}, title),
-            svg("rect", {x: x - width / 2, y: y - height / 2, width, height, rx: 8}),
+            svg("rect", {...box, class: "tile"}),
             text);
         if (stairs.length) {
             node.append(svg("text", {x: x - width / 2 + 9, y: y - height / 2 + 10, class: "stairs"},
@@ -1835,7 +1842,7 @@ function drawMap(element, view) {
             node.append(svg("text", {x: x + width / 2 - 10, y: y - height / 2 + 10, class: "waypoint-mark"},
                 svg("title", {}, "Safehouse with a waypoint"), "⛺"));
         }
-        const go = direction ? () => move(direction) : travel ? () => travelTo(location.code) : null;
+        const go = mini ? null : direction ? () => move(direction) : travel ? () => travelTo(location.code) : null;
         if (go) {
             node.setAttribute("tabindex", "0");
             node.setAttribute("role", "button");
@@ -1853,7 +1860,51 @@ function drawMap(element, view) {
     const svgWidth = padding * 2 + view.cols * (width + gapX) - gapX;
     const svgHeight = padding * 2 + view.rows * (height + gapY) - gapY;
     element.setAttribute("viewBox", `0 0 ${svgWidth} ${svgHeight}`);
-    element.replaceChildren(...edges, ...nodes, ...locks, ...dungeonBadges(shown, center, here));
+    element.replaceChildren(defs, ...edges, ...nodes, ...locks, ...dungeonBadges(shown, center, here));
+}
+
+const MAP_MARKERS = {
+    QUEST_TURN_IN: {icon: "❓", title: "Someone is waiting for your report"},
+    QUEST_OFFER: {icon: "❗", title: "Someone has a quest for you"},
+    SHOP: {icon: "🏪", title: "Shop"},
+    HEALER: {icon: "🍵", title: "Healer"},
+    WORKBENCH: {icon: "🔨", title: "Workbench"}
+};
+
+function mapTile(location, box, defs, id, mini) {
+    const clipId = `clip-${id}`;
+    defs.append(svg("clipPath", {id: clipId}, svg("rect", box)));
+    const image = svg("image", {
+        href: `assets/img/locations/${location.code.toLowerCase()}.webp`,
+        x: box.x, y: box.y, width: box.width, height: box.height,
+        preserveAspectRatio: "xMidYMid slice", "clip-path": `url(#${clipId})`, class: "thumb"
+    });
+    image.addEventListener("error", () => image.remove());
+    const parts = [image];
+    if (!mini) {
+        const lines = mapLabel(location.name);
+        const band = lines.length === 2 ? 30 : 18;
+        const cx = box.x + box.width / 2;
+        parts.push(
+            svg("rect", {x: box.x, y: box.y + box.height - band, width: box.width, height: band,
+                "clip-path": `url(#${clipId})`, class: "label-band"}),
+            svg("text", {x: cx, y: box.y + box.height - band / 2 - (lines.length - 1) * 6, class: "label"},
+                ...lines.map((line, index) => svg("tspan", {x: cx, dy: index === 0 ? 0 : 12}, line))));
+    }
+    parts.push(svg("rect", {...box, class: "tile-border"}));
+    const markers = location.markers || [];
+    const size = mini ? 22 : 13;
+    const step = size + 8;
+    const startX = box.x + box.width / 2 - ((markers.length - 1) * step) / 2;
+    const markerY = box.y + (mini ? box.height / 2 : 15);
+    markers.forEach((marker, index) => {
+        const cx = startX + index * step;
+        parts.push(svg("g", {class: `marker marker-${marker.toLowerCase()}`},
+            svg("title", {}, MAP_MARKERS[marker].title),
+            svg("circle", {cx, cy: markerY, r: size * 0.72}),
+            svg("text", {x: cx, y: markerY + 1, style: `font-size: ${size}px`}, MAP_MARKERS[marker].icon)));
+    });
+    return svg("g", {}, ...parts);
 }
 
 function enemyNames(encounter) {
@@ -3457,6 +3508,13 @@ async function init() {
         tab.addEventListener("click", () => showPanel(tab.dataset.panel));
     }
     $("#full-map-button").addEventListener("click", openFullMap);
+    $("#minimap").addEventListener("click", () => !state.encounter && openFullMap());
+    $("#minimap").addEventListener("keydown", (event) => {
+        if ((event.key === "Enter" || event.key === " ") && !state.encounter) {
+            event.preventDefault();
+            openFullMap();
+        }
+    });
     for (const button of document.querySelectorAll(".quick-action[data-panel]")) {
         button.addEventListener("click", () => toggleDrawer(button.dataset.panel));
     }

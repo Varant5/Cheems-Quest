@@ -386,7 +386,8 @@ label {
     stroke-dasharray: 4 5;
 }
 
-.map .node rect {
+.map .node .tile,
+.map .node .tile-border {
     fill: var(--panel-2);
     stroke: var(--border);
     stroke-width: 1.5;
@@ -409,7 +410,8 @@ label {
     cursor: help;
 }
 
-.map .node.safe rect {
+.map .node.safe .tile,
+.map .node.safe .tile-border {
     stroke: var(--good);
 }
 
@@ -423,12 +425,13 @@ label {
     cursor: pointer;
 }
 
-.map .node.reachable rect {
+.map .node.reachable .tile,
+.map .node.reachable .tile-border {
     stroke: var(--accent);
     stroke-width: 2;
 }
 
-.map .node.unknown rect {
+.map .node.unknown .tile {
     fill: transparent;
     stroke-dasharray: 5 4;
 }
@@ -442,7 +445,8 @@ label {
     fill: var(--text);
 }
 
-.map .node.reachable:hover rect, .map .node.reachable:focus-visible rect {
+.map .node.reachable:hover .tile-border, .map .node.reachable:focus-visible .tile-border,
+.map .node.reachable:hover .tile, .map .node.reachable:focus-visible .tile {
     stroke-width: 3.5;
 }
 
@@ -450,9 +454,11 @@ label {
     outline: none;
 }
 
-.map .node.current rect {
+.map .node.current .tile,
+.map .node.current .tile-border {
     fill: var(--accent);
     stroke: var(--accent);
+    stroke-width: 3;
 }
 
 .map .node.current text {
@@ -3737,4 +3743,95 @@ body:has(#game:not([hidden])) {
     #session-user {
         display: none;
     }
+}
+
+.map .node .tile-border {
+    fill: none;
+}
+
+.map .node.current .tile-border {
+    fill: none;
+}
+
+.map .node .thumb {
+    opacity: 0.8;
+    transition: opacity 0.15s ease;
+}
+
+.map .node.current .thumb,
+.map .node.reachable .thumb,
+.map .node.reachable:hover .thumb {
+    opacity: 1;
+}
+
+.map .node .label-band {
+    fill: rgba(12, 9, 6, 0.74);
+    stroke: none;
+}
+
+.map .node text.label {
+    fill: #f3e8d4;
+    font-size: 11px;
+}
+
+.map .node.current .label-band {
+    fill: var(--accent);
+}
+
+.map .node.current text.label {
+    fill: var(--accent-ink);
+    font-weight: 700;
+}
+
+.map .node .marker {
+    pointer-events: auto;
+    cursor: help;
+}
+
+.map .node .marker circle {
+    fill: rgba(12, 9, 6, 0.82);
+    stroke: rgba(246, 213, 138, 0.7);
+    stroke-width: 1.2;
+}
+
+.map .node .marker-quest_offer circle,
+.map .node .marker-quest_turn_in circle {
+    stroke: var(--accent);
+    stroke-width: 2;
+}
+
+.minimap {
+    width: 260px;
+    max-width: 100%;
+    margin: 6px 0 0 auto;
+    pointer-events: auto;
+    cursor: pointer;
+    border-radius: 8px;
+    background: rgba(12, 9, 6, 0.55);
+}
+
+.minimap:focus-visible {
+    outline: 2px solid var(--accent);
+}
+
+.minimap .edge {
+    stroke-width: 4;
+}
+
+.minimap .node.current .tile-border {
+    stroke-width: 5;
+}
+
+@media (orientation: portrait) and (max-width: 1024px), (max-width: 600px) {
+    .minimap {
+        display: none;
+    }
+}
+
+#map-dialog {
+    width: min(96vw, 1280px);
+}
+
+#full-map {
+    max-height: 72vh;
 }
