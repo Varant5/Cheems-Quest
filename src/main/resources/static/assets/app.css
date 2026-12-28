@@ -2688,6 +2688,12 @@ body:has(#game:not([hidden])) {
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
 }
 
+.fx-tint {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 60%, transparent 20%, var(--tint) 100%);
+}
+
 .scene.quake {
     animation: quake 0.35s ease-in-out;
 }

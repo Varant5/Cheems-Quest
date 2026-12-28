@@ -38,6 +38,9 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 - **Accounts** with JWT authentication. Players can only touch their own characters.
 - **Browser client**: a single static page in plain HTML, CSS and JavaScript, served by Spring Boot itself.
   Every location is a pixel-art scene with clickable signposts for exits, and fights play out on the scene itself.
+  Each skill is animated from a small table of moves (wind-up, dash, projectile, chain, blink behind the target,
+  strike from the sky, screen tint) plus an impact picked by its element, so a new skill needs a table row and
+  a few sprites rather than new animation code.
 - **OpenAPI docs** with Swagger UI.
 
 ## Quick start
