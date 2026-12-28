@@ -78,6 +78,7 @@ const ATTRIBUTES = [
     {key: "luck", label: "LUCK", name: "Luck", icon: "🍀"}
 ];
 const FIRST_ITEM_KEY = 6;
+const FLOW_LAYOUT = "(orientation: portrait) and (max-width: 1024px), (max-width: 600px)";
 const STATUS_ICONS = {
     POISON: {icon: "☠️", label: "Poisoned"},
     STUN: {icon: "💫", label: "Stunned"},
@@ -872,7 +873,7 @@ function attributeRow(attribute, view, left, inFight) {
     const bonus = total - base;
     const planned = state.pendingPoints[attribute.key] || 0;
     const main = view.stats.mainAttribute.toLowerCase() === attribute.key;
-    const source = bonus > 0 ? `${base} + ${bonus} from gear & talents` : "";
+    const source = bonus > 0 ? `${base} + ${bonus}` : "";
     return el("li", {className: `attr-row${planned ? " planned" : ""}`},
         attributeIcon(attribute),
         el("div", {className: "attr-name"},
@@ -883,7 +884,7 @@ function attributeRow(attribute, view, left, inFight) {
         el("div", {className: "attr-value"},
             el("span", {className: "attr-number", textContent: String(total + planned)}),
             planned ? el("span", {className: "attr-plan", textContent: `+${planned}`}) : null,
-            source ? el("small", {className: "muted", textContent: source}) : null),
+            source ? el("small", {className: "muted", textContent: source, title: `${base} trained + ${bonus} from gear & talents`}) : null),
         el("div", {className: "attr-buttons"},
             el("button", {
                 type: "button", className: "map-button", textContent: "−", title: `Unplan 1 ${attribute.label}`,
@@ -1178,8 +1179,8 @@ function updateSafeArea() {
     }
     const cropX = Math.max(0, (frame.width - view.width) / 2) / frame.width * 100;
     const cropY = Math.max(0, (frame.height - view.height) / 2) / frame.height * 100;
-    const narrow = window.matchMedia("(max-width: 900px), (max-height: 560px)").matches;
-    const scale = narrow ? 1 : Math.min(1.6, Math.max(0.85, (window.innerHeight - 60) / 820));
+    const narrow = window.matchMedia(FLOW_LAYOUT).matches;
+    const scale = narrow ? 1 : Math.min(1.6, Math.max(0.6, (window.innerHeight - 60) / 820));
     $("#game").style.setProperty("--ui-scale", scale.toFixed(3));
     const scene = $("#scene");
     scene.style.setProperty("--stage-floor", `${(100 - cropY - 2).toFixed(2)}%`);
