@@ -59,111 +59,131 @@
     </section>
 
     <section id="game" class="screen game" hidden>
-        <aside class="column">
-            <div class="card">
-                <div class="hero">
-                    <img id="hero-avatar" class="avatar hero-avatar" src="assets/img/hero/cheems.webp" alt="Cheems">
-                    <div>
-                        <h2 id="char-name"></h2>
-                        <p class="muted" id="char-level"></p>
-                    </div>
-                </div>
-                <div class="meter">
-                    <div class="meter-label"><span>HP</span><span id="hp-text"></span></div>
-                    <div class="bar"><div id="hp-bar" class="fill hp"></div></div>
-                </div>
-                <div id="resource-meter" class="meter" hidden>
-                    <div class="meter-label"><span id="resource-name"></span><span id="resource-text"></span></div>
-                    <div class="bar"><div id="resource-bar" class="fill"></div></div>
-                </div>
-                <div class="meter">
-                    <div class="meter-label"><span>EXP</span><span id="exp-text"></span></div>
-                    <div class="bar"><div id="exp-bar" class="fill exp"></div></div>
-                </div>
-                <dl class="stats">
-                    <div><dt>ATK</dt><dd id="atk"></dd></div>
-                    <div><dt>DEF</dt><dd id="def"></dd></div>
-                    <div><dt>Gold</dt><dd id="gold" class="gold"></dd></div>
-                </dl>
-                <div class="hero-actions">
-                    <button type="button" id="tree-button" class="map-button tree-button" title="Skill tree (K)">
-                        🌳 Skill tree <span id="skill-points" class="points-badge" hidden></span>
-                    </button>
-                    <button type="button" id="attr-button" class="map-button tree-button" title="Attributes (C)">
-                        💪 Attributes <span id="attr-points-badge" class="points-badge" hidden></span>
-                    </button>
-                    <button type="button" id="full-map-button" class="map-button" title="World map (M)">🗺 Map</button>
-                </div>
-            </div>
-            <div class="card entrance-card" id="entrance-card" hidden>
-                <div id="dungeon-entrance" class="dungeon-entrance">
-                    <p class="entrance-title"><img class="entrance-icon" id="entrance-icon" src="assets/img/dungeons/bonk_mines_entrance.webp" alt=""><strong id="entrance-name"></strong></p>
-                    <p id="entrance-desc" class="small muted"></p>
-                    <p id="entrance-level" class="small"></p>
-                    <form id="entrance-form" class="inline-form">
-                        <input id="entrance-seed" name="seed" inputmode="numeric" pattern="[0-9]{1,9}" maxlength="9"
-                               placeholder="seed (random)" aria-label="Dungeon seed, leave empty for a random one">
-                        <button class="primary" type="submit" id="entrance-submit">Enter</button>
-                    </form>
-                </div>
-            </div>
-        </aside>
-
-        <div class="column center">
-            <section id="scene" class="scene" aria-labelledby="loc-name">
-                <div class="scene-caption">
-                    <h2 id="loc-name"></h2>
-                    <p id="loc-desc"></p>
-                </div>
-                <nav id="scene-exits" class="scene-exits" aria-label="Exits"></nav>
-                <div id="stage" class="stage" hidden>
-                    <ul id="enemies" class="enemies" aria-label="Enemies"></ul>
-                    <div id="stage-hero" class="stage-hero">
-                        <div class="stage-badges">
-                            <span id="lucky" class="lucky" hidden title="Your next attack is a sure crit">🍀 Lucky</span>
-                            <span id="player-statuses" class="statuses"></span>
+        <div class="viewport">
+            <div class="frame">
+                <section id="scene" class="scene" aria-labelledby="loc-name">
+                    <nav id="scene-exits" class="scene-exits" aria-label="Exits"></nav>
+                    <div id="stage" class="stage" hidden>
+                        <ul id="enemies" class="enemies" aria-label="Enemies"></ul>
+                        <div id="stage-hero" class="stage-hero">
+                            <div class="stage-badges">
+                                <span id="lucky" class="lucky" hidden title="Your next attack is a sure crit">🍀 Lucky</span>
+                                <span id="player-statuses" class="statuses"></span>
+                            </div>
+                            <img id="stage-hero-avatar" class="avatar stage-avatar" src="assets/img/hero/cheems.webp" alt="">
                         </div>
-                        <img id="stage-hero-avatar" class="avatar stage-avatar" src="assets/img/hero/cheems.webp" alt="">
+                        <div id="stage-fx" class="stage-fx" aria-hidden="true"></div>
                     </div>
-                    <div id="stage-fx" class="stage-fx" aria-hidden="true"></div>
+                </section>
+            </div>
+
+            <div class="hud hud-hero" aria-label="Character">
+                <img id="hero-avatar" class="avatar hero-avatar" src="assets/img/hero/cheems.webp" alt="Cheems">
+                <div class="hud-hero-body">
+                    <p class="hud-hero-name"><strong id="char-name"></strong> <span id="char-level"></span></p>
+                    <div class="meter">
+                        <div class="meter-label"><span>HP</span><span id="hp-text"></span></div>
+                        <div class="bar"><div id="hp-bar" class="fill hp"></div></div>
+                    </div>
+                    <div id="resource-meter" class="meter" hidden>
+                        <div class="meter-label"><span id="resource-name"></span><span id="resource-text"></span></div>
+                        <div class="bar"><div id="resource-bar" class="fill"></div></div>
+                    </div>
+                    <div class="meter">
+                        <div class="meter-label"><span>EXP</span><span id="exp-text"></span></div>
+                        <div class="bar"><div id="exp-bar" class="fill exp"></div></div>
+                    </div>
+                    <dl class="stats">
+                        <div title="Attack"><dt>ATK</dt><dd id="atk"></dd></div>
+                        <div title="Defense"><dt>DEF</dt><dd id="def"></dd></div>
+                        <div title="Gold"><dt>Gold</dt><dd id="gold" class="gold"></dd></div>
+                    </dl>
                 </div>
-            </section>
-            <div class="card combat" id="combat" hidden>
+            </div>
+
+            <div class="hud hud-place">
+                <h2 id="loc-name"></h2>
+                <p id="loc-desc" class="visually-hidden"></p>
+            </div>
+
+            <div class="hud hud-side">
+                <div class="card entrance-card" id="entrance-card" hidden>
+                    <div id="dungeon-entrance" class="dungeon-entrance">
+                        <p class="entrance-title"><img class="entrance-icon" id="entrance-icon" src="assets/img/dungeons/bonk_mines_entrance.webp" alt=""><strong id="entrance-name"></strong></p>
+                        <p id="entrance-desc" class="small muted"></p>
+                        <p id="entrance-level" class="small"></p>
+                        <form id="entrance-form" class="inline-form">
+                            <input id="entrance-seed" name="seed" inputmode="numeric" pattern="[0-9]{1,9}" maxlength="9"
+                                   placeholder="seed (random)" aria-label="Dungeon seed, leave empty for a random one">
+                            <button class="primary" type="submit" id="entrance-submit">Enter</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="card dungeon" id="dungeon" hidden>
+                    <div class="dungeon-header">
+                        <h2 id="dungeon-name"></h2>
+                        <button type="button" id="dungeon-seed" class="map-button" title="Copy the seed to share this dungeon">🌱 <span id="seed-text"></span></button>
+                    </div>
+                    <div id="bag" class="bag"></div>
+                    <svg id="dungeon-map" class="map dungeon-map" role="img" aria-label="Dungeon map"></svg>
+                    <p class="map-legend small muted dungeon-legend">
+                        <span><img src="assets/img/rooms/fight.webp" alt="">fight</span>
+                        <span><img src="assets/img/rooms/elite.webp" alt="">elite</span>
+                        <span><img src="assets/img/rooms/treasure.webp" alt="">treasure</span>
+                        <span><img src="assets/img/rooms/rest.webp" alt="">rest</span>
+                        <span><img src="assets/img/rooms/boss.webp" alt="">boss</span>
+                        <span><b class="unknown-room">?</b>unknown</span>
+                    </p>
+                    <button type="button" id="dungeon-leave" class="secondary dungeon-leave"></button>
+                </div>
+            </div>
+
+            <div id="log-panel" class="hud hud-log">
+                <button type="button" id="log-toggle" class="log-toggle" aria-expanded="false" aria-controls="log"
+                        title="Show the whole adventure log (L)">💬 Log</button>
+                <ol id="log" class="log" aria-live="polite" aria-label="Adventure log"></ol>
+            </div>
+        </div>
+
+        <div class="dock">
+            <div class="combat" id="combat" hidden>
                 <h2>Fight!</h2>
                 <div id="skills" class="skills"></div>
                 <div id="combat-items" class="combat-items"></div>
             </div>
-            <div class="card dungeon" id="dungeon" hidden>
-                <div class="dungeon-header">
-                    <h2 id="dungeon-name"></h2>
-                    <button type="button" id="dungeon-seed" class="map-button" title="Copy the seed to share this dungeon">🌱 <span id="seed-text"></span></button>
-                </div>
-                <div id="bag" class="bag"></div>
-                <svg id="dungeon-map" class="map dungeon-map" role="img" aria-label="Dungeon map"></svg>
-                <p class="map-legend small muted dungeon-legend">
-                    <span><img src="assets/img/rooms/fight.webp" alt="">fight</span>
-                    <span><img src="assets/img/rooms/elite.webp" alt="">elite</span>
-                    <span><img src="assets/img/rooms/treasure.webp" alt="">treasure</span>
-                    <span><img src="assets/img/rooms/rest.webp" alt="">rest</span>
-                    <span><img src="assets/img/rooms/boss.webp" alt="">boss</span>
-                    <span><b class="unknown-room">?</b>unknown</span>
-                </p>
-                <button type="button" id="dungeon-leave" class="secondary dungeon-leave"></button>
-            </div>
-            <div class="card log-card">
-                <h2>Adventure log</h2>
-                <ol id="log" class="log" aria-live="polite"></ol>
-            </div>
+            <nav class="quick-actions" aria-label="Menus">
+                <button type="button" id="inventory-button" class="quick-action" data-panel="inventory" title="Inventory (I)">
+                    <span aria-hidden="true">🎒</span><span class="quick-label">Inventory</span>
+                </button>
+                <button type="button" id="quests-button" class="quick-action" data-panel="quests" title="Quests (J)">
+                    <span aria-hidden="true">📜</span><span class="quick-label">Quests</span>
+                    <span id="quest-badge" class="points-badge" hidden></span>
+                </button>
+                <button type="button" id="tree-button" class="quick-action tree-button" title="Skill tree (K)">
+                    <span aria-hidden="true">🌳</span><span class="quick-label">Skills</span>
+                    <span id="skill-points" class="points-badge" hidden></span>
+                </button>
+                <button type="button" id="attr-button" class="quick-action tree-button" title="Attributes (C)">
+                    <span aria-hidden="true">💪</span><span class="quick-label">Attributes</span>
+                    <span id="attr-points-badge" class="points-badge" hidden></span>
+                </button>
+                <button type="button" id="full-map-button" class="quick-action" title="World map (M)">
+                    <span aria-hidden="true">🗺</span><span class="quick-label">Map</span>
+                </button>
+            </nav>
         </div>
 
-        <aside class="column">
-            <div class="card">
-                <div class="tabs" role="tablist">
-                    <button type="button" class="tab active" data-panel="inventory" role="tab">🎒 Inventory</button>
-                    <button type="button" class="tab" data-panel="quests" role="tab">📜 Quests</button>
-                    <button type="button" class="tab" data-panel="shop" role="tab" id="shop-tab" hidden>🏪 Shop</button>
-                    <button type="button" class="tab" data-panel="workbench" role="tab" id="workbench-tab" hidden>🔨 Workbench</button>
-                    <button type="button" class="tab" data-panel="healer" role="tab" id="healer-tab" hidden>🍵 Monk</button>
+        <aside id="drawer" class="drawer" hidden aria-label="Menu">
+            <div class="card drawer-card">
+                <div class="drawer-header">
+                    <div class="tabs" role="tablist">
+                        <button type="button" class="tab active" data-panel="inventory" role="tab">🎒 Inventory</button>
+                        <button type="button" class="tab" data-panel="quests" role="tab">📜 Quests</button>
+                        <button type="button" class="tab" data-panel="shop" role="tab" id="shop-tab" hidden>🏪 Shop</button>
+                        <button type="button" class="tab" data-panel="workbench" role="tab" id="workbench-tab" hidden>🔨 Workbench</button>
+                        <button type="button" class="tab" data-panel="healer" role="tab" id="healer-tab" hidden>🍵 Monk</button>
+                    </div>
+                    <button type="button" id="drawer-close" class="map-button" title="Close (Esc)">✕</button>
                 </div>
                 <div id="inventory" class="panel inventory"></div>
                 <div id="quests" class="panel quest-log" hidden>

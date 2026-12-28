@@ -50,7 +50,9 @@ docker compose up --build
 
 Open <http://localhost:8080>, register and play in the browser. Move by clicking the signposts on the scene or with `WASD` / arrow keys,
 fight with learned skills on `1`-`5`, use food, a potion or Lucky Dice mid-fight with `6`+, click an enemy to target it.
-Open the skill tree with `K`, the attributes with `C` and the world map with `M`. Click the stall or the anvil in the doghouse to shop and craft.
+The scene fills the screen with the character, the place and the adventure log laid over it and a menu bar below.
+Open the inventory with `I`, the quests with `J`, the skill tree with `K`, the attributes with `C`, the world map with `M`
+and the whole log with `L`; `Esc` closes the side panel. Click the stall or the anvil in the doghouse to shop and craft.
 
 Prefer raw HTTP? Swagger UI lives at <http://localhost:8080/swagger-ui.html>: register, click **Authorize**,
 paste the token and call the endpoints directly.

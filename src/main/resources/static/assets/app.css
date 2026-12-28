@@ -277,16 +277,11 @@ label {
 }
 
 .game {
+    position: relative;
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr) 360px;
-    gap: 16px;
-    align-items: start;
-}
-
-.column {
-    display: grid;
-    gap: 16px;
-    min-width: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 10px;
+    height: 100%;
 }
 
 .meter {
@@ -584,21 +579,6 @@ label {
     box-shadow: 0 0 10px var(--loot);
 }
 
-.hero {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 8px;
-}
-
-.hero h2 {
-    margin-bottom: 2px;
-}
-
-.hero p {
-    margin: 0;
-}
-
 .hero-avatar {
     width: 72px;
     height: 72px;
@@ -768,19 +748,6 @@ kbd {
 .badge.LOCKED { color: var(--muted); }
 #quests .item.locked { opacity: 0.6; }
 
-@media (max-width: 1080px) {
-    .game {
-        grid-template-columns: 1fr;
-    }
-
-    .center {
-        order: -1;
-    }
-
-    .log {
-        height: 300px;
-    }
-}
 
 @media (max-width: 600px) {
     main {
@@ -1097,7 +1064,6 @@ kbd {
     height: 30px;
 }
 
-.hero,
 .enemy {
     position: relative;
 }
@@ -1270,7 +1236,6 @@ kbd {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin: 12px 0 0;
 }
 
 .tree-button.has-points {
@@ -1872,7 +1837,19 @@ img.legend-dungeon {
 }
 
 main:has(> #game:not([hidden])) {
-    max-width: 1680px;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    flex: 1;
+    min-height: 0;
+}
+
+body:has(#game:not([hidden])) {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 #game {
@@ -1897,57 +1874,19 @@ main:has(> #game:not([hidden])) {
     backdrop-filter: blur(10px);
 }
 
-.hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
-}
-
-.hero-actions .map-button {
-    flex: 1 1 auto;
-    justify-content: center;
-    margin: 0;
-    white-space: nowrap;
-}
-
 .entrance-card .dungeon-entrance {
     margin-top: 0;
 }
 
 .scene {
-    position: relative;
-    aspect-ratio: 16 / 9;
+    position: absolute;
+    inset: 0;
     overflow: hidden;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--dungeon-image, none) center / cover no-repeat, var(--scene-image, none) center / cover no-repeat, var(--scene-fallback);
     image-rendering: pixelated;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-}
-
-.scene-caption {
-    position: absolute;
-    inset: 0 0 auto;
-    padding: 14px 18px 36px;
-    background: linear-gradient(to bottom, rgba(10, 8, 6, 0.78), rgba(10, 8, 6, 0.45) 60%, transparent);
-    color: #f3e8d4;
-    pointer-events: none;
-    z-index: 2;
-}
-
-.scene-caption h2 {
-    margin: 0;
-    font-size: 18px;
-    color: #f6d58a;
-    text-shadow: 0 2px 0 #000;
-}
-
-.scene-caption p {
-    margin: 4px 0 0;
-    max-width: 70ch;
-    font-size: 13px;
-    text-shadow: 0 1px 2px #000;
 }
 
 .exit {
@@ -2045,14 +1984,6 @@ main:has(> #game:not([hidden])) {
     .exit-name {
         display: none;
     }
-
-    .scene-caption p {
-        display: none;
-    }
-}
-
-:where(#game) .log {
-    height: 240px;
 }
 
 .scene.debug {
@@ -2094,9 +2025,9 @@ main:has(> #game:not([hidden])) {
 
 .stage .enemies {
     position: absolute;
-    left: calc(var(--foes-x, 66%) - 31%);
+    left: calc(clamp(calc(var(--safe-left, 0%) + 26%), var(--foes-x, 66%), calc(var(--safe-right, 100%) - 26%)) - 31%);
     width: 62%;
-    bottom: calc(100% - var(--foes-y, 88%));
+    bottom: calc(100% - min(var(--foes-y, 88%), var(--stage-floor, 100%)));
     margin: 0;
     display: flex;
     justify-content: space-evenly;
@@ -2432,8 +2363,8 @@ main:has(> #game:not([hidden])) {
 
 .stage-hero {
     position: absolute;
-    left: var(--hero-x, 14%);
-    bottom: calc(100% - var(--hero-y, 94%));
+    left: clamp(calc(var(--safe-left, 0%) + 2%), var(--hero-x, 14%), calc(var(--safe-right, 100%) - 2%));
+    bottom: calc(100% - min(var(--hero-y, 94%), var(--stage-floor, 100%)));
     translate: -50% 0;
     display: flex;
     flex-direction: column;
@@ -3168,4 +3099,496 @@ main:has(> #game:not([hidden])) {
 
 .rank-pip.filled {
     background: var(--accent);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.viewport {
+    container-type: size;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(max(100cqw, 100cqh * 16 / 9), 125cqw, 125cqh * 16 / 9);
+    aspect-ratio: 16 / 9;
+    transform: translate(-50%, -50%);
+    transition: width 0.35s ease;
+}
+
+.frame > .scene {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.hud {
+    position: absolute;
+    z-index: 3;
+    color: #f3e8d4;
+    text-shadow: 0 1px 2px #000;
+}
+
+.hud-hero {
+    top: 10px;
+    left: 10px;
+    transform: scale(var(--ui-scale, 1));
+    transform-origin: top left;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: clamp(220px, 26%, 300px);
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    background: rgba(14, 11, 8, 0.72);
+    border: 1px solid rgba(246, 213, 138, 0.25);
+    pointer-events: none;
+}
+
+.hud-hero .hero-avatar {
+    flex: none;
+    width: 52px;
+    height: 52px;
+}
+
+.hud-hero-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.hud-hero-name {
+    margin: 0;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hud-hero-name strong {
+    color: #f6d58a;
+}
+
+.hud-hero-name span {
+    color: #c9bba3;
+    font-size: 12px;
+}
+
+.hud-hero .meter {
+    margin: 3px 0 0;
+}
+
+.hud-hero .meter-label {
+    font-size: 10px;
+    line-height: 1.3;
+    color: #c9bba3;
+}
+
+.hud-hero .bar {
+    height: 6px;
+}
+
+.hud-hero .stats {
+    gap: 12px;
+    margin: 5px 0 0;
+    font-size: 12px;
+}
+
+.hud-hero .stats div {
+    gap: 4px;
+}
+
+.hud-hero .stats dt {
+    color: #c9bba3;
+}
+
+.hud-place {
+    top: 10px;
+    right: 10px;
+    transform: scale(var(--ui-scale, 1));
+    transform-origin: top right;
+    max-width: 34%;
+    padding: 6px 12px;
+    border-radius: var(--radius);
+    background: rgba(14, 11, 8, 0.72);
+    border: 1px solid rgba(246, 213, 138, 0.25);
+    pointer-events: none;
+}
+
+.hud-place h2 {
+    margin: 0;
+    font-size: 15px;
+    color: #f6d58a;
+    text-align: right;
+}
+
+.hud-side {
+    top: calc(10px + 46px * var(--ui-scale, 1));
+    right: 10px;
+    bottom: calc(var(--dock-h, 60px) + 20px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: clamp(240px, 28%, 340px);
+    pointer-events: none;
+    text-shadow: none;
+    color: var(--text);
+}
+
+.hud-side > .card {
+    pointer-events: auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.hud-side .dungeon {
+    flex: 1;
+}
+
+.hud-log {
+    left: 10px;
+    bottom: 10px;
+    width: min(clamp(240px, 34%, 480px), calc((50% - var(--dock-w, 560px) / 2 - 20px) / var(--ui-scale, 1)));
+    transform: scale(var(--ui-scale, 1));
+    transform-origin: bottom left;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    pointer-events: none;
+}
+
+.log-toggle {
+    pointer-events: auto;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(246, 213, 138, 0.35);
+    background: rgba(14, 11, 8, 0.72);
+    color: #f6d58a;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.log-toggle:hover,
+.log-toggle:focus-visible {
+    border-color: var(--accent);
+}
+
+.hud-log .log {
+    width: 100%;
+    height: auto;
+    max-height: 4.8em;
+    overflow: hidden;
+    padding: 4px 10px;
+    border-radius: var(--radius);
+    background: linear-gradient(to top, rgba(14, 11, 8, 0.7), rgba(14, 11, 8, 0.35));
+    font-size: 12px;
+    line-height: 1.5;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 1.6em);
+    mask-image: linear-gradient(to bottom, transparent, #000 1.6em);
+}
+
+.hud-log .log li {
+    flex: none;
+}
+
+.hud-log .log .turn {
+    margin-top: 0;
+}
+
+.hud-log.open {
+    pointer-events: auto;
+}
+
+.hud-log.open .log {
+    max-height: min(60cqh, 420px);
+    overflow-y: auto;
+    background: rgba(14, 11, 8, 0.88);
+    border: 1px solid var(--border);
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+.dock {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    z-index: 4;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 12px;
+    width: max-content;
+    max-width: calc((100% - 20px) / var(--ui-scale, 1));
+    transform: translateX(-50%) scale(var(--ui-scale, 1));
+    transform-origin: bottom center;
+}
+
+.game.fighting .dock {
+    position: static;
+    width: auto;
+    max-width: none;
+    padding: 6px 10px;
+    transform: none;
+    zoom: var(--ui-scale, 1);
+    border-top: 1px solid var(--border);
+    background: color-mix(in srgb, var(--panel) 92%, transparent);
+}
+
+.game.fighting .dock .combat,
+.game.fighting .quick-actions {
+    border-color: transparent;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.dock .combat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--bad);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--panel) 85%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.dock .combat h2 {
+    margin: 0;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.dock .skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.dock .skill {
+    flex: 0 0 auto;
+    min-width: 120px;
+    max-width: 170px;
+    padding: 6px 8px;
+}
+
+.dock .combat-items {
+    margin-top: 0;
+}
+
+.game.fighting .hud-log {
+    top: 10px;
+    bottom: auto;
+    left: 50%;
+    width: clamp(240px, 34%, 460px);
+    transform: translateX(-50%) scale(var(--ui-scale, 1));
+    transform-origin: top center;
+}
+
+.game.fighting .hud-side {
+    bottom: 10px;
+}
+
+.quick-actions {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--panel) 85%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.quick-action {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.quick-action:hover,
+.quick-action:focus-visible {
+    border-color: var(--accent);
+}
+
+.quick-action.active {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.quick-action .points-badge {
+    position: absolute;
+    top: -7px;
+    right: -6px;
+}
+
+.game.fighting .quick-label {
+    display: none;
+}
+
+.drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    width: min(400px, 100%);
+    display: flex;
+    animation: drawer-in 0.18s ease-out;
+}
+
+.drawer-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    overflow-y: auto;
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.45);
+}
+
+:where(#game) .drawer-card {
+    background: color-mix(in srgb, var(--panel) 94%, transparent);
+}
+
+.drawer-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.drawer-header .tabs {
+    flex: 1;
+    flex-wrap: wrap;
+    margin: 0;
+}
+
+.drawer-header .map-button {
+    margin-left: 0;
+}
+
+@keyframes drawer-in {
+    from {
+        transform: translateX(24px);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .drawer {
+        animation: none;
+    }
+}
+
+@media (max-width: 900px), (max-height: 560px) {
+    body:has(#game:not([hidden])) {
+        height: auto;
+        overflow: visible;
+    }
+
+    main:has(> #game:not([hidden])) {
+        padding: 12px;
+    }
+
+    .game {
+        height: auto;
+    }
+
+    .viewport {
+        container-type: inline-size;
+        overflow: visible;
+    }
+
+    .frame {
+        position: relative;
+        top: auto;
+        left: auto;
+        width: 100%;
+        aspect-ratio: auto;
+        transform: none;
+    }
+
+    .frame > .scene {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+    }
+
+    .hud-hero {
+        width: auto;
+        max-width: 60%;
+        padding: 4px 8px;
+    }
+
+    .hud-hero .hero-avatar {
+        width: 36px;
+        height: 36px;
+    }
+
+    .hud-hero .stats,
+    .hud-hero .meter-label {
+        display: none;
+    }
+
+    .hud-side {
+        position: static;
+        width: auto;
+        margin-top: 10px;
+    }
+
+    .hud-log,
+    .game.fighting .hud-log {
+        position: static;
+        width: auto;
+        margin-top: 10px;
+        transform: none;
+    }
+
+    .dock {
+        position: static;
+        flex-direction: column;
+        align-items: stretch;
+        width: auto;
+        max-width: none;
+        margin-top: 10px;
+        transform: none;
+    }
+
+    .quick-actions {
+        justify-content: space-between;
+        overflow-x: auto;
+    }
+
+    .quick-label {
+        display: none;
+    }
+
+    .drawer {
+        position: fixed;
+        top: 0;
+        width: 100%;
+    }
 }

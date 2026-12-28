@@ -466,6 +466,8 @@ async function enterGame(id) {
     state.selectedItem = null;
     state.inventoryFilter = "all";
     state.questFilter = "active";
+    $("#drawer").hidden = true;
+    toggleLog(false);
     state.skillTree = skillTree;
     state.dungeons = dungeons;
     state.attributes = attributes;
@@ -1161,6 +1163,33 @@ function renderScene() {
         ...location.exits.map((exit) => exitHotspot(exit, blocked)));
 }
 
+function placeSpot(button, {x, y}) {
+    button.style.left = `clamp(var(--safe-left, 0%), ${x}%, var(--safe-right, 100%))`;
+    button.style.top = `clamp(var(--safe-top, 0%), ${y}%, var(--safe-bottom, 100%))`;
+}
+
+function updateSafeArea() {
+    const frame = $(".frame").getBoundingClientRect();
+    const view = $(".viewport").getBoundingClientRect();
+    if (!frame.width || !frame.height) {
+        return;
+    }
+    const cropX = Math.max(0, (frame.width - view.width) / 2) / frame.width * 100;
+    const cropY = Math.max(0, (frame.height - view.height) / 2) / frame.height * 100;
+    const narrow = window.matchMedia("(max-width: 900px), (max-height: 560px)").matches;
+    const scale = narrow ? 1 : Math.min(1.6, Math.max(0.85, (window.innerHeight - 60) / 820));
+    $("#game").style.setProperty("--ui-scale", scale.toFixed(3));
+    const scene = $("#scene");
+    scene.style.setProperty("--stage-floor", `${(100 - cropY - 2).toFixed(2)}%`);
+    scene.style.setProperty("--safe-left", `${(cropX + 5).toFixed(2)}%`);
+    scene.style.setProperty("--safe-right", `${(100 - cropX - 5).toFixed(2)}%`);
+    scene.style.setProperty("--safe-top", `${(cropY + 6).toFixed(2)}%`);
+    scene.style.setProperty("--safe-bottom", `${(100 - cropY - 8).toFixed(2)}%`);
+    const dock = $(".dock").getBoundingClientRect();
+    $(".viewport").style.setProperty("--dock-h", `${Math.round(dock.height)}px`);
+    $(".viewport").style.setProperty("--dock-w", `${Math.round(dock.width)}px`);
+}
+
 function featureSpot(feature, blocked, location) {
     const dungeon = dungeonHere();
     const kinds = {
@@ -1183,8 +1212,7 @@ function featureSpot(feature, blocked, location) {
         el("span", {className: "feature-icon", textContent: kind.icon, ariaHidden: "true"}),
         el("span", {className: "feature-name", textContent: kind.label}));
     button.setAttribute("aria-label", `${kind.label}: ${kind.title}`);
-    button.style.left = `${feature.position.x}%`;
-    button.style.top = `${feature.position.y}%`;
+    placeSpot(button, feature.position);
     return button;
 }
 
@@ -1206,8 +1234,7 @@ function npcSpot(npc, blocked) {
         el("span", {className: "feature-icon", textContent: "💬", ariaHidden: "true"}),
         el("span", {className: "feature-name", textContent: npc.name}));
     button.setAttribute("aria-label", marker ? `Talk to ${npc.name}, who ${marker.label}` : `Talk to ${npc.name}`);
-    button.style.left = `${npc.position.x}%`;
-    button.style.top = `${npc.position.y}%`;
+    placeSpot(button, npc.position);
     return button;
 }
 
@@ -1294,10 +1321,50 @@ function typeLine(target, text, after) {
 }
 
 function focusPanel(panel) {
+    openDrawer(panel);
+    replay($(".drawer-card"), "spotlight");
+}
+
+function currentPanel() {
+    return ["inventory", "quests", "shop", "workbench", "healer"].find((panel) => !$(`#${panel}`).hidden);
+}
+
+function openDrawer(panel) {
     showPanel(panel);
-    const card = $(`#${panel}`).closest(".card");
-    card.scrollIntoView({behavior: REDUCED_MOTION.matches ? "auto" : "smooth", block: "nearest"});
-    replay(card, "spotlight");
+    $("#drawer").hidden = false;
+    syncQuickActions();
+}
+
+function closeDrawer() {
+    if ($("#drawer").hidden) {
+        return;
+    }
+    $("#drawer").hidden = true;
+    syncQuickActions();
+}
+
+function toggleDrawer(panel) {
+    if (!$("#drawer").hidden && currentPanel() === panel) {
+        closeDrawer();
+    } else {
+        openDrawer(panel);
+    }
+}
+
+function syncQuickActions() {
+    const open = !$("#drawer").hidden;
+    const panel = currentPanel();
+    for (const button of document.querySelectorAll(".quick-action[data-panel]")) {
+        const active = open && button.dataset.panel === panel;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+    }
+}
+
+function toggleLog(open = !$("#log-panel").classList.contains("open")) {
+    $("#log-panel").classList.toggle("open", open);
+    $("#log-toggle").setAttribute("aria-expanded", String(open));
+    $("#log").scrollTop = $("#log").scrollHeight;
 }
 
 function focusEntrance() {
@@ -1335,8 +1402,7 @@ function exitHotspot(exit, blocked) {
         el("span", {className: "exit-name", textContent: exit.name}),
         locked ? el("span", {className: "exit-lock", textContent: "🔒"}) : null);
     button.setAttribute("aria-label", title);
-    button.style.left = `${x}%`;
-    button.style.top = `${y}%`;
+    placeSpot(button, {x, y});
     button.addEventListener("click", () => move(exit.direction));
     return button;
 }
@@ -1779,6 +1845,7 @@ function setEncounter(encounter) {
     const previousId = state.encounter?.id;
     state.encounter = encounter && encounter.status === "PLAYER_TURN" ? encounter : null;
     $("#combat").hidden = !state.encounter;
+    $("#game").classList.toggle("fighting", Boolean(state.encounter));
     if (state.encounter) {
         const alive = state.encounter.enemies.filter((enemy) => enemy.hp > 0);
         if (!alive.some((enemy) => enemy.position === state.target)) {
@@ -2994,6 +3061,10 @@ const QUEST_FILTERS = {
 
 function renderQuests(quests) {
     state.quests = quests;
+    const ready = quests.filter((quest) => quest.status === "READY").length;
+    $("#quest-badge").textContent = ready;
+    $("#quest-badge").hidden = !ready;
+    $("#quest-badge").title = `${ready} quest${ready === 1 ? "" : "s"} to report back`;
     const filter = QUEST_FILTERS[state.questFilter] ? state.questFilter : "active";
     const inFilter = (key) => quests.filter((quest) => QUEST_FILTERS[key].statuses.includes(quest.status));
     $("#quest-filters").replaceChildren(...Object.entries(QUEST_FILTERS).map(([key, {label}]) => el("button", {
@@ -3057,6 +3128,7 @@ function showPanel(panel) {
     if (panel === "healer") {
         renderHealer();
     }
+    syncQuickActions();
 }
 
 function effectText(item) {
@@ -3307,6 +3379,23 @@ function onKey(event) {
         toggleAttributes();
     } else if ($("#tree-dialog").open || $("#attr-dialog").open) {
         return;
+    } else if (event.key === "Escape" && $("#map-dialog").open) {
+        return;
+    } else if (event.key === "Escape" && !$("#drawer").hidden) {
+        event.preventDefault();
+        closeDrawer();
+    } else if (event.key === "Escape" && $("#log-panel").classList.contains("open")) {
+        event.preventDefault();
+        toggleLog(false);
+    } else if (event.key === "i" || event.key === "I") {
+        event.preventDefault();
+        toggleDrawer("inventory");
+    } else if (event.key === "j" || event.key === "J") {
+        event.preventDefault();
+        toggleDrawer("quests");
+    } else if (event.key === "l" || event.key === "L") {
+        event.preventDefault();
+        toggleLog();
     } else if (event.key === "m" || event.key === "M") {
         event.preventDefault();
         if ($("#map-dialog").open) {
@@ -3339,6 +3428,15 @@ async function init() {
         tab.addEventListener("click", () => showPanel(tab.dataset.panel));
     }
     $("#full-map-button").addEventListener("click", openFullMap);
+    for (const button of document.querySelectorAll(".quick-action[data-panel]")) {
+        button.addEventListener("click", () => toggleDrawer(button.dataset.panel));
+    }
+    $("#drawer-close").addEventListener("click", closeDrawer);
+    const safeArea = new ResizeObserver(updateSafeArea);
+    safeArea.observe($(".viewport"));
+    safeArea.observe($(".dock"));
+    safeArea.observe($(".frame"));
+    $("#log-toggle").addEventListener("click", () => toggleLog());
     if (SCENE_DEBUG) {
         $("#scene").classList.add("debug");
         $("#scene").addEventListener("click", pickScenePoint);
