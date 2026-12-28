@@ -1123,7 +1123,7 @@ function enemyAvatar(enemy) {
 
 function renderLocation() {
     const location = state.character.location;
-    $("#loc-name").textContent = location.name;
+    $("#loc-name").textContent = state.run ? state.run.name : location.name;
     $("#loc-desc").textContent = location.description;
     renderScene();
     renderEntrance();
@@ -1383,12 +1383,15 @@ function toggleLog(open = !$("#log-panel").classList.contains("open")) {
 }
 
 function focusEntrance() {
-    const card = $("#entrance-card");
-    if (card.hidden) {
+    if (!dungeonHere() || state.run) {
         return;
     }
-    card.scrollIntoView({behavior: REDUCED_MOTION.matches ? "auto" : "smooth", block: "nearest"});
-    replay(card, "spotlight");
+    renderEntrance();
+    closeDrawer();
+    const dialog = $("#entrance-dialog");
+    if (!dialog.open) {
+        dialog.showModal();
+    }
     const submit = $("#entrance-submit");
     (submit.disabled ? $("#entrance-seed") : submit).focus({preventScroll: true});
 }
@@ -1465,9 +1468,8 @@ function entranceIcon(dungeon) {
 
 function renderEntrance() {
     const dungeon = dungeonHere();
-    const entrance = $("#entrance-card");
-    entrance.hidden = !dungeon || Boolean(state.run);
-    if (entrance.hidden) {
+    if (!dungeon || state.run) {
+        closeDialogs("#entrance-dialog");
         return;
     }
     const tooLow = state.character.level < dungeon.requiredLevel;
@@ -1635,6 +1637,7 @@ async function startDungeon(event) {
     await guarded(async () => {
         state.run = await api("POST", `/characters/${state.character.id}/dungeon`, body);
         $("#entrance-seed").value = "";
+        closeDialogs("#entrance-dialog");
         log(`${state.character.name} climbs down into ${state.run.name}. Seed ${state.run.seed}. Same seed, same tunnels.`, "system turn");
         renderLocation();
         renderDungeon();
@@ -3380,6 +3383,9 @@ function onKey(event) {
     const direction = KEY_DIRECTIONS[event.key];
     const digit = /^[1-9]$/.test(event.key) ? Number(event.key) : null;
     const skill = digit && digit < FIRST_ITEM_KEY ? learnedSkills()[digit - 1] : null;
+    if ($("#entrance-dialog").open) {
+        return;
+    }
     if ($("#talk-dialog").open) {
         const answer = digit && !$("#talk-choices").hidden && $("#talk-choices").children[digit - 1];
         if (state.typing && (event.key === " " || event.key === "Enter")) {
@@ -3465,6 +3471,12 @@ async function init() {
         $("#scene").addEventListener("click", pickScenePoint);
     }
     $("#entrance-form").addEventListener("submit", startDungeon);
+    $("#entrance-close").addEventListener("click", () => $("#entrance-dialog").close());
+    $("#entrance-dialog").addEventListener("click", (event) => {
+        if (event.target === event.currentTarget) {
+            event.currentTarget.close();
+        }
+    });
     $("#dungeon-leave").addEventListener("click", leaveDungeon);
     $("#dungeon-seed").addEventListener("click", copySeed);
     $("#map-dialog-close").addEventListener("click", () => $("#map-dialog").close());

@@ -107,18 +107,6 @@
             </div>
 
             <div class="hud hud-side">
-                <div class="card entrance-card" id="entrance-card" hidden>
-                    <div id="dungeon-entrance" class="dungeon-entrance">
-                        <p class="entrance-title"><img class="entrance-icon" id="entrance-icon" src="assets/img/dungeons/bonk_mines_entrance.webp" alt=""><strong id="entrance-name"></strong></p>
-                        <p id="entrance-desc" class="small muted"></p>
-                        <p id="entrance-level" class="small"></p>
-                        <form id="entrance-form" class="inline-form">
-                            <input id="entrance-seed" name="seed" inputmode="numeric" pattern="[0-9]{1,9}" maxlength="9"
-                                   placeholder="seed (random)" aria-label="Dungeon seed, leave empty for a random one">
-                            <button class="primary" type="submit" id="entrance-submit">Enter</button>
-                        </form>
-                    </div>
-                </div>
                 <div class="card dungeon" id="dungeon" hidden>
                     <div class="dungeon-header">
                         <h2 id="dungeon-name"></h2>
@@ -213,6 +201,21 @@
         <span class="legend-lock" aria-hidden="true">🔒</span>gated
         <span class="legend-lock" aria-hidden="true">⛺</span>waypoint (travel between them from any safehouse)
     </p>
+</dialog>
+<dialog id="entrance-dialog" class="map-dialog entrance-dialog" aria-labelledby="entrance-name">
+    <div class="map-dialog-header">
+        <h2 class="entrance-title"><img class="entrance-icon" id="entrance-icon" src="assets/img/dungeons/bonk_mines_entrance.webp" alt=""><span id="entrance-name"></span></h2>
+        <button type="button" id="entrance-close" class="map-button" title="Close (Esc)">✕</button>
+    </div>
+    <div id="dungeon-entrance" class="dungeon-entrance">
+        <p id="entrance-desc" class="small muted"></p>
+        <p id="entrance-level" class="small"></p>
+        <form id="entrance-form" class="inline-form">
+            <input id="entrance-seed" name="seed" inputmode="numeric" pattern="[0-9]{1,9}" maxlength="9"
+                   placeholder="seed (random)" aria-label="Dungeon seed, leave empty for a random one">
+            <button class="primary" type="submit" id="entrance-submit">Enter</button>
+        </form>
+    </div>
 </dialog>
 <dialog id="talk-dialog" class="map-dialog talk-dialog" aria-labelledby="talk-name">
     <div class="talk">

@@ -1874,8 +1874,23 @@ body:has(#game:not([hidden])) {
     backdrop-filter: blur(10px);
 }
 
-.entrance-card .dungeon-entrance {
-    margin-top: 0;
+.entrance-dialog {
+    width: min(92vw, 460px);
+}
+
+.entrance-dialog .entrance-title {
+    flex: 1;
+    margin: 0;
+    font-size: 15px;
+}
+
+.entrance-dialog .entrance-icon {
+    width: 48px;
+    height: 48px;
+}
+
+.entrance-dialog .dungeon-entrance {
+    margin-top: 10px;
 }
 
 .scene {
@@ -3251,10 +3266,6 @@ body:has(#game:not([hidden])) {
     overflow-y: auto;
 }
 
-.hud-side .dungeon {
-    flex: 1;
-}
-
 .hud-log {
     left: 10px;
     bottom: 10px;
@@ -3656,4 +3667,12 @@ body:has(#game:not([hidden])) {
         top: 0;
         width: 100%;
     }
+}
+
+.hud-side > .dungeon {
+    zoom: var(--ui-scale, 1);
+}
+
+.game.fighting .hud-side > .dungeon {
+    display: none;
 }
