@@ -1178,6 +1178,24 @@ function placeSpot(button, {x, y}) {
     button.style.top = `clamp(var(--safe-top, 0%), ${y}%, var(--safe-bottom, 100%))`;
 }
 
+const SCENE_WIDTH = 1280;
+const SHARPNESS = new ResizeObserver((entries) => entries.forEach((entry) => fitRendering(entry.target)));
+
+function fitRendering(image) {
+    if (!image.isConnected) {
+        SHARPNESS.unobserve(image);
+        return;
+    }
+    image.classList.toggle("enlarged", image.naturalWidth > 0 && image.clientWidth > image.naturalWidth);
+}
+
+function watchRendering(image) {
+    if (image instanceof HTMLImageElement) {
+        fitRendering(image);
+        SHARPNESS.observe(image);
+    }
+}
+
 function updateSafeArea() {
     const frame = $(".frame").getBoundingClientRect();
     const view = $(".viewport").getBoundingClientRect();
@@ -1190,6 +1208,7 @@ function updateSafeArea() {
     const scale = narrow ? 1 : Math.min(1.6, Math.max(0.6, (window.innerHeight - 60) / 820));
     $("#game").style.setProperty("--ui-scale", scale.toFixed(3));
     const scene = $("#scene");
+    scene.classList.toggle("enlarged", frame.width > SCENE_WIDTH);
     scene.style.setProperty("--stage-floor", `${(100 - cropY - 2).toFixed(2)}%`);
     scene.style.setProperty("--safe-left", `${(cropX + 5).toFixed(2)}%`);
     scene.style.setProperty("--safe-right", `${(100 - cropX - 5).toFixed(2)}%`);
@@ -3656,6 +3675,8 @@ async function init() {
     safeArea.observe($(".viewport"));
     safeArea.observe($(".dock"));
     safeArea.observe($(".frame"));
+    $("#scene").addEventListener("load", (event) => watchRendering(event.target), true);
+    document.querySelectorAll("#scene img").forEach(watchRendering);
     $("#log-toggle").addEventListener("click", () => toggleLog());
     if (SCENE_DEBUG) {
         $("#scene").classList.add("debug");

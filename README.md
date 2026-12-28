@@ -211,6 +211,10 @@ The layers are enforced by [ArchUnit tests](src/test/java/com/cheemsquest/Archit
   migration, not new code paths.
 - **Reusable weighted tables.** One `WeightedTable` drives enemy AI, encounter spawns, loot drops, dungeon rooms and treasure.
 - **Data-driven world.** Locations, exits, enemies, items, loot and quests are seeded by Flyway migrations.
+  `ArtCoverageTest` checks the seeds and enums against the image folders, so a new item, enemy, talent, status or
+  NPC without a picture fails the build instead of showing a placeholder in the game. Pixel art is drawn sharp only
+  where the browser enlarges it (the scene and fighters on big screens), and smoothed wherever it is shrunk, like
+  inventory icons or phone fights.
   The map has no stored coordinates: `WorldLayout` walks the exits from home and places every location on a grid,
   rejecting worlds whose exits overlap or do not fit.
 - **Ownership checks.** `@PreAuthorize` on every character endpoint asks the domain whether the character belongs

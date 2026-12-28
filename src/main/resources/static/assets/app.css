@@ -552,7 +552,6 @@ label {
     border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--bg);
-    image-rendering: pixelated;
     object-fit: contain;
 }
 
@@ -789,7 +788,6 @@ kbd {
     border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--bg);
-    image-rendering: pixelated;
     object-fit: contain;
 }
 
@@ -1203,7 +1201,6 @@ kbd {
     border-radius: 6px;
     border: 1px solid var(--common);
     background: var(--bg);
-    image-rendering: pixelated;
     object-fit: contain;
 }
 
@@ -1536,10 +1533,6 @@ img.legend-dungeon {
     margin: 12px auto 0;
 }
 
-.dungeon-map image {
-    image-rendering: pixelated;
-}
-
 .dungeon-map .edge.walked {
     stroke: var(--muted);
 }
@@ -1629,7 +1622,6 @@ img.legend-dungeon {
 .dungeon-legend img {
     width: 16px;
     height: 16px;
-    image-rendering: pixelated;
 }
 
 .dungeon-legend .unknown-room {
@@ -1907,7 +1899,6 @@ body:has(#game:not([hidden])) {
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--dungeon-image, none) center / cover no-repeat, var(--scene-image, none) center / cover no-repeat, var(--scene-fallback);
-    image-rendering: pixelated;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
@@ -2030,6 +2021,18 @@ body:has(#game:not([hidden])) {
     opacity: 1;
 }
 
+.scene.enlarged {
+    image-rendering: pixelated;
+}
+
+.scene img {
+    image-rendering: auto;
+}
+
+.scene img.enlarged {
+    image-rendering: pixelated;
+}
+
 .scene.fighting .scene-exits {
     display: none;
 }
@@ -2120,7 +2123,6 @@ body:has(#game:not([hidden])) {
     border: 0;
     border-radius: 0;
     background: none;
-    image-rendering: pixelated;
     filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.45));
     transform-origin: 50% 90%;
     animation: var(--action, none),
@@ -2433,7 +2435,6 @@ body:has(#game:not([hidden])) {
 }
 
 .ghost {
-    image-rendering: pixelated;
     object-fit: contain;
     filter: saturate(0.4) brightness(1.3);
 }
@@ -2680,7 +2681,6 @@ body:has(#game:not([hidden])) {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    image-rendering: pixelated;
     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
 }
 
