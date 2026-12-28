@@ -448,6 +448,8 @@ Grimoire carries all four). A spell can only be cast when the weapon or the off-
 lightning staff with a water orb means water and lightning spells only. The doghouse shop sells a cheap off-hand for
 each element (Matchbox Tome, Water Balloon Orb, Pet Rock, Battery Orb), and four epic pieces (Ember Ring, Raincloud
 Boots, Pebble Gauntlets, Static Scarf) add another 10% to one element.
+In a fight every enemy card shows its elemental weaknesses and resistances, like a soggy shibe that shrugs off
+water but fears lightning, and the skill bar marks which spells the chosen target is weak to or resists.
 
 | Class | Main attribute | Starts with (STR/AGI/INT/VIT/LUCK) | Plays like | Starter weapon |
 |---|---|---|---|---|

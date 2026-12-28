@@ -61,6 +61,18 @@ class EncounterApiTest {
     }
 
     @Test
+    void enemiesShowTheirElementalResistances() throws Exception {
+        TestPlayers.startFight(context, id, "SOGGY_SHIBE", "KAREN_DOGE");
+
+        mvc.perform(get("/api/characters/{id}/encounter", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enemies[0].resistances.water").value(50))
+                .andExpect(jsonPath("$.enemies[0].resistances.lightning").value(-25))
+                .andExpect(jsonPath("$.enemies[0].resistances.fire").value(0))
+                .andExpect(jsonPath("$.enemies[1].resistances.water").value(0));
+    }
+
+    @Test
     void enteringDangerousLocationCanStartAFight() throws Exception {
         rng.set(0.5);
 

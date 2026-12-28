@@ -1,5 +1,6 @@
 package com.cheemsquest.domain;
 
+import com.cheemsquest.engine.attribute.Resistances;
 import com.cheemsquest.engine.combat.BattleStatus;
 import com.cheemsquest.engine.model.Charge;
 import com.cheemsquest.engine.model.ResourcePool;
@@ -36,7 +37,7 @@ public record EncounterView(UUID id, BattleStatus status, List<EnemyView> enemie
     }
 
     public record EnemyView(int position, String code, String name, int hp, int maxHp, int phase,
-                            List<StatusView> statuses) {
+                            List<StatusView> statuses, Resistances resistances) {
     }
 
     public record StatusView(StatusType type, int turns, int power) {
@@ -70,7 +71,7 @@ public record EncounterView(UUID id, BattleStatus status, List<EnemyView> enemie
                     int maxHp = encounter.enemyStats(i).maxHp();
                     return new EnemyView(i, e.getEnemy().getCode(), labels.get(i),
                             e.getCurrentHp(), maxHp, e.getEnemy().phaseAt(e.getCurrentHp(), maxHp),
-                            StatusView.of(encounter.statusesOf(i)));
+                            StatusView.of(encounter.statusesOf(i)), encounter.enemyStats(i).resistances());
                 })
                 .toList();
         return new EncounterView(encounter.getId(), encounter.getStatus(), views, encounter.isPlayerLucky(),

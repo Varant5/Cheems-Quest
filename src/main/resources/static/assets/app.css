@@ -3907,3 +3907,56 @@ body:has(#game:not([hidden])) {
 .run-done {
     width: 100%;
 }
+
+.stage .resists {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 4px;
+}
+
+.stage .resist {
+    padding: 0 4px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: help;
+}
+
+.stage .resist.weak {
+    color: #0f1a0a;
+    background: var(--good);
+}
+
+.stage .resist.strong {
+    color: #e8dccb;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.skill.vs-weak {
+    border-color: var(--good);
+    box-shadow: 0 0 0 1px var(--good) inset;
+}
+
+.skill.vs-resist {
+    border-color: var(--muted);
+    opacity: 0.85;
+}
+
+.skill .skill-vs {
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.skill.vs-weak .skill-vs {
+    color: var(--good);
+}
+
+.skill.vs-resist .skill-vs {
+    color: var(--muted);
+}

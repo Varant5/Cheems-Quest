@@ -609,6 +609,7 @@ function renderSkills() {
         return button;
     }));
     updateSkillLocks();
+    markSkillMatchups();
 }
 
 function skillBlock(code) {
@@ -2137,6 +2138,47 @@ function statusIcon(type) {
 
 function renderEnemies() {
     $("#enemies").replaceChildren(...state.encounter.enemies.map(enemyCard));
+    markSkillMatchups();
+}
+
+function resistanceBadges(resistances) {
+    const shown = ELEMENTS.filter((element) => resistances && resistances[element.key]);
+    if (!shown.length) {
+        return null;
+    }
+    return el("div", {className: "resists"}, ...shown.map((element) => {
+        const value = resistances[element.key];
+        const weak = value < 0;
+        return el("span", {
+            className: `resist ${weak ? "weak" : "strong"}`,
+            title: weak
+                ? `Weak to ${element.name.toLowerCase()}: takes ${-value}% more ${element.name.toLowerCase()} damage`
+                : `Resists ${element.name.toLowerCase()}: takes ${value}% less ${element.name.toLowerCase()} damage`,
+            textContent: `${element.icon}${weak ? "▲" : "▼"}${Math.abs(value)}%`
+        });
+    }));
+}
+
+function markSkillMatchups() {
+    const target = state.encounter && state.encounter.enemies.find((enemy) => enemy.position === state.target);
+    for (const button of document.querySelectorAll("#skills .skill")) {
+        const element = (button.dataset.element || "").toLowerCase();
+        const value = target && element && target.resistances ? target.resistances[element] || 0 : 0;
+        button.classList.toggle("vs-weak", value < 0);
+        button.classList.toggle("vs-resist", value > 0);
+        let tag = button.querySelector(".skill-vs");
+        if (!value) {
+            tag?.remove();
+            continue;
+        }
+        if (!tag) {
+            tag = el("span", {className: "skill-vs"});
+            button.append(tag);
+        }
+        tag.textContent = value < 0 ? `▲ weak +${-value}%` : `▼ resists ${value}%`;
+        tag.title = value < 0 ? `${target.name} takes ${-value}% more from this element`
+            : `${target.name} takes ${value}% less from this element`;
+    }
 }
 
 function enemyCard(enemy) {
@@ -2158,7 +2200,8 @@ function enemyCard(enemy) {
             el("div", {className: "row"},
                 el("strong", {textContent: enemy.name}, ...(down ? [] : statusBadges(enemy.statuses))),
                 el("span", {className: "enemy-hp", textContent: down ? "down" : `${enemy.hp} / ${enemy.maxHp}`})),
-            bar),
+            bar,
+            down ? null : resistanceBadges(enemy.resistances)),
         enemyAvatar(enemy));
     if (scale) {
         button.style.setProperty("--enemy-scale", scale);
