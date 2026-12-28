@@ -173,17 +173,19 @@
             </nav>
         </div>
 
-        <aside id="drawer" class="drawer" hidden aria-label="Menu">
+        <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+        <aside id="drawer" class="drawer" hidden aria-labelledby="drawer-title">
             <div class="card drawer-card">
                 <div class="drawer-header">
-                    <div class="tabs" role="tablist">
-                        <button type="button" class="tab active" data-panel="inventory" role="tab">🎒 Inventory</button>
-                        <button type="button" class="tab" data-panel="quests" role="tab">📜 Quests</button>
-                        <button type="button" class="tab" data-panel="shop" role="tab" id="shop-tab" hidden>🏪 Shop</button>
-                        <button type="button" class="tab" data-panel="workbench" role="tab" id="workbench-tab" hidden>🔨 Workbench</button>
-                        <button type="button" class="tab" data-panel="healer" role="tab" id="healer-tab" hidden>🍵 Monk</button>
-                    </div>
+                    <h2 id="drawer-title" class="drawer-title"></h2>
                     <button type="button" id="drawer-close" class="map-button" title="Close (Esc)">✕</button>
+                </div>
+                <div class="tabs drawer-tabs" role="tablist">
+                    <button type="button" class="tab active" data-panel="inventory" role="tab" title="Inventory (I)">🎒 Inventory</button>
+                    <button type="button" class="tab" data-panel="quests" role="tab" title="Quests (J)">📜 Quests</button>
+                    <button type="button" class="tab" data-panel="shop" role="tab" id="shop-tab" hidden>🏪 Shop</button>
+                    <button type="button" class="tab" data-panel="workbench" role="tab" id="workbench-tab" hidden>🔨 Workbench</button>
+                    <button type="button" class="tab" data-panel="healer" role="tab" id="healer-tab" hidden>🍵 Monk</button>
                 </div>
                 <div id="inventory" class="panel inventory"></div>
                 <div id="quests" class="panel quest-log" hidden>

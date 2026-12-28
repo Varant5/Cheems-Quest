@@ -466,7 +466,9 @@ async function enterGame(id) {
     state.selectedItem = null;
     state.inventoryFilter = "all";
     state.questFilter = "active";
+    state.questFilterPicked = false;
     $("#drawer").hidden = true;
+    $("#drawer-backdrop").hidden = true;
     toggleLog(false);
     state.skillTree = skillTree;
     state.dungeons = dungeons;
@@ -1332,6 +1334,7 @@ function currentPanel() {
 function openDrawer(panel) {
     showPanel(panel);
     $("#drawer").hidden = false;
+    $("#drawer-backdrop").hidden = false;
     syncQuickActions();
 }
 
@@ -1340,7 +1343,19 @@ function closeDrawer() {
         return;
     }
     $("#drawer").hidden = true;
+    $("#drawer-backdrop").hidden = true;
     syncQuickActions();
+}
+
+function drawerTitle(panel) {
+    const location = state.character?.location;
+    return {
+        inventory: "🎒 Inventory",
+        quests: "📜 Quests",
+        shop: `🏪 ${location?.shopkeeper || "Shopkeeper Doge"}`,
+        workbench: "🔨 Workbench",
+        healer: "🍵 Monk Doge"
+    }[panel] || "";
 }
 
 function toggleDrawer(panel) {
@@ -2927,6 +2942,8 @@ function renderInventoryPanel() {
 
     $("#inventory").replaceChildren(
         el("div", {className: "slots"}, ...slots),
+        el("dl", {className: "inv-stats", ariaLabel: "Combat stats with this gear"},
+            ...combatStatRows({maxHp: state.inventory.maxHp, stats: state.inventory.stats})),
         el("div", {className: "chips"}, ...filters),
         shown.length
             ? el("div", {className: "inv-grid"}, ...shown.map((item) => tile(item)))
@@ -3065,14 +3082,17 @@ function renderQuests(quests) {
     $("#quest-badge").textContent = ready;
     $("#quest-badge").hidden = !ready;
     $("#quest-badge").title = `${ready} quest${ready === 1 ? "" : "s"} to report back`;
-    const filter = QUEST_FILTERS[state.questFilter] ? state.questFilter : "active";
     const inFilter = (key) => quests.filter((quest) => QUEST_FILTERS[key].statuses.includes(quest.status));
+    const chosen = QUEST_FILTERS[state.questFilter] ? state.questFilter : "active";
+    const filter = !state.questFilterPicked && chosen === "active" && !inFilter("active").length
+        && inFilter("available").length ? "available" : chosen;
     $("#quest-filters").replaceChildren(...Object.entries(QUEST_FILTERS).map(([key, {label}]) => el("button", {
             type: "button",
             className: `chip${filter === key ? " active" : ""}`,
             ariaPressed: String(filter === key),
             onclick: () => {
                 state.questFilter = key;
+                state.questFilterPicked = true;
                 renderQuests(state.quests);
             }
         },
@@ -3113,7 +3133,9 @@ function renderQuests(quests) {
 function showPanel(panel) {
     for (const tab of document.querySelectorAll("#game .tab")) {
         tab.classList.toggle("active", tab.dataset.panel === panel);
+        tab.setAttribute("aria-selected", String(tab.dataset.panel === panel));
     }
+    $("#drawer-title").textContent = drawerTitle(panel);
     $("#inventory").hidden = panel !== "inventory";
     $("#quests").hidden = panel !== "quests";
     $("#shop").hidden = panel !== "shop";
@@ -3432,6 +3454,7 @@ async function init() {
         button.addEventListener("click", () => toggleDrawer(button.dataset.panel));
     }
     $("#drawer-close").addEventListener("click", closeDrawer);
+    $("#drawer-backdrop").addEventListener("click", closeDrawer);
     const safeArea = new ResizeObserver(updateSafeArea);
     safeArea.observe($(".viewport"));
     safeArea.observe($(".dock"));
