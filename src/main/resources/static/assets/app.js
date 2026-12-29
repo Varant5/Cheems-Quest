@@ -515,6 +515,7 @@ async function enterGame(id) {
         loadClasses()
     ]);
     storage.set(CHARACTER_KEY, id);
+    preloadBattleArt();
     state.map = map;
     state.character = character;
     state.selectedItem = null;
@@ -824,7 +825,7 @@ function renderTree() {
             },
             talentIcon(talent.code),
             el("span", {className: "talent-name", textContent: talent.name}),
-            el("small", {textContent: talentText(talent)}),
+            el("small", {textContent: talent.active ? talent.hint : talentText(talent)}),
             ranked ? rankPips(talent) : null);
         const {x, y} = treePosition(talent, rows);
         node.style.left = `${x}%`;
@@ -1221,6 +1222,7 @@ function renderScene() {
         replay($("#scene"), "entering");
     }
     state.sceneCode = location.code;
+    preload(location.exits.filter((exit) => exit.discovered).map((exit) => `locations/${exit.target.toLowerCase()}`));
     $("#scene-exits").replaceChildren(
         ...location.features.map((feature) => featureSpot(feature, blocked, location)).filter(Boolean),
         ...location.npcs.map((npc) => npcSpot(npc, blocked)),
@@ -2064,7 +2066,7 @@ function setEncounter(encounter) {
         }
         renderEnemies();
         renderCombatItems();
-        preloadPoses(state.encounter);
+        preloadEnemies(state.encounter);
     } else {
         state.target = null;
         renderAuras($("#stage-hero"), []);
@@ -2655,39 +2657,44 @@ const FX_MOTIONS = {
     ]
 };
 
+function withArt(move, ...art) {
+    move.art = art;
+    return move;
+}
+
 function fxAnchor(point, anchor) {
     const shift = {center: 0, above: -0.5, high: -0.55, feet: 0.3, low: 0.25}[anchor] ?? 0;
     return {x: point.x, y: point.y + point.size * shift, size: point.size};
 }
 
 function pop(image, emoji, {on = "target", anchor = "center", motion = "burst", duration = 600, scale = 0.7, delay = 0} = {}) {
-    return (move) => {
+    return withArt((move) => {
         const points = {self: [move.from], target: move.to ? [move.to] : [], targets: move.points}[on];
         points.forEach((point, index) => {
             const at = fxAnchor(point, anchor);
             spawnFx(image, emoji, at, at.size * scale, FX_MOTIONS[motion], {duration, delay: delay + index * 70, fill: "both"});
         });
-    };
+    }, image);
 }
 
 function bolt(image, emoji, options = {}) {
-    return (move) => {
+    return withArt((move) => {
         if (move.to) {
             flyFx(image, emoji, move.from, move.to, options);
         }
-    };
+    }, image);
 }
 
 function grab(image, emoji, options = {}) {
-    return (move) => {
+    return withArt((move) => {
         if (move.to) {
             setTimeout(() => flyFx(image, emoji, move.to, move.from, options), options.after ?? 0);
         }
-    };
+    }, image);
 }
 
 function stream(image, emoji, count, options = {}) {
-    return (move) => {
+    return withArt((move) => {
         if (!move.to) {
             return;
         }
@@ -2696,11 +2703,11 @@ function stream(image, emoji, count, options = {}) {
             const to = {...move.to, y: move.to.y + wobble};
             setTimeout(() => flyFx(image, emoji, move.from, to, options), shot * 80);
         }
-    };
+    }, image);
 }
 
 function lob(image, emoji, options = {}) {
-    return (move) => {
+    return withArt((move) => {
         if (!move.points.length) {
             return;
         }
@@ -2710,16 +2717,16 @@ function lob(image, emoji, options = {}) {
             size: move.points[0].size
         };
         flyFx(image, emoji, move.from, center, {arc: move.from.size * 0.7, spin: 540, duration: 380, ...options});
-    };
+    }, image);
 }
 
 function chain(image, emoji) {
-    return (move) => {
+    return withArt((move) => {
         const path = [move.from, ...move.points];
         path.slice(1).forEach((point, hop) => setTimeout(() => {
             flyFx(image, emoji, path[hop], point, {grow: 1.2, duration: 200});
         }, hop * 170));
-    };
+    }, image);
 }
 
 function cast() {
@@ -2770,7 +2777,7 @@ function tint(color) {
 }
 
 function blink() {
-    return (move) => {
+    return withArt((move) => {
         const avatar = fighter(move.actor)?.querySelector(".avatar");
         if (!avatar || !move.to) {
             return;
@@ -2790,11 +2797,11 @@ function blink() {
             {transform: "none", opacity: 0, offset: 0.85},
             {transform: "none", opacity: 1}
         ], {duration: 700, easing: "linear"});
-    };
+    }, "effects/smoke_puff");
 }
 
 function spinPath() {
-    return (move) => {
+    return withArt((move) => {
         if (!move.points.length) {
             return;
         }
@@ -2806,11 +2813,12 @@ function spinPath() {
             opacity: step === 0 ? 0 : 1
         })).concat([{transform: `translate(${last.x - move.from.x}px, ${last.y - move.from.y}px) rotate(${path.length * 360}deg)`, opacity: 0}]),
         {duration: 220 + 160 * move.points.length, easing: "linear"});
-    };
+    }, "effects/bonking_spin");
 }
 
 function later(ms, ...moves) {
-    return (move) => setTimeout(() => moves.forEach((step) => step(move)), ms);
+    return withArt((move) => setTimeout(() => moves.forEach((step) => step(move)), ms),
+        ...moves.flatMap((step) => step.art || []));
 }
 
 const ELEMENT_HITS = {
@@ -2907,6 +2915,35 @@ function skillFx(skill) {
     return {...fx, glow: fx.glow || element?.glow || "#c9a6ff", hit: fx.hit || element};
 }
 
+function skillArt(skill) {
+    const fx = skillFx(skill);
+    return fx ? [...fx.moves, ...(fx.charge || [])].flatMap((step) => step.art || []).concat(fx.hit ? [fx.hit.image] : []) : [];
+}
+
+const PRELOADED = new Set();
+
+function preload(paths) {
+    paths.filter((path) => !PRELOADED.has(path)).forEach((path) => {
+        PRELOADED.add(path);
+        new Image().src = `assets/img/${path}.webp`;
+    });
+}
+
+function preloadBattleArt() {
+    const idle = window.requestIdleCallback || ((task) => setTimeout(task, 300));
+    idle(() => preload([...Object.keys(SKILL_FX).flatMap(skillArt), "effects/impact", "effects/crit", "effects/dust_dash",
+        ...Object.keys(REACTION_ICONS).map((reaction) => `effects/${reaction.toLowerCase()}`), ...WIND_UP.flatMap((step) => step.art)]));
+}
+
+function preloadEnemies(encounter) {
+    preload(encounter.enemies.flatMap((enemy) => {
+        const code = enemy.code.toLowerCase();
+        const poses = Object.values(ENEMY_POSES[enemy.code] || {});
+        const phased = poses.some((pose) => pose.includes("phase2"));
+        return [`enemies/${code}`, ...(phased ? [`enemies/${code}_phase2`] : []), ...poses.map((pose) => `animations/${pose}`)];
+    }));
+}
+
 function moveContext(actor, targets, glow) {
     return {actor, targets, glow, from: fxPoint(actor), points: targets.map(fxPoint).filter(Boolean),
         get to() { return this.points[0]; }};
@@ -2941,6 +2978,8 @@ function playChargeFx(event) {
     (fx?.charge || WIND_UP).forEach((step) => step(move));
 }
 
+const HIT_STOP = 90;
+
 function playImpact(target, critical, skill) {
     const at = fxPoint(target);
     if (!at || REDUCED_MOTION.matches) {
@@ -2950,6 +2989,8 @@ function playImpact(target, critical, skill) {
     if (hit) {
         spawnFx(hit.image, hit.emoji, at, at.size * (critical ? 1 : 0.8), FX_MOTIONS.slash, {duration: critical ? 480 : 380});
     }
+    const frozen = critical ? $("#stage").getAnimations({subtree: true}).filter((animation) => animation.playState === "running") : [];
+    frozen.forEach((animation) => animation.pause());
     if (critical || !hit) {
         spawnFx(critical ? "effects/crit" : "effects/impact", "💥", at, at.size * (critical ? 1.1 : 0.75), [
             {transform: "scale(0.3) rotate(-15deg)", opacity: 1},
@@ -2958,21 +2999,16 @@ function playImpact(target, critical, skill) {
         ], {duration: critical ? 420 : 300});
     }
     if (critical) {
-        replay($("#scene"), "quake");
+        setTimeout(() => {
+            frozen.forEach((animation) => animation.playState === "paused" && animation.play());
+            replay($("#scene"), "quake");
+        }, HIT_STOP);
     }
 }
 
 function poseKey(enemyCode, key, phase) {
     const poses = ENEMY_POSES[enemyCode];
     return poses && (poses[`${key}@${phase}`] || poses[key]);
-}
-
-function preloadPoses(encounter) {
-    for (const enemy of encounter.enemies) {
-        Object.values(ENEMY_POSES[enemy.code] || {}).forEach((pose) => {
-            new Image().src = `assets/img/animations/${pose}.webp`;
-        });
-    }
 }
 
 function strikePose(position, enemy, key, duration = POSE_DURATION) {

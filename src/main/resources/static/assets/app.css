@@ -1274,7 +1274,7 @@ kbd {
 
 .tree {
     position: relative;
-    height: calc(var(--tree-rows, 5) * 112px);
+    height: calc(var(--tree-rows, 5) * 124px);
     margin-top: 8px;
 }
 
@@ -1330,9 +1330,14 @@ kbd {
 .talent .talent-name {
     font-size: 13px;
     font-weight: 700;
+    line-height: 1.15;
 }
 
 .talent small {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     font-size: 11px;
     line-height: 1.2;
     color: var(--muted);

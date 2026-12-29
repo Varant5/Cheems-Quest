@@ -5,8 +5,19 @@
 ![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791)
 
-A turn-based text RPG played entirely over a REST API. You are Cheems, a small dog with a big stick.
-Explore the world, bonk Karens, level up, collect loot and finish quests. Much bonk. Very API.
+A turn-based RPG played over a REST API, with a pixel-art browser client served by the same app. You are Cheems,
+a small dog with a big stick. Explore the world, bonk Karens, level up, collect loot and finish quests. Much bonk.
+Very API.
+
+![A wizard Cheems fighting two mountain goats on Bonk Pass](docs/screenshots/fight.gif)
+
+| Exploring | Fighting |
+|---|---|
+| ![The market square with an NPC, exits, the HUD and the minimap](docs/screenshots/explore.webp) | ![Flame Circle burning two goats, with the skill bar below the scene](docs/screenshots/fight.webp) |
+| **World map** | **Skill tree** |
+| ![The world map with floors, markers and locked exits](docs/screenshots/map.webp) | ![The wizard skill tree with fire, water, earth and lightning branches](docs/screenshots/skill-tree.webp) |
+
+<p align="center"><img src="docs/screenshots/mobile.webp" alt="The stacked phone layout" width="260"></p>
 
 ```text
 POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
@@ -22,15 +33,15 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 ## Features
 
 - **Three classes**: Bonk Knight (strength), Such Wizard (intelligence) and Sneaky Doge (agility), each with its own scaling, skill tree and class-locked gear.
-- **Turn-based combat** with seventeen class skills, physical and magic damage, dodging, critical hits, area attacks, multi-enemy fights and status effects (poison, stun, drowsy, blind, stacking bleed, vulnerable, robbed). Enemy skills can have cooldowns, grant an extra move or summon a new enemy mid-fight.
+- **Turn-based combat** with thirty-three class skills, physical and magic damage, four elements with resistances and reactions (shock, steam, mud, magma and more), charged skills, skill ranks, dodging, critical hits, area attacks, multi-enemy fights and over twenty status effects. Enemy skills can have cooldowns, grant an extra move or summon a new enemy mid-fight.
 - **Tactical enemy AI**: weighted skill tables per enemy, adjusted to the fight. Enemies do not re-poison a poisoned Cheems and go for a finishing bite when HP runs low. Bosses switch to a new skill set when their HP drops below a threshold.
 - **World map** of twenty-five locations in four regions, with random encounters (packs of up to three enemies from level 3, two before that, while bosses always fight alone), exits gated by level, quest or key item, fog of war over unexplored places, a safe home where Cheems naps to full HP, safehouses linked by waypoints where Cheems wakes up after fainting, and a monk who heals for gold.
-- **Seeded dungeons**: Bonk Mines and the Forbidden Archive are generated anew for every run from a shareable seed (same seed, same tunnels). Pick a path through layers of fights, elite packs, treasure and rest rooms down to a boss, with loot that is only yours if you get out alive.
+- **Seeded dungeons**: Bonk Mines, the Forbidden Archive and the Bork Bank Vault are generated anew for every run from a shareable seed (same seed, same tunnels). Pick a path through layers of fights, elite packs, treasure and rest rooms down to a boss, with loot that is only yours if you get out alive.
 - **Progression**: experience, levels, five attributes and a branching skill tree. Every level after the first gives
   two attribute points to spend on strength, agility, intelligence, vitality or luck, and a skill point for a new
   active skill or a passive bonus. Both can be reset in any safehouse for gold.
 - **Balance tested by simulation**: thousands of simulated fights per class and level check that every area is winnable but not free.
-- **Items and equipment** in four slots, with rarities from COMMON to LEGENDARY.
+- **Items and equipment** in eight slots (head, neck, body, weapon, off-hand, gloves, boots, ring), one- and two-handed weapons and rarities from COMMON to LEGENDARY, where legendaries bend the rules (a stun chance on Bonk, cheaper spells, a frost aura).
 - **Weighted loot tables** with a drop chance per enemy, plus gold drops.
 - **Gold economy**: sell loot, buy food that heals, mana and stamina potions for long fights, Lucky Dice, Doge Coins and elemental off-hands for wizards in the shops of the doghouse, the market square and the Monk's Nook.
 - **Crafting** at the doghouse workbench: turn sticks, fur, crystals, ancient pages and boss trophies into better gear, up to a legendary necklace, a legendary grimoire and a legendary stiletto.
