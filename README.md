@@ -40,7 +40,9 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
   Every location is a pixel-art scene with clickable signposts for exits, and fights play out on the scene itself.
   Each skill is animated from a small table of moves (wind-up, dash, projectile, chain, blink behind the target,
   strike from the sky, screen tint) plus an impact picked by its element, so a new skill needs a table row and
-  a few sprites rather than new animation code.
+  a few sprites rather than new animation code. Enemies idle in their own way (bats flutter, the lich hovers, bosses
+  sway, small doges hop, the soggy shibe shivers, the gargoyle stays stone still), heavy bosses barely budge when
+  hit, and bosses swap to pose sprites for their signature attacks and phase change.
 - **OpenAPI docs** with Swagger UI.
 
 ## Quick start

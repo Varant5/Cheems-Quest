@@ -122,7 +122,60 @@ const ENEMY_POSES = {
         LEG_DAY_STOMP: "buff_doge_phase2_attack",
         "BONK@2": "buff_doge_phase2_attack",
         PHASE_SHIFT: "buff_doge_phase2_roar"
+    },
+    GOLD_DIGGER_DOGE: {
+        BONK: "gold_digger_doge_swing",
+        BONKING_SPIN: "gold_digger_doge_spin"
+    },
+    SNOW_DOGE: {
+        HEADBUTT: "snow_doge_charge",
+        FROST_BREATH: "snow_doge_phase2_breath",
+        PHASE_SHIFT: "snow_doge_phase2_roar"
+    },
+    HEAD_LIBRARIAN: {
+        BRAIN_FREEZE: "head_librarian_cast",
+        BORK_BOLT: "head_librarian_cast",
+        SUCH_FIREBALL: "head_librarian_phase2_cast",
+        MUCH_ZAP_STORM: "head_librarian_phase2_cast",
+        PHASE_SHIFT: "head_librarian_phase2_roar"
+    },
+    LICH_DOGE: {
+        BORK_BOLT: "lich_doge_cast",
+        TOXIC_DROOL: "lich_doge_cast",
+        SUCH_FIREBALL: "lich_doge_phase2_cast",
+        PHASE_SHIFT: "lich_doge_phase2_rise"
+    },
+    BANKER_DOGE: {
+        CARNET_TOSS: "banker_doge_throw",
+        "CARNET_TOSS@2": "banker_doge_phase2_attack",
+        BITE: "banker_doge_phase2_attack",
+        STUNNING_RESPECT: "banker_doge_phase2_attack",
+        PHASE_SHIFT: "banker_doge_phase2_roar"
     }
+};
+const ENEMY_IDLE = {
+    CAVE_BAT_SHIBE: "flutter",
+    PIXIE_DOGE: "flutter",
+    HAUNTED_BOOK_DOGE: "sway",
+    LICH_DOGE: "hover",
+    BUFF_DOGE: "sway",
+    SNOW_DOGE: "sway",
+    GOLD_DIGGER_DOGE: "sway",
+    HEAD_LIBRARIAN: "sway",
+    BANKER_DOGE: "sway",
+    UPPERPART_DOGE: "sway",
+    TOWN_WATCH_DOGE: "sway",
+    INFLUENCER_DOGE: "sway",
+    APPRENTICE_CORGI_MAGE: "sway",
+    LIL_DOGE: "hop",
+    FITNESS_DOGE: "hop",
+    PICKPOCKET_SHIBE: "hop",
+    NEW_YEAR_NEW_ME_DOGE: "hop",
+    MOUNTAIN_GOAT_DOGE: "hop",
+    KAREN_DOGE: "stomp",
+    SOGGY_SHIBE: "shiver",
+    MUSHROOM_SHIBE: "squish",
+    ARCANE_GARGOYLE: "still"
 };
 const POSE_DURATION = 900;
 const ENEMY_SCALE = {
@@ -1054,7 +1107,8 @@ function knockBack(target, attacker, critical) {
     const flash = critical
         ? `brightness(1.4) sepia(1) saturate(6) hue-rotate(-35deg) ${shadow}`
         : `brightness(2.4) ${shadow}`;
-    const push = (critical ? 18 : 9) * (away || 1);
+    const heft = target === PLAYER ? 1 : ENEMY_SCALE[state.encounter?.enemies[target]?.code] || 1;
+    const push = (critical ? 18 : 9) * (away || 1) / heft;
     avatar.animate([
         {transform: "none", filter: flash},
         {transform: `translateX(${push}px) skewX(${-push / 2}deg) scale(0.94, 1.04)`, filter: flash, offset: 0.2},
@@ -2224,6 +2278,9 @@ function enemyCard(enemy) {
         enemyAvatar(enemy));
     if (scale) {
         button.style.setProperty("--enemy-scale", scale);
+    }
+    if (ENEMY_IDLE[enemy.code]) {
+        button.dataset.idle = ENEMY_IDLE[enemy.code];
     }
     breathe(button, enemy.hp, enemy.maxHp, (scale || 1) >= 1.35);
     if (!down) {

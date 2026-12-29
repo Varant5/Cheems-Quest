@@ -2126,7 +2126,58 @@ body:has(#game:not([hidden])) {
     filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.45));
     transform-origin: 50% 90%;
     animation: var(--action, none),
-        breathe var(--breath-time, 2.6s) ease-in-out var(--breath-delay, 0s) infinite;
+        breathe var(--breath-time, 2.6s) ease-in-out var(--breath-delay, 0s) infinite,
+        var(--idle, none) var(--idle-time, 2s) ease-in-out var(--breath-delay, 0s) infinite;
+}
+
+.stage .enemy[data-idle="flutter"] .avatar { --idle: idle-flutter; --idle-time: 0.9s; }
+.stage .enemy[data-idle="hover"] .avatar { --idle: idle-hover; --idle-time: 3.2s; }
+.stage .enemy[data-idle="sway"] .avatar { --idle: idle-sway; --idle-time: 4s; }
+.stage .enemy[data-idle="hop"] .avatar { --idle: idle-hop; --idle-time: 1.6s; }
+.stage .enemy[data-idle="stomp"] .avatar { --idle: idle-stomp; --idle-time: 2.4s; }
+.stage .enemy[data-idle="shiver"] .avatar { --idle: idle-shiver; --idle-time: 0.5s; }
+.stage .enemy[data-idle="squish"] .avatar { --idle: idle-squish; --idle-time: 2.8s; }
+.stage .enemy[data-idle="still"] .avatar { --breath-amp: 1; }
+
+@keyframes idle-flutter {
+    0%, 100% { translate: 0 0; rotate: -2deg; }
+    50% { translate: 0 -9%; rotate: 2deg; }
+}
+
+@keyframes idle-hover {
+    0%, 100% { translate: 0 -2%; rotate: -1deg; }
+    50% { translate: 0 -8%; rotate: 1deg; }
+}
+
+@keyframes idle-sway {
+    0%, 100% { rotate: -1.2deg; }
+    50% { rotate: 1.2deg; }
+}
+
+@keyframes idle-hop {
+    0%, 60%, 100% { translate: 0 0; }
+    70% { translate: 0 -6%; }
+    80% { translate: 0 0; }
+    88% { translate: 0 -2.5%; }
+}
+
+@keyframes idle-stomp {
+    0%, 70%, 100% { rotate: 0deg; }
+    76% { rotate: -3deg; }
+    82% { rotate: 2deg; }
+    88% { rotate: -1deg; }
+}
+
+@keyframes idle-shiver {
+    0%, 100% { translate: 0 0; }
+    25% { translate: -1.5% 0; }
+    75% { translate: 1.5% 0; }
+}
+
+@keyframes idle-squish {
+    0%, 100% { rotate: 0deg; }
+    30% { rotate: -3deg; }
+    60% { rotate: 3deg; }
 }
 
 .stage .avatar.lunge { --action: lunge 0.36s ease-out; }
@@ -2420,6 +2471,10 @@ body:has(#game:not([hidden])) {
 
 .stage .acting .avatar {
     translate: 0 -5%;
+}
+
+.stage .enemy.acting[data-idle] .avatar {
+    --idle: none;
 }
 
 .stage .enemy.acting::after,
