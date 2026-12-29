@@ -260,9 +260,15 @@ public final class BattleNarrator {
                 .filter(effect -> effect.type() == StatusType.STUN)
                 .findFirst()
                 .orElse(StatusEffect.stun(1));
+        boolean risen = SkillType.RAISE_DEAD.name().equals(summon.skill());
+        String arrival = risen
+                ? fan.getName() + " claws its way out of the floor!"
+                : fan.getName() + " spots the livestream and joins the fight!";
+        String dazed = risen
+                ? fan.getName() + " is still putting its bones back together and can't move."
+                : fan.getName() + " is starstruck by " + caller.getName() + " and can't move.";
         return List.of(
-                Beat.on(BeatType.SUMMON, caller, fan, 0, fan.getName() + " spots the livestream and joins the fight!"),
-                new Beat(BeatType.STATUS, caller, fan, 0, stun,
-                        fan.getName() + " is starstruck by " + caller.getName() + " and can't move."));
+                Beat.on(BeatType.SUMMON, caller, fan, 0, arrival).withSkill(summon.skill()),
+                new Beat(BeatType.STATUS, caller, fan, 0, stun, dazed));
     }
 }

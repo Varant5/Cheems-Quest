@@ -2143,6 +2143,15 @@ body:has(#game:not([hidden])) {
 .stage .enemy[data-idle="shiver"] .avatar { --idle: idle-shiver; --idle-time: 0.5s; }
 .stage .enemy[data-idle="squish"] .avatar { --idle: idle-squish; --idle-time: 2.8s; }
 .stage .enemy[data-idle="still"] .avatar { --breath-amp: 1; }
+.stage .enemy[data-idle="rattle"] .avatar { --idle: idle-rattle; --idle-time: 2.2s; }
+
+@keyframes idle-rattle {
+    0%, 78%, 100% { rotate: 0deg; translate: 0 0; }
+    82% { rotate: -2.5deg; translate: -1% 0; }
+    86% { rotate: 2.5deg; translate: 1% 0; }
+    90% { rotate: -1.5deg; translate: 0 0; }
+    94% { rotate: 1deg; }
+}
 
 @keyframes idle-flutter {
     0%, 100% { translate: 0 0; rotate: -2deg; }
@@ -2784,10 +2793,21 @@ body:has(#game:not([hidden])) {
     100% { opacity: 1; transform: none; }
 }
 
+#enemies li.rising {
+    animation: enemy-rise 0.9s ease-out;
+}
+
+@keyframes enemy-rise {
+    0% { opacity: 0; clip-path: inset(100% 0 0 0); transform: translateY(35%); }
+    20% { opacity: 1; }
+    100% { opacity: 1; clip-path: inset(0); transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .scene.quake,
     .scene.flash,
-    #enemies li.joining {
+    #enemies li.joining,
+    #enemies li.rising {
         animation: none;
     }
 }

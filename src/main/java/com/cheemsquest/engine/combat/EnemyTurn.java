@@ -61,7 +61,9 @@ record EnemyTurn() implements BattleState {
         if (skill.cooldown() > 0) {
             enemy.startCooldown(skill.code(), skill.cooldown());
         }
-        skill.summons().ifPresent(code -> battle.summon(enemy, code));
+        if (skill.summons().isPresent()) {
+            battle.summon(enemy, skill);
+        }
         return skill;
     }
 }

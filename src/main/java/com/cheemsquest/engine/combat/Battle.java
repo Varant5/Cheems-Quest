@@ -130,15 +130,15 @@ public class Battle {
         return enemy.isReady(skill.code()) && (skill.summons().isEmpty() || !summonUsed);
     }
 
-    void summon(Combatant caller, String enemyCode) {
+    void summon(Combatant caller, Skill skill) {
         if (summonUsed) {
             throw new IllegalStateException("Only one summon per battle");
         }
-        Combatant summoned = summoner.summon(enemyCode);
+        Combatant summoned = summoner.summon(skill.summons().orElseThrow());
         summonUsed = true;
         enemies.add(summoned);
         summoned.afflict(StatusEffect.stun(1));
-        record(new Summon(caller, summoned));
+        record(new Summon(caller, summoned, skill.code()));
     }
 
     void perform(Combatant user, Skill skill, List<Combatant> targets) {

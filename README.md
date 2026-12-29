@@ -357,7 +357,8 @@ In **Monk's Nook** nobody fights, but unlike the doghouse it does not heal for f
 | Apprentice Corgi Mage | 65 | Bork Bolt, Such Fireball | library, Forbidden Archive | Ancient Page, Wizard Hat, Owl Feather Quill, Ember Ring |
 | Arcane Gargoyle | 140 | heavy bonks, stone skin but weak to magic | Much Reading Room, Forbidden Section | Encyclopedia Bonk, Mana Crystal Amulet, Pebble Gauntlets |
 | Head Librarian (boss) | 355 | bonks, then bites, headbutts and spells once below half HP | Much Reading Room | class weapons, Starry Robe, Home Run Ball |
-| Lich Doge (boss) | 350 | bonks and drool, then bites and fireballs below 40% HP | bottom of Forbidden Archive | Lich Phylactery (50%) |
+| Skeleton Doge | 75 | Bone Bonk, Wrist Toss (may stun) | Forbidden Archive, raised by the Lich | Ancient Page, Blue Crystal |
+| Lich Doge (boss) | 350 | bonks and drool, then bites, fireballs and raises a Skeleton Doge below 40% HP | bottom of Forbidden Archive | Lich Phylactery (50%) |
 | Pickpocket Shibe | 60 | sneaky and double nibbles, dodges 20% | Back Alley | Stolen Purse, Lucky Dice, Doge Fur, Bandit Mask, Pickpocket Gloves |
 | Town Watch Doge | 120 | bonks, stunning respect, thick armor | Back Alley | Cheemsburger, Red Crystal, Spiky Collar, Guard Boots |
 | Much Rich Banker Doge (boss) | 335 | bonks and paper cuts that bleed, then bites and stunning respect below half HP | bottom of Bork Bank Vault | Golden Vault Key (50%), 150 to 230 gold |
@@ -396,7 +397,7 @@ Only the next layer and the boss are visible. Everything else stays dark until C
 | 👑 Boss | Gold Digger Doge. Beating him clears the mines: 150 EXP and a Golden Pickaxe |
 
 Below the Forbidden Section, the **Forbidden Archive** (level 8+) follows the same rules with seven layers of haunted
-books, librarians and corgi mages. Its treasure rooms hold Ancient Pages and wizard gear, and the Lich Doge at the
+books, librarians, corgi mages and the odd skeleton. Its treasure rooms hold Ancient Pages and wizard gear, and the Lich Doge at the
 bottom guards the oldest book of all. Clearing it pays 300 EXP and a Mana Crystal Amulet.
 
 From the den of the thieves' guild a tunnel leads into the **Bork Bank Vault** (level 9+), a heist built from three
@@ -507,10 +508,10 @@ turns, a fixed talent path, gear found along the way) wins:
 | Abominable Snow Doge | 5 | 59% | 52% | 49% |
 | Head Librarian | 8 | 74% | 54% | 59% |
 | 3 Haunted Books, archive layer 1 | 8 | 88% | 99% | 83% |
-| Lich Doge | 9 | 80% | 71% | 78% |
+| Lich Doge (raises a Skeleton Doge) | 9 | 65% | 63% | 73% |
 | 3 Pickpocket Shibes | 9 | 100% | 64% | 95% |
 | Much Rich Banker Doge | 9 | 82% | 58% | 67% |
-| Lich Doge with every legendary | 10 | 99% | 99% | 100% |
+| Lich Doge with every legendary | 10 | 96% | 98% | 100% |
 | 3 Haunted Books +40% with every legendary | 10 | 72% | 100% | 98% |
 
 The last two rows are the endgame check: with a legendary weapon, the Snow Crown and the best gloves, boots and rings,
@@ -518,7 +519,7 @@ today's bosses are a formality for every class, which leaves room for harder con
 
 The Sneaky Doge is simulated twice: the poison build above and a bleeding build that takes Shank before Critical
 Bork and skips Such Wealth. Both have to land in the same bands everywhere. Bleeding is a little stronger against
-bosses (Lich Doge 83%) and a little weaker against packs (3 Haunted Books 41%), so neither path is the obvious one.
+bosses (Lich Doge 78%) and a little weaker against packs (3 Haunted Books 41%), so neither path is the obvious one.
 
 ## Skill trees
 

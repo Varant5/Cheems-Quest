@@ -143,7 +143,7 @@ const ENEMY_POSES = {
         BORK_BOLT: "lich_doge_cast",
         TOXIC_DROOL: "lich_doge_cast",
         SUCH_FIREBALL: "lich_doge_phase2_cast",
-        PHASE_SHIFT: "lich_doge_phase2_rise"
+        RAISE_DEAD: "lich_doge_phase2_rise"
     },
     BANKER_DOGE: {
         CARNET_TOSS: "banker_doge_throw",
@@ -175,7 +175,8 @@ const ENEMY_IDLE = {
     KAREN_DOGE: "stomp",
     SOGGY_SHIBE: "shiver",
     MUSHROOM_SHIBE: "squish",
-    ARCANE_GARGOYLE: "still"
+    ARCANE_GARGOYLE: "still",
+    SKELETON_DOGE: "rattle"
 };
 const POSE_DURATION = 900;
 const ENEMY_SCALE = {
@@ -2902,6 +2903,10 @@ const SKILL_FX = {
         pop("effects/leg_day_stomp", "🦵", {anchor: "low", motion: "drop", duration: 450})]},
     QUICK_STEPS: {moves: [pose("dodge"), pop("effects/quick_steps", "💨", {on: "self", anchor: "feet", motion: "dash", duration: 500})]},
     CARNET_TOSS: {moves: [pose("lunge"), bolt("effects/carnet_toss", "🎫", {arc: 30, spin: 720, duration: 360})]},
+    RAISE_DEAD: {glow: "#9a6bff", moves: [cast(), tint("rgba(50, 15, 80, 0.35)"),
+        pop("effects/raise_dead", "💀", {on: "self", anchor: "feet", motion: "linger", duration: 900, scale: 1.1})]},
+    BONE_BONK: {moves: [lunge(0.4), pop("effects/bone_club", "🦴", {anchor: "high", motion: "slash", duration: 420, scale: 0.8})]},
+    WRIST_TOSS: {moves: [pose("lunge"), bolt("effects/wrist_bone", "🦴", {arc: 40, spin: 720, duration: 380})]},
     HAMMERFIST: {moves: [lunge(0.5), shake("quake"),
         pop("effects/hammerfist", "👊", {anchor: "above", motion: "slam", duration: 450})]}
 };
@@ -3105,11 +3110,16 @@ function playBeat(event, hp, result, index) {
             const newcomer = result.encounter.enemies[target];
             if (newcomer && !fighter(target)) {
                 const card = enemyCard(newcomer);
-                card.classList.add("joining");
+                const risen = event.skill === "RAISE_DEAD";
+                card.classList.add(risen ? "rising" : "joining");
                 $("#enemies").append(card);
                 hp.set(target, newcomer.hp);
+                const at = risen && !REDUCED_MOTION.matches && fxPoint(target);
+                if (at) {
+                    spawnFx("effects/raise_dead", "💀", fxAnchor(at, "feet"), at.size * 1.2, FX_MOTIONS.linger, {duration: 1000});
+                }
             }
-            floatText(target, "⭐", "info");
+            floatText(target, event.skill === "RAISE_DEAD" ? "💀" : "⭐", "info");
             break;
         }
         case "STUNNED":

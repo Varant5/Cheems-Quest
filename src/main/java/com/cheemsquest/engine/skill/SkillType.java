@@ -50,7 +50,10 @@ public enum SkillType {
     HAMMERFIST(new Hammerfist(), false),
     FLEX(new Flex(), false),
     PROTEIN_SHAKE(new ProteinShake(), false),
-    LEG_DAY_STOMP(new LegDayStomp(), false);
+    LEG_DAY_STOMP(new LegDayStomp(), false),
+    RAISE_DEAD(new RaiseDead(), false),
+    BONE_BONK(new BoneBonk(), false),
+    WRIST_TOSS(new WristToss(), false);
 
     private final Skill skill;
     private final boolean playerSkill;

@@ -261,9 +261,19 @@ class BattleNarratorTest {
         fan.afflict(StatusEffect.wet(2));
         fan.afflict(StatusEffect.stun(2));
 
-        assertThat(BattleNarrator.narrate(new Summon(cheems, fan))).containsExactly(
+        assertThat(BattleNarrator.narrate(new Summon(cheems, fan, "FAME"))).containsExactly(
                 "Fan Doge spots the livestream and joins the fight!",
                 "Fan Doge is starstruck by Cheems and can't move.");
+    }
+
+    @Test
+    void raisedSkeletonClawsOutOfTheFloor() {
+        Combatant skeleton = enemy("Skeleton Doge", 10);
+        skeleton.afflict(StatusEffect.stun(1));
+
+        assertThat(BattleNarrator.narrate(new Summon(cheems, skeleton, "RAISE_DEAD"))).containsExactly(
+                "Skeleton Doge claws its way out of the floor!",
+                "Skeleton Doge is still putting its bones back together and can't move.");
     }
 
     @Test
