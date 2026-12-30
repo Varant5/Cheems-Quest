@@ -172,19 +172,7 @@ public class EncounterService {
         }
         encounter.playerCharge().ifPresent(player::holdCharge);
         encounter.statusesOf(Encounter.PLAYER).forEach(player::afflict);
-        List<String> labels = EncounterView.enemyLabels(encounter);
-        List<Combatant> foes = IntStream.range(0, encounter.getEnemies().size())
-                .mapToObj(i -> {
-                    Combatant foe = new Combatant(labels.get(i), encounter.enemyStats(i),
-                            encounter.getEnemies().get(i).getCurrentHp());
-                    encounter.statusesOf(i).forEach(foe::afflict);
-                    if (encounter.getEnemies().get(i).getEnemy().isBoss()) {
-                        foe.asBoss();
-                    }
-                    encounter.cooldownsOf(i).forEach(foe::restoreCooldown);
-                    return foe;
-                })
-                .toList();
+        List<Combatant> foes = foesOf(encounter);
         List<Integer> hpBefore = encounter.getEnemies().stream().map(EncounterEnemy::getCurrentHp).toList();
         PerEnemyAi ai = aiFor(encounter, foes);
         List<Enemy> summoned = new ArrayList<>();
@@ -215,6 +203,7 @@ public class EncounterService {
             encounter.updateEnemyHp(i, fighters.get(i).getHp());
             encounter.updateStatuses(i, fighters.get(i).getStatuses());
             encounter.updateCooldowns(i, fighters.get(i).getCooldowns());
+            encounter.updateIntent(i, fighters.get(i).getIntent().orElse(null));
         }
         encounter.updateStatus(round.status());
 
@@ -298,13 +287,41 @@ public class EncounterService {
         List<Enemy> group = EncounterGroup.roll(spawnTable.build(), Enemy::isSolo,
                 EncounterGroup.maxSizeFor(character.getLevel()), rng);
 
-        Encounter encounter = encounters.save(ambush(character, new Encounter(character, group)));
+        Encounter encounter = encounters.save(planOpening(character, ambush(character, new Encounter(character, group))));
         return Optional.of(EncounterView.from(encounter));
     }
 
     EncounterView startDungeonFight(GameCharacter character, List<Enemy> enemies, DungeonRun run, int powerPercent) {
         Encounter encounter = ambush(character, new Encounter(character, enemies, run, powerPercent));
-        return EncounterView.from(encounters.save(encounter));
+        return EncounterView.from(encounters.save(planOpening(character, encounter)));
+    }
+
+    private Encounter planOpening(GameCharacter character, Encounter encounter) {
+        Combatant player = new Combatant(character.getName(), character.stats(), character.getCurrentHp());
+        encounter.statusesOf(Encounter.PLAYER).forEach(player::afflict);
+        List<Combatant> foes = foesOf(encounter);
+        new Battle(player, foes, aiFor(encounter, foes), rng, Summoner.NONE, false).planIntents();
+        for (int i = 0; i < foes.size(); i++) {
+            encounter.updateIntent(i, foes.get(i).getIntent().orElse(null));
+        }
+        return encounter;
+    }
+
+    private static List<Combatant> foesOf(Encounter encounter) {
+        List<String> labels = EncounterView.enemyLabels(encounter);
+        return IntStream.range(0, encounter.getEnemies().size())
+                .mapToObj(i -> {
+                    EncounterEnemy enemy = encounter.getEnemies().get(i);
+                    Combatant foe = new Combatant(labels.get(i), encounter.enemyStats(i), enemy.getCurrentHp());
+                    encounter.statusesOf(i).forEach(foe::afflict);
+                    if (enemy.getEnemy().isBoss()) {
+                        foe.asBoss();
+                    }
+                    encounter.cooldownsOf(i).forEach(foe::restoreCooldown);
+                    foe.planIntent(enemy.getIntentSkill());
+                    return foe;
+                })
+                .toList();
     }
 
     private static Encounter ambush(GameCharacter character, Encounter encounter) {

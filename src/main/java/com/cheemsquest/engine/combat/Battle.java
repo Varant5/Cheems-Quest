@@ -12,12 +12,14 @@ import com.cheemsquest.engine.skill.Hit;
 import com.cheemsquest.engine.skill.Reaction;
 import com.cheemsquest.engine.skill.Skill;
 import com.cheemsquest.engine.skill.SkillResult;
+import com.cheemsquest.engine.skill.SkillType;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.random.RandomGenerator;
 
 public class Battle {
@@ -128,6 +130,27 @@ public class Battle {
 
     boolean usable(Combatant enemy, Skill skill) {
         return enemy.isReady(skill.code()) && (skill.summons().isEmpty() || !summonUsed);
+    }
+
+    public void planIntents() {
+        for (Combatant enemy : livingEnemies()) {
+            if (enemy.has(StatusType.STUN)) {
+                enemy.planIntent(null);
+                continue;
+            }
+            Skill skill = enemyAi.plan(enemy, player, candidate -> plannable(enemy, candidate), rng);
+            enemy.planIntent(plannable(enemy, skill) ? skill.code() : null);
+        }
+    }
+
+    Optional<Skill> plannedSkill(Combatant enemy) {
+        return enemy.getIntent()
+                .flatMap(code -> SkillType.find(code).map(SkillType::skill))
+                .filter(skill -> usable(enemy, skill));
+    }
+
+    private boolean plannable(Combatant enemy, Skill skill) {
+        return enemy.isReadyNextTurn(skill.code()) && (skill.summons().isEmpty() || !summonUsed);
     }
 
     void summon(Combatant caller, Skill skill) {

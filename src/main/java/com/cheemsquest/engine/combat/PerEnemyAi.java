@@ -29,6 +29,11 @@ public final class PerEnemyAi implements EnemyAi {
     }
 
     @Override
+    public Skill plan(Combatant enemy, Combatant target, Predicate<Skill> usable, RandomGenerator rng) {
+        return aiOf(enemy).plan(enemy, target, usable, rng);
+    }
+
+    @Override
     public Optional<String> phaseShift(Combatant enemy, int hpAtRoundStart) {
         return aiOf(enemy).phaseShift(enemy, hpAtRoundStart);
     }

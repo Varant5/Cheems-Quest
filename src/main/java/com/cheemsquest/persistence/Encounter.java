@@ -130,6 +130,10 @@ public class Encounter {
         enemies.get(position).setCurrentHp(hp);
     }
 
+    public void updateIntent(int position, String skill) {
+        enemies.get(position).setIntentSkill(skill);
+    }
+
     public List<StatusEffect> statusesOf(int combatant) {
         return statuses.stream()
                 .filter(status -> status.getCombatant() == combatant)

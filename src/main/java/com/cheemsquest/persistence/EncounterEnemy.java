@@ -21,6 +21,9 @@ public class EncounterEnemy {
     @Column(name = "current_hp", nullable = false)
     private int currentHp;
 
+    @Column(name = "intent_skill", length = 32)
+    private String intentSkill;
+
     EncounterEnemy(Enemy enemy, int maxHp) {
         this.enemy = enemy;
         this.currentHp = maxHp;
@@ -28,5 +31,9 @@ public class EncounterEnemy {
 
     void setCurrentHp(int currentHp) {
         this.currentHp = currentHp;
+    }
+
+    void setIntentSkill(String intentSkill) {
+        this.intentSkill = intentSkill;
     }
 }

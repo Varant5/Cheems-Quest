@@ -8,6 +8,8 @@ import com.cheemsquest.engine.model.ResourceType;
 import com.cheemsquest.engine.model.StatusEffect;
 import com.cheemsquest.engine.model.StatusType;
 import com.cheemsquest.engine.skill.ChargedSkill;
+import com.cheemsquest.engine.skill.Skill;
+import com.cheemsquest.engine.skill.Targeting;
 import com.cheemsquest.engine.skill.SkillType;
 import com.cheemsquest.persistence.Encounter;
 import com.cheemsquest.persistence.EncounterEnemy;
@@ -37,7 +39,25 @@ public record EncounterView(UUID id, BattleStatus status, List<EnemyView> enemie
     }
 
     public record EnemyView(int position, String code, String name, int hp, int maxHp, int phase,
-                            List<StatusView> statuses, Resistances resistances) {
+                            List<StatusView> statuses, Resistances resistances, IntentView intent) {
+    }
+
+    public enum IntentKind {
+        ATTACK, AFFLICT, BOOST, SUMMON
+    }
+
+    public record IntentView(String skill, String name, IntentKind kind, StatusType status) {
+
+        static IntentView of(String code) {
+            return SkillType.find(code).map(type -> {
+                Skill skill = type.skill();
+                IntentKind kind = skill.summons().isPresent() ? IntentKind.SUMMON
+                        : skill.targeting() == Targeting.SELF ? IntentKind.BOOST
+                        : skill.inflicts().isPresent() ? IntentKind.AFFLICT
+                        : IntentKind.ATTACK;
+                return new IntentView(code, skill.name(), kind, skill.inflicts().orElse(null));
+            }).orElse(null);
+        }
     }
 
     public record StatusView(StatusType type, int turns, int power) {
@@ -71,7 +91,8 @@ public record EncounterView(UUID id, BattleStatus status, List<EnemyView> enemie
                     int maxHp = encounter.enemyStats(i).maxHp();
                     return new EnemyView(i, e.getEnemy().getCode(), labels.get(i),
                             e.getCurrentHp(), maxHp, e.getEnemy().phaseAt(e.getCurrentHp(), maxHp),
-                            StatusView.of(encounter.statusesOf(i)), encounter.enemyStats(i).resistances());
+                            StatusView.of(encounter.statusesOf(i)), encounter.enemyStats(i).resistances(),
+                            e.getCurrentHp() > 0 ? IntentView.of(e.getIntentSkill()) : null);
                 })
                 .toList();
         return new EncounterView(encounter.getId(), encounter.getStatus(), views, encounter.isPlayerLucky(),

@@ -58,8 +58,9 @@ class BossApiTest {
         for (String direction : new String[]{"NORTH", "WEST", "WEST", "WEST"}) {
             move(direction).andExpect(status().isOk());
         }
-        move("NORTH").andExpect(jsonPath("$.encounter.enemies[0].code").value("SNOW_DOGE"));
         rng.set(0.2);
+        move("NORTH").andExpect(jsonPath("$.encounter.enemies[0].code").value("SNOW_DOGE"))
+                .andExpect(jsonPath("$.encounter.enemies[0].intent.skill").value("BONK"));
     }
 
     private ResultActions move(String direction) throws Exception {

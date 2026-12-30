@@ -1,5 +1,8 @@
 package com.cheemsquest.engine.skill;
 
+import java.util.Arrays;
+import java.util.Optional;
+
 public enum SkillType {
     BONK(new Bonk(), true),
     BITE(new Bite(), true),
@@ -61,6 +64,10 @@ public enum SkillType {
     SkillType(Skill skill, boolean playerSkill) {
         this.skill = skill;
         this.playerSkill = playerSkill;
+    }
+
+    public static Optional<SkillType> find(String code) {
+        return Arrays.stream(values()).filter(type -> type.name().equals(code)).findFirst();
     }
 
     public Skill skill() {

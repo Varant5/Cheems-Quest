@@ -45,6 +45,11 @@ public final class PhasedEnemyAi implements EnemyAi {
         return current(enemy).chooseSkill(enemy, target, usable, rng);
     }
 
+    @Override
+    public Skill plan(Combatant enemy, Combatant target, Predicate<Skill> usable, RandomGenerator rng) {
+        return current(enemy).plan(enemy, target, usable, rng);
+    }
+
     private EnemyAi current(Combatant enemy) {
         int phase = phaseAt(enemy.getHp(), enemy.getStats().maxHp());
         return phase == 0 ? opening : phases.get(phase - 1).ai();

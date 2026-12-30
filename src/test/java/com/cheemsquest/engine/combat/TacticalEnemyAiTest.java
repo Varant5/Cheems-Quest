@@ -58,6 +58,22 @@ class TacticalEnemyAiTest {
     }
 
     @Test
+    void plansAStunForWhenTheCurrentOneHasWornOff() {
+        EnemyAi ai = ai(headbutt, 9, bonk, 1);
+        cheems.afflict(StatusEffect.stun(1));
+
+        assertThat(ai.plan(shibe, cheems, skill -> true, new ConstantRandom(0.0))).isSameAs(headbutt);
+    }
+
+    @Test
+    void doesNotPlanAStunWhileALongerOneLasts() {
+        EnemyAi ai = ai(headbutt, 9, bonk, 1);
+        cheems.afflict(StatusEffect.stun(2));
+
+        assertThat(ai.plan(shibe, cheems, skill -> true, new ConstantRandom(0.0))).isSameAs(bonk);
+    }
+
+    @Test
     void goesForTheFinisherWhenTheTargetIsLow() {
         EnemyAi ai = ai(bonk, 1, bite, 1);
         Combatant hurt = new Combatant("Cheems", CombatStats.basic(50, 20, 2), 15);

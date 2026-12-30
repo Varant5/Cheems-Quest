@@ -16,6 +16,10 @@ public interface EnemyAi {
         return chooseSkill(enemy, target, rng);
     }
 
+    default Skill plan(Combatant enemy, Combatant target, Predicate<Skill> usable, RandomGenerator rng) {
+        return chooseSkill(enemy, target, usable, rng);
+    }
+
     default Optional<String> phaseShift(Combatant enemy, int hpAtRoundStart) {
         return Optional.empty();
     }

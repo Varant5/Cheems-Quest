@@ -218,6 +218,38 @@ export function markSkillMatchups() {
     }
 }
 
+const INTENT_LOOKS = {
+    ATTACK: {icon: "⚔️", verb: "attacks with"},
+    AFFLICT: {icon: "⚔️", verb: "attacks with"},
+    BOOST: {icon: "✨", verb: "powers up with"},
+    SUMMON: {icon: "📣", verb: "calls for help with"}
+};
+
+export function intentChip(enemy) {
+    if (enemy.hp <= 0) {
+        return null;
+    }
+    const stunned = (enemy.statuses || []).some((status) => status.type === "STUN");
+    if (!enemy.intent) {
+        return stunned
+            ? el("span", {className: "intent intent-stunned", title: `${enemy.name} is stunned and will lose its next turn`},
+                el("span", {className: "intent-icon", textContent: "💫", ariaHidden: "true"}),
+                el("span", {className: "intent-name", textContent: "Stunned"}))
+            : null;
+    }
+    const look = INTENT_LOOKS[enemy.intent.kind] || INTENT_LOOKS.ATTACK;
+    const icon = enemy.intent.kind === "AFFLICT" && enemy.intent.status
+        ? statusIcon(enemy.intent.status)
+        : el("span", {className: "intent-icon", textContent: look.icon, ariaHidden: "true"});
+    const effect = enemy.intent.status ? ` (${enemy.intent.status.toLowerCase().replace("_", " ")})` : "";
+    return el("span", {
+            className: `intent intent-${enemy.intent.kind.toLowerCase()}`,
+            title: `Next turn ${enemy.name} ${look.verb} ${enemy.intent.name}${effect}`
+        },
+        icon,
+        el("span", {className: "intent-name", textContent: enemy.intent.name}));
+}
+
 export function enemyCard(enemy) {
     const down = enemy.hp <= 0;
     const bar = el("div", {className: "bar"}, el("div", {className: "fill hp"}));
@@ -233,6 +265,7 @@ export function enemyCard(enemy) {
                 renderEnemies();
             }
         },
+        intentChip(enemy),
         el("div", {className: "enemy-body"},
             el("div", {className: "row"},
                 el("strong", {textContent: enemy.name}, ...(down ? [] : statusBadges(enemy.statuses))),

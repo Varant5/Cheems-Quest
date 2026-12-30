@@ -28,26 +28,36 @@ record EnemyTurn() implements BattleState {
             if (!enemy.isAlive()) {
                 continue;
             }
-            battle.enemyAi().phaseShift(enemy, battle.hpAtRoundStart(enemy))
-                    .ifPresent(announcement -> battle.record(new PhaseShift(enemy, announcement)));
+            boolean shifted = battle.enemyAi().phaseShift(enemy, battle.hpAtRoundStart(enemy))
+                    .map(announcement -> {
+                        battle.record(new PhaseShift(enemy, announcement));
+                        return true;
+                    })
+                    .orElse(false);
             if (ticks.stream().anyMatch(StatusTick::skipsTurn)) {
                 continue;
             }
-            Skill skill = takeAction(battle, enemy, player);
+            Skill planned = shifted ? null : battle.plannedSkill(enemy).orElse(null);
+            Skill skill = takeAction(battle, enemy, player, planned);
             if (player.isAlive() && enemy.isAlive() && skill.extraAction()) {
                 battle.record(new ExtraAction(enemy));
-                takeAction(battle, enemy, player);
+                takeAction(battle, enemy, player, null);
             }
             if (!player.isAlive()) {
                 return new Defeat();
             }
         }
-        return battle.livingEnemies().isEmpty() ? new Victory() : new PlayerTurn();
+        if (battle.livingEnemies().isEmpty()) {
+            return new Victory();
+        }
+        battle.planIntents();
+        return new PlayerTurn();
     }
 
-    private static Skill takeAction(Battle battle, Combatant enemy, Combatant player) {
-        Skill skill = battle.enemyAi().chooseSkill(enemy, player, candidate -> battle.usable(enemy, candidate),
-                battle.rng());
+    private static Skill takeAction(Battle battle, Combatant enemy, Combatant player, Skill planned) {
+        enemy.planIntent(null);
+        Skill skill = planned != null ? planned
+                : battle.enemyAi().chooseSkill(enemy, player, candidate -> battle.usable(enemy, candidate), battle.rng());
         if (!battle.usable(enemy, skill)) {
             throw new IllegalStateException(enemy.getName() + " cannot use " + skill.name() + " right now");
         }

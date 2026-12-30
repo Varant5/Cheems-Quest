@@ -24,6 +24,7 @@ public class Combatant {
     private int hp;
     private boolean lucky;
     private boolean boss;
+    private String intent;
     private ResourcePool pool;
     private int resource;
     private Charge charge;
@@ -229,6 +230,18 @@ public class Combatant {
         return !cooldowns.containsKey(skill);
     }
 
+    public boolean isReadyNextTurn(String skill) {
+        return cooldowns.getOrDefault(skill, 0) <= 1;
+    }
+
+    public Optional<String> getIntent() {
+        return Optional.ofNullable(intent);
+    }
+
+    public void planIntent(String skill) {
+        this.intent = skill;
+    }
+
     public Map<String, Integer> getCooldowns() {
         return Map.copyOf(cooldowns);
     }
@@ -239,6 +252,11 @@ public class Combatant {
 
     public boolean has(StatusType type) {
         return statuses.containsKey(type);
+    }
+
+    public boolean keeps(StatusType type) {
+        StatusEffect effect = statuses.get(type);
+        return effect != null && (!type.wearsOff() || effect.turns() > 1);
     }
 
     public Optional<StatusEffect> status(StatusType type) {

@@ -209,6 +209,9 @@ class BrowserJourneyIT {
         page.fill("#auth-form input[name=\"password\"]", "much-secret-very-safe");
         page.click("#auth-submit");
         assertThat(page.locator("#characters")).isVisible();
+        page.locator("#class-picker input[name=characterClass]:checked")
+                .waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED));
+        page.waitForTimeout(300);
         page.click("#create-form button[type=submit]");
         assertThat(page.locator("#game")).isVisible();
         page.locator("#walker").waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE));

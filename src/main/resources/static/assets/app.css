@@ -2196,6 +2196,49 @@ body:has(#game:not([hidden])) {
     cursor: default;
 }
 
+.stage .intent {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    align-self: center;
+    margin-bottom: 4px;
+    padding: 2px 8px 2px 5px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(12, 9, 6, 0.82);
+    color: #f3e8d4;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    animation: intent-bob 2.4s ease-in-out infinite;
+}
+
+.stage .intent .status-icon,
+.stage .intent .intent-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 13px;
+    line-height: 16px;
+    text-align: center;
+}
+
+.stage .intent-attack { border-color: #d8664a; }
+.stage .intent-afflict { border-color: #b36ad8; }
+.stage .intent-boost { border-color: #e0b84a; }
+.stage .intent-summon { border-color: #8fb8ff; }
+.stage .intent-stunned { border-color: #9aa0a6; color: #cfd3d6; }
+
+@keyframes intent-bob {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stage .intent {
+        animation: none;
+    }
+}
+
 .stage .enemy-body {
     width: clamp(96px, 17cqw, 168px);
     padding: 5px 8px 7px;

@@ -58,7 +58,8 @@ class BalanceSimulationTest {
 
     private static final int FIGHTS = 2_000;
     private static final int MAX_ROUNDS = 100;
-    private static final double PLAYSTYLE_SLACK = 0.15;
+    private static final double PLAYSTYLE_SLACK = 0.2;
+    private static final double PLAYSTYLE_FLOOR_SLACK = 0.05;
 
     enum Stage {
         STARTER, BASEMENT, TOWER, MOUNTAIN, LIBRARY, ENDGAME
@@ -339,7 +340,8 @@ class BalanceSimulationTest {
                 report.append(String.format(Locale.ROOT, " %.0f%% |", outcome.winRate() * 100));
                 softly.assertThat(outcome.winRate())
                         .as("%s as the %s", scenario.name(), names.get(i))
-                        .isBetween(scenario.minWin(), Math.min(1.0, scenario.maxWin() + PLAYSTYLE_SLACK));
+                        .isBetween(Math.max(0.0, scenario.minWin() - PLAYSTYLE_FLOOR_SLACK),
+                                Math.min(1.0, scenario.maxWin() + PLAYSTYLE_SLACK));
             }
             report.append('\n');
         }

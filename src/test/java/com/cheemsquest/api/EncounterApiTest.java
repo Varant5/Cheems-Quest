@@ -73,6 +73,20 @@ class EncounterApiTest {
     }
 
     @Test
+    void enemiesAnnounceTheirNextMoveAndKeepTheirWord() throws Exception {
+        rng.set(0.5);
+        String started = move("EAST")
+                .andExpect(jsonPath("$.encounter.enemies[0].intent.kind").value("ATTACK"))
+                .andReturn().getResponse().getContentAsString();
+        String announced = JsonPath.read(started, "$.encounter.enemies[0].intent.skill");
+
+        act("BONK")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.events[?(@.type == 'SKILL' && @.actor == 0)].skill", hasItem(announced)))
+                .andExpect(jsonPath("$.encounter.enemies[0].intent.name").isString());
+    }
+
+    @Test
     void enteringDangerousLocationCanStartAFight() throws Exception {
         rng.set(0.5);
 
