@@ -1,4 +1,4 @@
-const SCENE_PATHS = {
+export const SCENE_PATHS = {
     CHEEMS_DOGHOUSE: {
         perspective: [33, 0.5, 95, 1.1],
         home: "b",

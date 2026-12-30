@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ArtCoverageTest {
 
     private static final Path IMAGES = Path.of("src/main/resources/static/assets/img");
-    private static final Path SCRIPT = Path.of("src/main/resources/static/assets/app.js");
+    private static final Path SCRIPT = Path.of("src/main/resources/static/assets/js/config.js");
     private static final Pattern POSE = Pattern.compile(":\\s*\"([a-z0-9_]+)\"");
 
     @Autowired
@@ -92,7 +92,7 @@ class ArtCoverageTest {
     @Test
     void everyBossPoseHasASprite() throws IOException {
         String script = Files.readString(SCRIPT);
-        int start = script.indexOf("const ENEMY_POSES = {");
+        int start = script.indexOf("export const ENEMY_POSES = {");
         String poses = script.substring(start, script.indexOf("\n};", start));
         assertThat(missing("animations", POSE.matcher(poses).results().map(match -> match.group(1)))).isEmpty();
     }

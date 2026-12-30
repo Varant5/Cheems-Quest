@@ -609,5 +609,17 @@ src/main/java/com/cheemsquest
 ├── engine       pure Java game logic (attribute, combat, dungeon, skill, loot, progression, ...)
 └── console      terminal client built on the engine
 src/main/resources/db/migration   Flyway schema and world data
-src/main/resources/static         browser client (index.html, assets/app.js, assets/app.css)
+src/main/resources/static         browser client (index.html, assets/app.css)
+└── assets
+    ├── app.js          entry module: keyboard shortcuts and start-up
+    ├── scene-paths.js  road graphs of every scene
+    └── js              native ES modules, no bundler
+        ├── core.js     state, DOM and API helpers, the log
+        ├── config.js   constants and tables
+        ├── auth.js, game.js, world.js        login, characters, loading and moving
+        ├── scene.js, walker.js, map.js       scene, walking hero, world map
+        ├── combat.js, fx.js, fighters.js     fights, skill effects, fighter animations
+        ├── skills.js, tree.js, attributes.js skill bar, skill tree, attributes
+        ├── inventory.js, shops.js, quests.js drawer panels
+        └── dialogue.js, drawer.js, dungeon.js NPC talk, drawer and dialogs, dungeon runs
 ```
