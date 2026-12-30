@@ -574,12 +574,19 @@ Requirements: JDK 25 and Docker, which runs PostgreSQL for the app and Testconta
 
 ```bash
 ./mvnw spring-boot:run   # starts only the database container, then the app on :8080
-./mvnw verify            # unit, architecture and integration tests + coverage check
+./mvnw verify            # unit, architecture, integration and browser tests + coverage check
 ```
 
 `verify` writes a JaCoCo report to `target/site/jacoco/index.html` and fails the build when line coverage
 drops below 90% overall or below 95% lines / 85% branches in any `engine` package.
 CI shows the totals in the run summary and attaches the HTML report.
+
+`verify` also runs `BrowserJourneyIT`, which starts the app on a random port and plays it in headless Chromium with
+Playwright: registering, walking, the drawers and dialogs, a shop and an NPC, a fight won on the way north and the
+first room of the Bonk Mines. Randomness is pinned with the test `SettableRandom`, so the fight starts and ends the same
+way every time. Playwright downloads Chromium on the first run; pass `-De2e.channel=msedge` (or `chrome`) to use an
+installed browser instead. A failing journey leaves a screenshot and a trace in `target/e2e`, which CI uploads and
+`npx playwright show-trace` replays step by step.
 
 The terminal client needs no database:
 
