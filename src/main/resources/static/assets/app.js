@@ -1523,7 +1523,7 @@ function exitHotspot(exit, blocked) {
 }
 
 const GROUND_TOP = 50;
-const WALK_SPEED = 300;
+const WALK_PACE = 1.7;
 const WALKER_HOME = {x: 30, y: 88};
 const PERSPECTIVE = [40, 0.7, 95, 1.35];
 const WALKER_HEIGHT = 0.19;
@@ -1645,7 +1645,8 @@ async function walkLeg(node, from, to, token, fromExtra = {}, toExtra = {}, leas
     if (distance < 2 && !least) {
         return true;
     }
-    const speed = WALK_SPEED * Number(getComputedStyle($("#game")).getPropertyValue("--ui-scale") || 1);
+    const size = parseFloat(node.style.getPropertyValue("--walker-size")) || 150;
+    const speed = WALK_PACE * size * (walkerDepth(from.y) + walkerDepth(to.y)) / 2;
     if (Math.abs(to.x - from.x) > 0.5) {
         node.classList.toggle("facing-left", to.x < from.x);
     }
