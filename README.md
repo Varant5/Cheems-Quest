@@ -55,6 +55,9 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
   an NPC or a shop sends him there first, and he steps into the next place on the road by the exit that leads back.
   Leaving, he walks off the edge of the scene, fades into the distance or melts away on the stairs.
   Opening the game with `?debug=scene` draws the graph over the scene.
+  `ScenePathsTest` keeps the graphs honest: every location has one, every link and named spot points at a real
+  node, each graph is connected, and no exit, NPC or shop marker from the database sits more than a third of the
+  scene away from a road.
   Each skill is animated from a small table of moves (wind-up, dash, projectile, chain, blink behind the target,
   strike from the sky, screen tint) plus an impact picked by its element, so a new skill needs a table row and
   a few sprites rather than new animation code. Enemies idle in their own way (bats flutter, the lich hovers, bosses
