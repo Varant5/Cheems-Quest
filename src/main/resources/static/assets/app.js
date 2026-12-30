@@ -1551,8 +1551,8 @@ function walkerDepth(y) {
     return between(depth, Math.min(farScale, 0.6), nearScale) * (graph?.scale || 1);
 }
 
-function walkerFrame({x, y}) {
-    return {left: `${x}%`, top: `${y}%`, scale: String(walkerDepth(y).toFixed(3))};
+function walkerFrame({x, y}, extra = {}) {
+    return {left: `${x}%`, top: `${y}%`, scale: String(walkerDepth(y).toFixed(3)), opacity: "1", ...extra};
 }
 
 function placeWalker(point) {
@@ -1639,18 +1639,18 @@ function graphRoute(graph, from, to) {
     return [start.point, ...names.map((name) => graphPoint(graph, name)), end.point];
 }
 
-async function walkLeg(node, from, to, token) {
+async function walkLeg(node, from, to, token, fromExtra = {}, toExtra = {}, least = 0) {
     const box = $("#scene").getBoundingClientRect();
     const distance = Math.hypot((to.x - from.x) * box.width, (to.y - from.y) * box.height) / 100;
-    if (distance < 2) {
+    if (distance < 2 && !least) {
         return true;
     }
     const speed = WALK_SPEED * Number(getComputedStyle($("#game")).getPropertyValue("--ui-scale") || 1);
     if (Math.abs(to.x - from.x) > 0.5) {
         node.classList.toggle("facing-left", to.x < from.x);
     }
-    const animation = node.animate([walkerFrame(from), walkerFrame(to)],
-        {duration: between(distance / speed * 1000, 120, 2400), easing: "linear", fill: "forwards"});
+    const animation = node.animate([walkerFrame(from, fromExtra), walkerFrame(to, toExtra)],
+        {duration: between(distance / speed * 1000, Math.max(120, least), 2400), easing: "linear", fill: "forwards"});
     walker.animation = animation;
     try {
         await animation.finished;
@@ -1699,6 +1699,33 @@ function standSpot(key, position) {
     return node ? graphPoint(graph, node) : besideSpot(position);
 }
 
+function beyondEdge(side, point) {
+    const view = state.view || {left: 5, right: 95, floor: 96};
+    return {
+        WEST: {x: view.left - 14, y: point.y},
+        EAST: {x: view.right + 14, y: point.y},
+        NORTH: {x: point.x, y: point.y - 5},
+        SOUTH: {x: point.x, y: 118},
+        UP: {x: point.x, y: point.y - 3},
+        DOWN: {x: point.x, y: point.y + 3}
+    }[side] || point;
+}
+
+function fadeExtra(side, point) {
+    return side === "NORTH" ? {opacity: "0", scale: String((walkerDepth(point.y) * 0.75).toFixed(3))} : {opacity: "0"};
+}
+
+async function leaveScene(side) {
+    const node = $("#walker");
+    if (REDUCED_MOTION.matches || node.offsetParent === null) {
+        return;
+    }
+    const from = walkerNow();
+    const token = ++walker.token;
+    node.classList.add("walking");
+    await walkLeg(node, from, beyondEdge(side, from), token, {}, fadeExtra(side, from), 320);
+}
+
 function besideSpot(position) {
     if (sceneGraph()) {
         return position;
@@ -1713,7 +1740,19 @@ function exitPoint(exit) {
 
 function goThrough(direction) {
     const exit = state.character?.location.exits.find((candidate) => candidate.direction === direction);
-    return exit ? approach(standSpot(direction, exitPoint(exit)), () => move(direction)) : move(direction);
+    if (!exit) {
+        return move(direction);
+    }
+    return approach(standSpot(direction, exitPoint(exit)), async () => {
+        const before = state.character.location.code;
+        if (!exit.requirements.length) {
+            await leaveScene(direction);
+        }
+        await move(direction);
+        if (state.character.location.code === before && !state.encounter) {
+            placeWalker(walker);
+        }
+    });
 }
 
 function nearestNode(graph, point) {

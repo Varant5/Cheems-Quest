@@ -53,6 +53,7 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
   small graph of its roads, stairs and bridges in `assets/scene-paths.js`, and he takes the shortest way along it
   (Dijkstra), so clicking the far exit of the swamp sends him down the steps and over the boardwalk. Clicking an exit,
   an NPC or a shop sends him there first, and he steps into the next place on the road by the exit that leads back.
+  Leaving, he walks off the edge of the scene, fades into the distance or melts away on the stairs.
   Opening the game with `?debug=scene` draws the graph over the scene.
   Each skill is animated from a small table of moves (wind-up, dash, projectile, chain, blink behind the target,
   strike from the sky, screen tint) plus an impact picked by its element, so a new skill needs a table row and
