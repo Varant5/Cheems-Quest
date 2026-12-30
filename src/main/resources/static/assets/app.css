@@ -2038,6 +2038,115 @@ body:has(#game:not([hidden])) {
     image-rendering: pixelated;
 }
 
+.walker {
+    position: absolute;
+    left: 30%;
+    top: 88%;
+    width: var(--walker-size, 150px);
+    aspect-ratio: 1;
+    translate: -50% -100%;
+    transform-origin: 50% 100%;
+    pointer-events: none;
+}
+
+.walker::after {
+    content: "";
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    bottom: -4%;
+    height: 10%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.45), transparent);
+    z-index: -1;
+}
+
+.walker-body {
+    position: absolute;
+    inset: 0;
+}
+
+.walker.facing-left .walker-body {
+    scale: -1 1;
+}
+
+.walker-avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.45));
+    transform-origin: 50% 90%;
+    animation: breathe 2.6s ease-in-out infinite;
+}
+
+.walker-frames {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+.walker-sheet {
+    display: block;
+    width: 400%;
+    height: 100%;
+    filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.45));
+}
+
+.walker.walking:not(.sheet) .walker-avatar {
+    animation: walker-hop 0.34s ease-in-out infinite alternate;
+}
+
+.walker.walking.sheet .walker-avatar {
+    visibility: hidden;
+}
+
+.walker.walking.sheet .walker-frames {
+    visibility: visible;
+}
+
+.walker.walking.sheet .walker-sheet {
+    animation: walker-steps 0.6s steps(4) infinite;
+}
+
+@keyframes walker-hop {
+    from { translate: 0 0; rotate: -4deg; }
+    to { translate: 0 -9%; rotate: 4deg; }
+}
+
+@keyframes walker-steps {
+    to { translate: -100% 0; }
+}
+
+.scene-paths {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.scene-path {
+    stroke: #3ff;
+    stroke-width: 3px;
+    vector-effect: non-scaling-stroke;
+}
+
+.scene-node {
+    fill: #3ff;
+}
+
+.scene.fighting .walker {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .walker-avatar,
+    .walker.walking .walker-sheet {
+        animation: none;
+    }
+}
+
 .scene.fighting .scene-exits {
     display: none;
 }

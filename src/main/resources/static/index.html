@@ -6,6 +6,7 @@
     <title>Cheems Quest</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐕</text></svg>">
     <link rel="stylesheet" href="assets/app.css">
+    <script src="assets/scene-paths.js" defer></script>
     <script src="assets/app.js" defer></script>
 </head>
 <body>
@@ -62,6 +63,12 @@
         <div class="viewport">
             <div class="frame">
                 <section id="scene" class="scene" aria-labelledby="loc-name">
+                    <div id="walker" class="walker" aria-hidden="true">
+                        <div class="walker-body">
+                            <img id="walker-avatar" class="walker-avatar" src="assets/img/hero/cheems.webp" alt="">
+                            <div class="walker-frames"><img id="walker-sheet" class="walker-sheet" alt=""></div>
+                        </div>
+                    </div>
                     <nav id="scene-exits" class="scene-exits" aria-label="Exits"></nav>
                     <div id="stage" class="stage" hidden>
                         <ul id="enemies" class="enemies" aria-label="Enemies"></ul>

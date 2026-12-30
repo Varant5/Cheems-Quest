@@ -1078,6 +1078,10 @@ function renderHeroAvatar() {
     if (stageAvatar.getAttribute("src") !== src) {
         stageAvatar.src = src;
     }
+    if ($("#walker-avatar").getAttribute("src") !== src) {
+        $("#walker-avatar").src = src;
+    }
+    useWalkSheet(src);
     breathe($("#stage-hero"), state.character.hp, state.character.maxHp, false);
 }
 
@@ -1222,6 +1226,10 @@ function renderScene() {
     if (state.sceneCode && state.sceneCode !== location.code) {
         replay($("#scene"), "entering");
     }
+    if (state.sceneCode !== location.code) {
+        placeWalker(state.sceneCode ? arrivalSpot(location) : homeSpot());
+        drawScenePaths();
+    }
     state.sceneCode = location.code;
     preload(location.exits.filter((exit) => exit.discovered).map((exit) => `locations/${exit.target.toLowerCase()}`));
     $("#scene-exits").replaceChildren(
@@ -1267,6 +1275,11 @@ function updateSafeArea() {
     const scene = $("#scene");
     scene.classList.toggle("enlarged", frame.width > SCENE_WIDTH);
     scene.style.setProperty("--stage-floor", `${(100 - cropY - 2).toFixed(2)}%`);
+    state.view = {left: cropX + 5, right: 100 - cropX - 5, floor: 100 - cropY - 2};
+    $("#walker").style.setProperty("--walker-size", `${Math.max(56, Math.round(frame.height * WALKER_HEIGHT))}px`);
+    if (!walker.animation) {
+        placeWalker(walker);
+    }
     scene.style.setProperty("--safe-left", `${(cropX + 5).toFixed(2)}%`);
     scene.style.setProperty("--safe-right", `${(100 - cropX - 5).toFixed(2)}%`);
     scene.style.setProperty("--safe-top", `${(cropY + 6).toFixed(2)}%`);
@@ -1292,13 +1305,13 @@ function featureSpot(feature, blocked, location) {
             type: "button",
             className: `feature feature-${feature.feature.toLowerCase()}`,
             title: kind.title,
-            disabled: blocked,
-            onclick: kind.open
+            disabled: blocked
         },
         el("span", {className: "feature-icon", textContent: kind.icon, ariaHidden: "true"}),
         el("span", {className: "feature-name", textContent: kind.label}));
     button.setAttribute("aria-label", `${kind.label}: ${kind.title}`);
     placeSpot(button, feature.position);
+    button.addEventListener("click", () => approach(standSpot(feature.feature, feature.position), kind.open));
     return button;
 }
 
@@ -1314,7 +1327,7 @@ function npcSpot(npc, blocked) {
             className: "feature feature-npc",
             title: `Talk to ${npc.name}`,
             disabled: blocked,
-            onclick: () => talkTo(npc.code)
+            onclick: () => approach(standSpot(npc.code, npc.position), () => talkTo(npc.code))
         },
         marker ? el("span", {className: `quest-marker ${npc.questMarker}`, textContent: marker.symbol, ariaHidden: "true"}) : null,
         el("span", {className: "feature-icon", textContent: "💬", ariaHidden: "true"}),
@@ -1505,8 +1518,276 @@ function exitHotspot(exit, blocked) {
         locked ? el("span", {className: "exit-lock", textContent: "🔒"}) : null);
     button.setAttribute("aria-label", title);
     placeSpot(button, {x, y});
-    button.addEventListener("click", () => move(exit.direction));
+    button.addEventListener("click", () => goThrough(exit.direction));
     return button;
+}
+
+const GROUND_TOP = 50;
+const WALK_SPEED = 300;
+const WALKER_HOME = {x: 30, y: 88};
+const PERSPECTIVE = [40, 0.7, 95, 1.35];
+const WALKER_HEIGHT = 0.19;
+const OPPOSITE = {NORTH: "SOUTH", SOUTH: "NORTH", EAST: "WEST", WEST: "EAST", UP: "DOWN", DOWN: "UP"};
+const walker = {x: WALKER_HOME.x, y: WALKER_HOME.y, animation: null, token: 0, sheet: null};
+
+function between(value, low, high) {
+    return Math.min(high, Math.max(low, value));
+}
+
+function sceneGraph() {
+    return state.run || !state.character ? null : SCENE_PATHS[state.character.location.code] || null;
+}
+
+function groundPoint({x, y}) {
+    const view = state.view || {left: 5, right: 95, floor: 96};
+    const top = sceneGraph() ? 0 : GROUND_TOP;
+    return {x: between(x, view.left + 3, view.right - 3), y: between(y, top, view.floor)};
+}
+
+function walkerDepth(y) {
+    const graph = sceneGraph();
+    const [farY, farScale, nearY, nearScale] = graph?.perspective || PERSPECTIVE;
+    const depth = farScale + (nearScale - farScale) * (y - farY) / (nearY - farY);
+    return between(depth, Math.min(farScale, 0.6), nearScale) * (graph?.scale || 1);
+}
+
+function walkerFrame({x, y}) {
+    return {left: `${x}%`, top: `${y}%`, scale: String(walkerDepth(y).toFixed(3))};
+}
+
+function placeWalker(point) {
+    walker.animation?.cancel();
+    walker.animation = null;
+    walker.token++;
+    Object.assign(walker, groundPoint(point));
+    const node = $("#walker");
+    Object.assign(node.style, walkerFrame(walker));
+    node.classList.remove("walking");
+}
+
+function walkerNow() {
+    const node = $("#walker");
+    if (!walker.animation) {
+        return {x: walker.x, y: walker.y};
+    }
+    const box = $("#scene").getBoundingClientRect();
+    const style = getComputedStyle(node);
+    return {x: parseFloat(style.left) / box.width * 100, y: parseFloat(style.top) / box.height * 100};
+}
+
+function sceneDistance(from, to) {
+    return Math.hypot((to.x - from.x) * 16, (to.y - from.y) * 9);
+}
+
+function graphPoint(graph, name) {
+    const [x, y] = graph.nodes[name];
+    return {x, y};
+}
+
+function onGraph(graph, point) {
+    let best = null;
+    for (const [a, b] of graph.links) {
+        const from = graphPoint(graph, a);
+        const to = graphPoint(graph, b);
+        const dx = (to.x - from.x) * 16;
+        const dy = (to.y - from.y) * 9;
+        const length = dx * dx + dy * dy;
+        const t = length ? between((((point.x - from.x) * 16) * dx + ((point.y - from.y) * 9) * dy) / length, 0, 1) : 0;
+        const spot = {x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t};
+        const distance = sceneDistance(point, spot);
+        if (!best || distance < best.distance) {
+            best = {point: spot, a, b, distance};
+        }
+    }
+    return best;
+}
+
+function graphRoute(graph, from, to) {
+    const start = onGraph(graph, from);
+    const end = onGraph(graph, to);
+    if (!start || !end) {
+        return [to];
+    }
+    if ((start.a === end.a && start.b === end.b) || sceneDistance(start.point, end.point) < 0.5) {
+        return [start.point, end.point];
+    }
+    const cost = new Map([[start.a, sceneDistance(start.point, graphPoint(graph, start.a))],
+        [start.b, sceneDistance(start.point, graphPoint(graph, start.b))]]);
+    const previous = new Map();
+    const open = new Set(cost.keys());
+    const neighbours = (name) => graph.links.flatMap(([a, b]) => a === name ? [b] : b === name ? [a] : []);
+    while (open.size) {
+        const name = [...open].reduce((low, next) => cost.get(next) < cost.get(low) ? next : low);
+        open.delete(name);
+        for (const next of neighbours(name)) {
+            const total = cost.get(name) + sceneDistance(graphPoint(graph, name), graphPoint(graph, next));
+            if (!cost.has(next) || total < cost.get(next)) {
+                cost.set(next, total);
+                previous.set(next, name);
+                open.add(next);
+            }
+        }
+    }
+    const finish = [end.a, end.b]
+        .filter((name) => cost.has(name))
+        .reduce((low, next) => cost.get(next) + sceneDistance(graphPoint(graph, next), end.point)
+            < cost.get(low) + sceneDistance(graphPoint(graph, low), end.point) ? next : low);
+    const names = [finish];
+    while (previous.has(names[0])) {
+        names.unshift(previous.get(names[0]));
+    }
+    return [start.point, ...names.map((name) => graphPoint(graph, name)), end.point];
+}
+
+async function walkLeg(node, from, to, token) {
+    const box = $("#scene").getBoundingClientRect();
+    const distance = Math.hypot((to.x - from.x) * box.width, (to.y - from.y) * box.height) / 100;
+    if (distance < 2) {
+        return true;
+    }
+    const speed = WALK_SPEED * Number(getComputedStyle($("#game")).getPropertyValue("--ui-scale") || 1);
+    if (Math.abs(to.x - from.x) > 0.5) {
+        node.classList.toggle("facing-left", to.x < from.x);
+    }
+    const animation = node.animate([walkerFrame(from), walkerFrame(to)],
+        {duration: between(distance / speed * 1000, 120, 2400), easing: "linear", fill: "forwards"});
+    walker.animation = animation;
+    try {
+        await animation.finished;
+    } catch {
+        return false;
+    }
+    return token === walker.token;
+}
+
+async function walkTo(point) {
+    const node = $("#walker");
+    const from = walkerNow();
+    const graph = sceneGraph();
+    const route = (graph ? graphRoute(graph, from, point) : [from, point]).map(groundPoint);
+    const target = route.at(-1);
+    walker.animation?.cancel();
+    const token = ++walker.token;
+    if (REDUCED_MOTION.matches || node.offsetParent === null) {
+        placeWalker(target);
+        return true;
+    }
+    node.classList.add("walking");
+    let here = groundPoint(from);
+    for (const stop of route) {
+        if (!await walkLeg(node, here, stop, token)) {
+            return false;
+        }
+        here = stop;
+    }
+    placeWalker(target);
+    return true;
+}
+
+async function approach(point, action) {
+    if (state.encounter || state.run) {
+        return action();
+    }
+    if (await walkTo(point)) {
+        return action();
+    }
+}
+
+function standSpot(key, position) {
+    const graph = sceneGraph();
+    const node = graph?.spots?.[key];
+    return node ? graphPoint(graph, node) : besideSpot(position);
+}
+
+function besideSpot(position) {
+    if (sceneGraph()) {
+        return position;
+    }
+    const side = walker.x < position.x ? -7 : 7;
+    return {x: position.x + side, y: position.y + 10};
+}
+
+function exitPoint(exit) {
+    return exit.position || EXIT_SPOTS[exit.direction];
+}
+
+function goThrough(direction) {
+    const exit = state.character?.location.exits.find((candidate) => candidate.direction === direction);
+    return exit ? approach(standSpot(direction, exitPoint(exit)), () => move(direction)) : move(direction);
+}
+
+function nearestNode(graph, point) {
+    return Object.keys(graph.nodes).reduce((low, next) =>
+        sceneDistance(point, graphPoint(graph, next)) < sceneDistance(point, graphPoint(graph, low)) ? next : low);
+}
+
+function homeSpot() {
+    const graph = sceneGraph();
+    if (!graph) {
+        return WALKER_HOME;
+    }
+    return graphPoint(graph, graph.home || nearestNode(graph, WALKER_HOME));
+}
+
+function arrivalSpot(location) {
+    const exit = location.exits.find((candidate) => candidate.direction === OPPOSITE[state.arrivedFrom]);
+    state.arrivedFrom = null;
+    if (!exit) {
+        return homeSpot();
+    }
+    const spot = exitPoint(exit);
+    const graph = sceneGraph();
+    if (graph) {
+        const name = nearestNode(graph, spot);
+        const link = graph.links.find((pair) => pair.includes(name));
+        const here = graphPoint(graph, name);
+        if (!link) {
+            return here;
+        }
+        const next = graphPoint(graph, link[0] === name ? link[1] : link[0]);
+        return {x: here.x + (next.x - here.x) * 0.4, y: here.y + (next.y - here.y) * 0.4};
+    }
+    return {x: spot.x + (50 - spot.x) * 0.2, y: spot.y + 14};
+}
+
+function walkOnScene(event) {
+    if (state.encounter || event.button !== 0 || (event.target !== event.currentTarget && event.target.id !== "scene-exits")) {
+        return;
+    }
+    const box = event.currentTarget.getBoundingClientRect();
+    walkTo({x: (event.clientX - box.left) / box.width * 100, y: (event.clientY - box.top) / box.height * 100});
+}
+
+function drawScenePaths() {
+    const graph = sceneGraph();
+    $("#scene-paths")?.remove();
+    if (!SCENE_DEBUG || !graph) {
+        return;
+    }
+    const lines = graph.links.map(([a, b]) => svg("line", {
+        x1: graph.nodes[a][0], y1: graph.nodes[a][1], x2: graph.nodes[b][0], y2: graph.nodes[b][1], class: "scene-path"
+    }));
+    const dots = Object.entries(graph.nodes).map(([name, [x, y]]) =>
+        svg("circle", {cx: x, cy: y, r: 0.8, class: "scene-node"}, svg("title", {}, name)));
+    $("#scene").append(svg("svg", {id: "scene-paths", class: "scene-paths", viewBox: "0 0 100 100",
+        preserveAspectRatio: "none"}, ...lines, ...dots));
+}
+
+function useWalkSheet(src) {
+    const sheet = src.replace(/.webp$/, "_walk.webp");
+    if (walker.sheet === sheet) {
+        return;
+    }
+    walker.sheet = sheet;
+    $("#walker").classList.remove("sheet");
+    const probe = new Image();
+    probe.onload = () => {
+        if (walker.sheet === sheet) {
+            $("#walker-sheet").src = sheet;
+            $("#walker").classList.add("sheet");
+        }
+    };
+    probe.src = sheet;
 }
 
 function applyStageSpots(code) {
@@ -1986,7 +2267,7 @@ function drawMap(element, view) {
             node.append(svg("text", {x: x + width / 2 - 10, y: y - height / 2 + 10, class: "waypoint-mark"},
                 svg("title", {}, "Safehouse with a waypoint"), "⛺"));
         }
-        const go = mini ? null : direction ? () => move(direction) : travel ? () => travelTo(location.code) : null;
+        const go = mini ? null : direction ? () => goThrough(direction) : travel ? () => travelTo(location.code) : null;
         if (go) {
             node.setAttribute("tabindex", "0");
             node.setAttribute("role", "button");
@@ -2327,6 +2608,7 @@ async function move(direction) {
     }
     await guarded(async () => {
         const result = await api("POST", `/characters/${state.character.id}/move`, {direction});
+        state.arrivedFrom = result.location.code === state.character.location.code ? null : direction;
         state.map = await api("GET", `/characters/${state.character.id}/map`);
         Object.assign(state.character, {location: result.location, hp: result.hp, maxHp: result.maxHp});
         log(result.message, result.encounter ? "bad turn" : "system turn");
@@ -3865,7 +4147,7 @@ function onKey(event) {
         }
     } else if (direction) {
         event.preventDefault();
-        move(direction);
+        goThrough(direction);
     } else if (skill) {
         event.preventDefault();
         act(skill.code);
@@ -3905,6 +4187,9 @@ async function init() {
     safeArea.observe($(".dock"));
     safeArea.observe($(".frame"));
     $("#scene").addEventListener("load", (event) => watchRendering(event.target), true);
+    if (!SCENE_DEBUG) {
+        $("#scene").addEventListener("click", walkOnScene);
+    }
     document.querySelectorAll("#scene img").forEach(watchRendering);
     $("#log-toggle").addEventListener("click", () => toggleLog());
     if (SCENE_DEBUG) {

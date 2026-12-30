@@ -49,6 +49,11 @@ POST /api/characters/{id}/encounter/action  {"skill": "BONK"}
 - **Accounts** with JWT authentication. Players can only touch their own characters.
 - **Browser client**: a single static page in plain HTML, CSS and JavaScript, served by Spring Boot itself.
   Every location is a pixel-art scene with clickable signposts for exits, and fights play out on the scene itself.
+  Cheems stands in the scene and walks wherever you click, smaller the further back he goes. Every location has a
+  small graph of its roads, stairs and bridges in `assets/scene-paths.js`, and he takes the shortest way along it
+  (Dijkstra), so clicking the far exit of the swamp sends him down the steps and over the boardwalk. Clicking an exit,
+  an NPC or a shop sends him there first, and he steps into the next place on the road by the exit that leads back.
+  Opening the game with `?debug=scene` draws the graph over the scene.
   Each skill is animated from a small table of moves (wind-up, dash, projectile, chain, blink behind the target,
   strike from the sky, screen tint) plus an impact picked by its element, so a new skill needs a table row and
   a few sprites rather than new animation code. Enemies idle in their own way (bats flutter, the lich hovers, bosses
